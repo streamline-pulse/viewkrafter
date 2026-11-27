@@ -1,0 +1,500 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "form-invalid-duplicate-and-actions",
+      "view_type": "form",
+      "spec": {
+        "model": "shop.product",
+        "layout": [
+          {
+            "group": {
+              "fr": "Général"
+            },
+            "fields": [
+              "name",
+              "price"
+            ]
+          },
+          {
+            "field": "name"
+          },
+          {
+            "field": "description",
+            "widget": 42
+          },
+          {}
+        ],
+        "validation": "jsonschema:spec/x",
+        "submit_actions": [
+          "save",
+          "destroy"
+        ]
+      },
+      "expect": [
+        "vk.duplicate_field",
+        "vk.invalid_widget",
+        "vk.layout_missing_field",
+        "vk.invalid_validation_ref",
+        "vk.unknown_submit_action"
+      ]
+    },
+    {
+      "name": "form-valid-basic",
+      "view_type": "form",
+      "spec": {
+        "model": "docuvault.document",
+        "layout": [
+          {
+            "group": {
+              "fr": "Général"
+            },
+            "fields": [
+              "title",
+              "collection"
+            ]
+          },
+          {
+            "field": "file",
+            "widget": "file_upload"
+          }
+        ],
+        "validation": "formkrafter:spec/dv-document",
+        "submit_actions": [
+          "save",
+          "save_and_new"
+        ]
+      },
+      "expect": "ok"
+    },
+    {
+      "name": "kanban-invalid-group-and-card",
+      "view_type": "kanban",
+      "spec": {
+        "model": "flow.task",
+        "card": {}
+      },
+      "expect": [
+        "vk.missing_group_by",
+        "vk.missing_card_title"
+      ]
+    },
+    {
+      "name": "dashboard-invalid-grid-and-geometry",
+      "view_type": "dashboard",
+      "spec": {
+        "grid": {
+          "cols": 42
+        },
+        "cells": [
+          {
+            "kind": "stat",
+            "x": 0,
+            "y": 0,
+            "w": -1,
+            "h": 2
+          }
+        ]
+      },
+      "expect": [
+        "vk.invalid_grid_cols",
+        "vk.cell_invalid_geometry"
+      ]
+    },
+    {
+      "name": "portal-page-invalid-route-and-kind",
+      "view_type": "portal_page",
+      "spec": {
+        "route": "shop",
+        "blocks": [
+          {
+            "props": {}
+          }
+        ]
+      },
+      "expect": [
+        "vk.invalid_route",
+        "vk.missing_kind"
+      ]
+    },
+    {
+      "name": "spec-not-an-object",
+      "view_type": "list",
+      "spec": [
+        1,
+        2,
+        3
+      ],
+      "expect": [
+        "vk.not_object"
+      ]
+    },
+    {
+      "name": "unsupported-version",
+      "view_type": "list",
+      "spec": {
+        "v": 2,
+        "model": "x",
+        "columns": [
+          {
+            "field": "y"
+          }
+        ]
+      },
+      "expect": [
+        "vk.unsupported_version"
+      ]
+    },
+    {
+      "name": "kanban-valid",
+      "view_type": "kanban",
+      "spec": {
+        "model": "flow.task",
+        "group_by": "status",
+        "card": {
+          "title": "subject",
+          "subtitle": "submission.ref",
+          "badges": [
+            "priority"
+          ]
+        },
+        "columns_order": [
+          "pending",
+          "claimed",
+          "done"
+        ]
+      },
+      "expect": "ok"
+    },
+    {
+      "name": "dashboard-valid",
+      "view_type": "dashboard",
+      "spec": {
+        "title": {
+          "fr": "Activité"
+        },
+        "grid": {
+          "cols": 12
+        },
+        "cells": [
+          {
+            "kind": "stat",
+            "x": 0,
+            "y": 0,
+            "w": 3,
+            "h": 2,
+            "query": {
+              "source": "docuvault.document",
+              "aggregate": "count"
+            }
+          }
+        ],
+        "refresh": 300
+      },
+      "expect": "ok"
+    },
+    {
+      "name": "portal-page-valid",
+      "view_type": "portal_page",
+      "spec": {
+        "route": "/shop",
+        "blocks": [
+          {
+            "kind": "hero",
+            "props": {
+              "title": {
+                "fr": "Boutique"
+              }
+            }
+          },
+          {
+            "kind": "form",
+            "props": {
+              "spec": "formkrafter:spec/newsletter"
+            }
+          }
+        ]
+      },
+      "expect": "ok"
+    },
+    {
+      "name": "list-invalid-cross-checks",
+      "view_type": "list",
+      "spec": {
+        "model": "shop.product",
+        "columns": [
+          {
+            "field": "name",
+            "format": "currency"
+          },
+          {
+            "field": "price",
+            "label": "Prix"
+          }
+        ],
+        "filters": [
+          {
+            "field": "price",
+            "operator": "between"
+          }
+        ],
+        "default_order": [
+          {
+            "field": "unknown_field",
+            "dir": "up"
+          }
+        ],
+        "pagination": {
+          "size": 0
+        }
+      },
+      "expect": [
+        "vk.unknown_column_format",
+        "vk.invalid_label",
+        "vk.filter_unknown_operator",
+        "vk.order_field_not_in_columns",
+        "vk.order_invalid_dir",
+        "vk.invalid_page_size"
+      ]
+    },
+    {
+      "name": "list-invalid-missing-model-and-columns",
+      "view_type": "list",
+      "spec": {
+        "columns": []
+      },
+      "expect": [
+        "vk.missing_model",
+        "vk.empty_columns"
+      ]
+    },
+    {
+      "name": "list-valid-basic",
+      "view_type": "list",
+      "spec": {
+        "model": "docuvault.document",
+        "columns": [
+          {
+            "field": "title",
+            "sortable": true
+          },
+          {
+            "field": "collection",
+            "label": {
+              "fr": "Collection"
+            }
+          },
+          {
+            "field": "created_at",
+            "format": "date"
+          }
+        ],
+        "filters": [
+          {
+            "field": "collection",
+            "operator": "eq",
+            "quick": true
+          },
+          {
+            "field": "title",
+            "operator": "contains"
+          }
+        ],
+        "row_actions": [
+          "open",
+          "archive"
+        ],
+        "default_order": [
+          {
+            "field": "created_at",
+            "dir": "desc"
+          }
+        ],
+        "pagination": {
+          "size": 50
+        }
+      },
+      "expect": "ok"
+    },
+    {
+      "name": "list-valid-versioned",
+      "view_type": "list",
+      "spec": {
+        "v": 1,
+        "model": "shop.product",
+        "columns": [
+          {
+            "field": "name"
+          }
+        ]
+      },
+      "expect": "ok"
+    },
+    {
+      "name": "unknown-view-type",
+      "view_type": "gallery",
+      "spec": {
+        "model": "shop.product"
+      },
+      "expect": [
+        "vk.unknown_view_type"
+      ]
+    },
+    {
+      "name": "list-invalid-shapes",
+      "view_type": "list",
+      "spec": {
+        "model": "shop.product",
+        "columns": [
+          {
+            "field": "name"
+          },
+          "price"
+        ],
+        "filters": {
+          "field": "name"
+        },
+        "default_order": "name"
+      },
+      "expect": [
+        "vk.column_not_object",
+        "vk.filters_not_array",
+        "vk.order_not_array"
+      ]
+    },
+    {
+      "name": "list-invalid-filter-and-order",
+      "view_type": "list",
+      "spec": {
+        "model": "shop.product",
+        "columns": [
+          {
+            "field": "name"
+          }
+        ],
+        "filters": [
+          {
+            "operator": "eq"
+          },
+          {
+            "field": "name"
+          },
+          3
+        ],
+        "default_order": [
+          {
+            "dir": "asc"
+          },
+          7
+        ]
+      },
+      "expect": [
+        "vk.filter_missing_field",
+        "vk.filter_missing_operator",
+        "vk.filter_not_object",
+        "vk.order_missing_field",
+        "vk.order_not_object"
+      ]
+    },
+    {
+      "name": "form-invalid-missing-layout",
+      "view_type": "form",
+      "spec": {
+        "model": "shop.product",
+        "submit_actions": []
+      },
+      "expect": [
+        "vk.missing_layout",
+        "vk.invalid_submit_actions"
+      ]
+    },
+    {
+      "name": "form-invalid-groups",
+      "view_type": "form",
+      "spec": {
+        "model": "shop.product",
+        "layout": [
+          {
+            "group": {},
+            "fields": []
+          },
+          "name",
+          {
+            "field": ""
+          }
+        ]
+      },
+      "expect": [
+        "vk.invalid_label",
+        "vk.group_missing_fields",
+        "vk.layout_not_object",
+        "vk.layout_missing_field"
+      ]
+    },
+    {
+      "name": "dashboard-invalid-cells",
+      "view_type": "dashboard",
+      "spec": {
+        "cells": [
+          {
+            "x": 0,
+            "y": 0,
+            "w": 1,
+            "h": 1
+          },
+          5
+        ]
+      },
+      "expect": [
+        "vk.missing_kind",
+        "vk.cell_not_object"
+      ]
+    },
+    {
+      "name": "dashboard-invalid-no-cells",
+      "view_type": "dashboard",
+      "spec": {
+        "grid": {
+          "cols": 12
+        }
+      },
+      "expect": [
+        "vk.missing_cells"
+      ]
+    },
+    {
+      "name": "portal-page-invalid-no-blocks",
+      "view_type": "portal_page",
+      "spec": {
+        "route": "/"
+      },
+      "expect": [
+        "vk.missing_blocks"
+      ]
+    },
+    {
+      "name": "block-accepts-any-object",
+      "view_type": "block",
+      "spec": {
+        "anything": [
+          1,
+          2
+        ]
+      },
+      "expect": "ok"
+    },
+    {
+      "name": "kanban-invalid-missing-model",
+      "view_type": "kanban",
+      "spec": {
+        "group_by": "status",
+        "card": {
+          "title": "subject"
+        }
+      },
+      "expect": [
+        "vk.missing_model"
+      ]
+    }
+  ]
+}
