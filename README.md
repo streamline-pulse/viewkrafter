@@ -16,7 +16,7 @@ the application. The same spec is validated identically wherever it is stored or
 
 ```ts
 import '@streamline-pulse/viewkrafter-wc/styles.css'
-import '@streamline-pulse/viewkrafter-wc/components/vk-list.js'   // defines <vk-list>
+import '@streamline-pulse/viewkrafter-wc/components/vk-list'   // defines <vk-list>
 
 const list = document.querySelector('vk-list')
 list.source = mySource   // { query(descriptor), meta(model), update?(model, id, values) }

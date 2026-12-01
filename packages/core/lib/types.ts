@@ -95,7 +95,8 @@ export interface PageBlock {
   to?: string;
   model?: string;
   form?: string;
-  [extra: string]: unknown;
+  /** What a kind of block needs beyond these. */
+  props?: Record<string, unknown>;
 }
 
 export interface PortalPageSpec {
