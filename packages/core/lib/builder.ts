@@ -1,0 +1,99 @@
+import { edit, type SpecUpdate } from "./ops.js";
+import type { CellKind, DashboardCell, DashboardSpec, FieldMeta, ModelMeta } from "./types.js";
+
+export const CELL_KINDS: CellKind[] = ["count", "sum", "avg", "breakdown", "records"];
+
+const NUMERIC = new Set(["integer", "float", "number", "money"]);
+
+/**
+ * The fields a kind of cell can compute on: the numbers people enter for a sum or an average
+ * (an identifier or a computed number is left out), choices or texts for a breakdown.
+ */
+export function fieldsFor(meta: ModelMeta, kind: string): FieldMeta[] {
+  const shown = meta.fields.filter((f) => !f.sensitive);
+  switch (kind) {
+    case "sum":
+    case "avg":
+      return shown.filter((f) => NUMERIC.has(f.type) && !f.readonly);
+    case "breakdown":
+      return shown.filter((f) => f.type === "enum" || f.type === "boolean" || f.type === "text");
+    default:
+      return [];
+  }
+}
+
+export const needsField = (kind: string) => kind === "sum" || kind === "avg" || kind === "breakdown";
+
+const DEFAULT_SIZE: Record<string, [number, number]> = {
+  count: [3, 2],
+  sum: [3, 2],
+  avg: [3, 2],
+  breakdown: [6, 3],
+  records: [6, 4],
+};
+
+/** The first place, row by row, where a cell of that size fits without covering another. */
+export function freeSpot(cells: DashboardCell[], w: number, h: number, cols: number): { x: number; y: number } {
+  const width = Math.min(w, cols);
+  const covers = (x: number, y: number) =>
+    cells.some((c) => x < c.x + c.w && c.x < x + width && y < c.y + c.h && c.y < y + h);
+  for (let y = 0; ; y++) {
+    for (let x = 0; x + width <= cols; x++) if (!covers(x, y)) return { x, y };
+  }
+}
+
+const colsOf = (spec: DashboardSpec) => spec.grid?.cols ?? 12;
+
+export function addCell(spec: DashboardSpec, kind: CellKind, meta?: ModelMeta): SpecUpdate<DashboardSpec> {
+  const [w, h] = DEFAULT_SIZE[kind] ?? [3, 2];
+  const field = meta && needsField(kind) ? fieldsFor(meta, kind)[0]?.name : undefined;
+  return edit(spec, (draft) => {
+    const at = freeSpot(draft.cells, w, h, colsOf(draft));
+    draft.cells.push({ kind, ...(field ? { field } : {}), ...at, w: Math.min(w, colsOf(draft)), h });
+  });
+}
+
+export function removeCell(spec: DashboardSpec, index: number): SpecUpdate<DashboardSpec> {
+  return edit(spec, (draft) => {
+    draft.cells.splice(index, 1);
+  });
+}
+
+/** Changes a cell; its geometry is kept inside the grid, and a field it cannot compute on is dropped. */
+export function updateCell(
+  spec: DashboardSpec,
+  index: number,
+  change: Partial<DashboardCell>,
+  meta?: ModelMeta,
+): SpecUpdate<DashboardSpec> {
+  return edit(spec, (draft) => {
+    const cell = { ...draft.cells[index], ...change };
+    for (const key of Object.keys(change) as (keyof DashboardCell)[]) {
+      if (change[key] === undefined) delete cell[key];
+    }
+    const cols = colsOf(draft);
+    cell.w = Math.max(1, Math.min(Math.trunc(cell.w), cols));
+    cell.h = Math.max(1, Math.trunc(cell.h));
+    cell.x = Math.max(0, Math.min(Math.trunc(cell.x), cols - cell.w));
+    cell.y = Math.max(0, Math.trunc(cell.y));
+    if (meta && cell.field && needsField(cell.kind) && !fieldsFor(meta, cell.kind).some((f) => f.name === cell.field)) {
+      const first = fieldsFor(meta, cell.kind)[0]?.name;
+      if (first) cell.field = first;
+      else delete cell.field;
+    }
+    if (meta && !cell.field && needsField(cell.kind)) {
+      const first = fieldsFor(meta, cell.kind)[0]?.name;
+      if (first) cell.field = first;
+    }
+    if (!needsField(cell.kind)) delete cell.field;
+    draft.cells[index] = cell;
+  });
+}
+
+export function moveCell(spec: DashboardSpec, index: number, x: number, y: number): SpecUpdate<DashboardSpec> {
+  return updateCell(spec, index, { x, y });
+}
+
+export function emptyDashboard(model?: string): DashboardSpec {
+  return { ...(model ? { model } : {}), grid: { cols: 12 }, cells: [] };
+}

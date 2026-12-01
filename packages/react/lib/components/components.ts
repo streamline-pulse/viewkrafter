@@ -11,11 +11,12 @@ import React from 'react';
 import { createComponent } from '@stencil/react-output-target/runtime';
 import type { Components } from '@streamline-pulse/viewkrafter-wc/dist/components';
 import { VkDashboard as VkDashboardElement, defineCustomElement as defineVkDashboard } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-dashboard.js';
+import { VkDashboardBuilder as VkDashboardBuilderElement, defineCustomElement as defineVkDashboardBuilder } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-dashboard-builder.js';
 import { VkForm as VkFormElement, defineCustomElement as defineVkForm } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-form.js';
 import { VkKanban as VkKanbanElement, defineCustomElement as defineVkKanban } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-kanban.js';
 import { VkList as VkListElement, defineCustomElement as defineVkList } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-list.js';
 import { VkPage as VkPageElement, defineCustomElement as defineVkPage } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-page.js';
-import type { Row, VkDashboardCustomEvent, VkFormCustomEvent, KanbanMove, VkKanbanCustomEvent, VkListCustomEvent, VkPageCustomEvent } from '@streamline-pulse/viewkrafter-wc';
+import type { Row, VkDashboardCustomEvent, SpecUpdate, DashboardSpec, VkDashboardBuilderCustomEvent, VkFormCustomEvent, KanbanMove, VkKanbanCustomEvent, VkListCustomEvent, VkPageCustomEvent } from '@streamline-pulse/viewkrafter-wc';
 import type { StencilReactComponent, EventName } from '@stencil/react-output-target/runtime';
 
 export type VkDashboardEvents = {
@@ -31,6 +32,21 @@ export const VkDashboard: StencilReactComponent<VkDashboardElement, VkDashboardE
       onVkOpen: 'vkOpen'
     } as VkDashboardEvents,
     defineCustomElement: defineVkDashboard,
+});
+
+export type VkDashboardBuilderEvents = {
+  onVkChange: EventName<VkDashboardBuilderCustomEvent<SpecUpdate<DashboardSpec>>>
+};
+
+export const VkDashboardBuilder: StencilReactComponent<VkDashboardBuilderElement, VkDashboardBuilderEvents, Components.VkDashboardBuilder> = /*@__PURE__*/ createComponent<VkDashboardBuilderElement, VkDashboardBuilderEvents, Components.VkDashboardBuilder>({
+    tagName: 'vk-dashboard-builder',
+    elementClass: VkDashboardBuilderElement,
+    // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
+    react: React,
+    events: {
+      onVkChange: 'vkChange'
+    } as VkDashboardBuilderEvents,
+    defineCustomElement: defineVkDashboardBuilder,
 });
 
 export type VkFormEvents = {

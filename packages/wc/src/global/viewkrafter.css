@@ -185,3 +185,106 @@ vk-page {
     grid-row: auto !important;
   }
 }
+
+vk-dashboard-builder {
+  display: block;
+  font-family: var(--vk-font);
+  color: var(--vk-color-text);
+}
+
+.vk-builder-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vk-spacing);
+  margin-block-end: calc(var(--vk-spacing) * 1.5);
+}
+
+.vk-builder-spacer {
+  flex: 1;
+}
+
+.vk-builder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  gap: calc(var(--vk-spacing) * 2);
+  align-items: start;
+}
+
+.vk-builder-grid {
+  display: grid;
+  gap: var(--vk-spacing);
+  min-height: 12rem;
+  padding: var(--vk-spacing);
+  border: 1px dashed var(--vk-color-border);
+  border-radius: var(--vk-radius);
+  background-image: linear-gradient(to right, var(--vk-color-hover) 1px, transparent 1px);
+}
+
+.vk-builder-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  background: var(--vk-color-surface);
+  border: 1px solid var(--vk-color-border);
+  border-radius: var(--vk-radius);
+  padding: var(--vk-spacing);
+  cursor: grab;
+  min-width: 0;
+}
+
+.vk-builder-cell.selected,
+.vk-builder-cell:focus-visible {
+  outline: 2px solid var(--vk-color-primary);
+  outline-offset: 1px;
+}
+
+.vk-builder-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vk-spacing);
+  padding: calc(var(--vk-spacing) * 1.5);
+  border: 1px solid var(--vk-color-border);
+  border-radius: var(--vk-radius);
+}
+
+.vk-builder-panel label,
+.vk-builder-panel fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--vk-spacing) / 2);
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.vk-builder-geometry {
+  flex-direction: row !important;
+  flex-wrap: wrap;
+}
+
+.vk-builder-number {
+  flex: 1 1 3.5rem;
+}
+
+.vk-builder-number input {
+  width: 100%;
+}
+
+.vk-builder-remove {
+  color: var(--vk-color-danger);
+}
+
+.vk-builder-issues {
+  margin-block-start: var(--vk-spacing);
+  padding-inline-start: calc(var(--vk-spacing) * 3);
+}
+
+@media (max-width: 760px) {
+  .vk-builder {
+    grid-template-columns: 1fr;
+  }
+}

@@ -6,6 +6,7 @@ import { defineContainer, type StencilVueComponent } from '@stencil/vue-output-t
 import type { JSX } from '@streamline-pulse/viewkrafter-wc/dist/components';
 
 import { defineCustomElement as defineVkDashboard } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-dashboard.js';
+import { defineCustomElement as defineVkDashboardBuilder } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-dashboard-builder.js';
 import { defineCustomElement as defineVkForm } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-form.js';
 import { defineCustomElement as defineVkKanban } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-kanban.js';
 import { defineCustomElement as defineVkList } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-list.js';
@@ -24,6 +25,18 @@ export const VkDashboard: StencilVueComponent<JSX.VkDashboard> = /*@__PURE__*/ d
   'vkOpen'
 ], [
   'vkOpen'
+]);
+
+
+export const VkDashboardBuilder: StencilVueComponent<JSX.VkDashboardBuilder> = /*@__PURE__*/ defineContainer<JSX.VkDashboardBuilder>('vk-dashboard-builder', defineVkDashboardBuilder, [
+  'spec',
+  'source',
+  'model',
+  'meta',
+  'locale',
+  'vkChange'
+], [
+  'vkChange'
 ]);
 
 

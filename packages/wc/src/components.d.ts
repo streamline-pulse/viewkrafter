@@ -5,10 +5,10 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
-import { DashboardSpec, DataSource, FormSpec, KanbanSpec, ListSpec, ModelMeta, PortalPageSpec, QueryFilter, Row } from "@streamline-pulse/viewkrafter-core";
+import { DashboardSpec, DataSource, FormSpec, KanbanSpec, ListSpec, ModelMeta, PortalPageSpec, QueryFilter, Row, SpecUpdate } from "@streamline-pulse/viewkrafter-core";
 import { KanbanMove } from "./components/vk-kanban/vk-kanban";
 import { BlockRenderer } from "./components/vk-page/vk-page";
-export { DashboardSpec, DataSource, FormSpec, KanbanSpec, ListSpec, ModelMeta, PortalPageSpec, QueryFilter, Row } from "@streamline-pulse/viewkrafter-core";
+export { DashboardSpec, DataSource, FormSpec, KanbanSpec, ListSpec, ModelMeta, PortalPageSpec, QueryFilter, Row, SpecUpdate } from "@streamline-pulse/viewkrafter-core";
 export { KanbanMove } from "./components/vk-kanban/vk-kanban";
 export { BlockRenderer } from "./components/vk-page/vk-page";
 export namespace Components {
@@ -37,6 +37,16 @@ export namespace Components {
         "reload": () => Promise<void>;
         "source": DataSource;
         "spec": DashboardSpec;
+    }
+    /**
+     * Authoring of a dashboard: cells placed on the grid, their kind, field, title and filter; every change undoable.
+     */
+    interface VkDashboardBuilder {
+        "locale"?: string;
+        "meta"?: ModelMeta;
+        "model"?: string;
+        "source"?: DataSource;
+        "spec"?: DashboardSpec;
     }
     /**
      * The record form of a model, drawn by FormKrafter: the page loads the
@@ -148,6 +158,10 @@ export interface VkDashboardCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLVkDashboardElement;
 }
+export interface VkDashboardBuilderCustomEvent<T> extends CustomEvent<T> {
+    detail: T;
+    target: HTMLVkDashboardBuilderElement;
+}
 export interface VkFormCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLVkFormElement;
@@ -184,6 +198,26 @@ declare global {
     var HTMLVkDashboardElement: {
         prototype: HTMLVkDashboardElement;
         new (): HTMLVkDashboardElement;
+    };
+    interface HTMLVkDashboardBuilderElementEventMap {
+        "vkChange": SpecUpdate<DashboardSpec>;
+    }
+    /**
+     * Authoring of a dashboard: cells placed on the grid, their kind, field, title and filter; every change undoable.
+     */
+    interface HTMLVkDashboardBuilderElement extends Components.VkDashboardBuilder, HTMLStencilElement {
+        addEventListener<K extends keyof HTMLVkDashboardBuilderElementEventMap>(type: K, listener: (this: HTMLVkDashboardBuilderElement, ev: VkDashboardBuilderCustomEvent<HTMLVkDashboardBuilderElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
+        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLVkDashboardBuilderElementEventMap>(type: K, listener: (this: HTMLVkDashboardBuilderElement, ev: VkDashboardBuilderCustomEvent<HTMLVkDashboardBuilderElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
+        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+    }
+    var HTMLVkDashboardBuilderElement: {
+        prototype: HTMLVkDashboardBuilderElement;
+        new (): HTMLVkDashboardBuilderElement;
     };
     interface HTMLVkFormElementEventMap {
         "vkSubmit": Row;
@@ -270,6 +304,7 @@ declare global {
     };
     interface HTMLElementTagNameMap {
         "vk-dashboard": HTMLVkDashboardElement;
+        "vk-dashboard-builder": HTMLVkDashboardBuilderElement;
         "vk-form": HTMLVkFormElement;
         "vk-kanban": HTMLVkKanbanElement;
         "vk-list": HTMLVkListElement;
@@ -299,6 +334,20 @@ declare namespace LocalJSX {
         "recentField"?: string;
         "source": DataSource;
         "spec": DashboardSpec;
+    }
+    /**
+     * Authoring of a dashboard: cells placed on the grid, their kind, field, title and filter; every change undoable.
+     */
+    interface VkDashboardBuilder {
+        "locale"?: string;
+        "meta"?: ModelMeta;
+        "model"?: string;
+        /**
+          * Every change, with the RFC 6902 patches that lead to the new spec and back.
+         */
+        "onVkChange"?: (event: VkDashboardBuilderCustomEvent<SpecUpdate<DashboardSpec>>) => void;
+        "source"?: DataSource;
+        "spec"?: DashboardSpec;
     }
     /**
      * The record form of a model, drawn by FormKrafter: the page loads the
@@ -422,6 +471,10 @@ declare namespace LocalJSX {
         "recentField": string;
         "openable": boolean;
     }
+    interface VkDashboardBuilderAttributes {
+        "model": string;
+        "locale": string;
+    }
     interface VkFormAttributes {
         "model": string;
         "locale": string;
@@ -450,6 +503,7 @@ declare namespace LocalJSX {
 
     interface IntrinsicElements {
         "vk-dashboard": Omit<VkDashboard, keyof VkDashboardAttributes> & { [K in keyof VkDashboard & keyof VkDashboardAttributes]?: VkDashboard[K] } & { [K in keyof VkDashboard & keyof VkDashboardAttributes as `attr:${K}`]?: VkDashboardAttributes[K] } & { [K in keyof VkDashboard & keyof VkDashboardAttributes as `prop:${K}`]?: VkDashboard[K] };
+        "vk-dashboard-builder": Omit<VkDashboardBuilder, keyof VkDashboardBuilderAttributes> & { [K in keyof VkDashboardBuilder & keyof VkDashboardBuilderAttributes]?: VkDashboardBuilder[K] } & { [K in keyof VkDashboardBuilder & keyof VkDashboardBuilderAttributes as `attr:${K}`]?: VkDashboardBuilderAttributes[K] } & { [K in keyof VkDashboardBuilder & keyof VkDashboardBuilderAttributes as `prop:${K}`]?: VkDashboardBuilder[K] };
         "vk-form": Omit<VkForm, keyof VkFormAttributes> & { [K in keyof VkForm & keyof VkFormAttributes]?: VkForm[K] } & { [K in keyof VkForm & keyof VkFormAttributes as `attr:${K}`]?: VkFormAttributes[K] } & { [K in keyof VkForm & keyof VkFormAttributes as `prop:${K}`]?: VkForm[K] };
         "vk-kanban": Omit<VkKanban, keyof VkKanbanAttributes> & { [K in keyof VkKanban & keyof VkKanbanAttributes]?: VkKanban[K] } & { [K in keyof VkKanban & keyof VkKanbanAttributes as `attr:${K}`]?: VkKanbanAttributes[K] } & { [K in keyof VkKanban & keyof VkKanbanAttributes as `prop:${K}`]?: VkKanban[K] };
         "vk-list": Omit<VkList, keyof VkListAttributes> & { [K in keyof VkList & keyof VkListAttributes]?: VkList[K] } & { [K in keyof VkList & keyof VkListAttributes as `attr:${K}`]?: VkListAttributes[K] } & { [K in keyof VkList & keyof VkListAttributes as `prop:${K}`]?: VkList[K] };
@@ -464,6 +518,10 @@ declare module "@stencil/core" {
              * Cells on a grid, each one computed from its own query.
              */
             "vk-dashboard": LocalJSX.IntrinsicElements["vk-dashboard"] & JSXBase.HTMLAttributes<HTMLVkDashboardElement>;
+            /**
+             * Authoring of a dashboard: cells placed on the grid, their kind, field, title and filter; every change undoable.
+             */
+            "vk-dashboard-builder": LocalJSX.IntrinsicElements["vk-dashboard-builder"] & JSXBase.HTMLAttributes<HTMLVkDashboardBuilderElement>;
             /**
              * The record form of a model, drawn by FormKrafter: the page loads the
              * `<fk-form-render>` element, ViewKrafter only hands it the spec it builds.

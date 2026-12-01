@@ -22,3 +22,14 @@ export { NO_VALUE, boardColumns, moveValue, type BoardColumn } from "./kanban.js
 export { cellArea, cellFigure, cellQuery, cellShares, cellTitle, type Share } from "./dashboard.js";
 export { formData, formSections, formSpecOf, recordOf, type FormBrick, type FormSection } from "./form.js";
 export { SpecHistory, applyPatches, edit, setAt, type SpecUpdate } from "./ops.js";
+export {
+  CELL_KINDS,
+  addCell,
+  emptyDashboard,
+  fieldsFor,
+  freeSpot,
+  moveCell,
+  needsField,
+  removeCell,
+  updateCell,
+} from "./builder.js";

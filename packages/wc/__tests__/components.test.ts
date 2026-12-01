@@ -89,7 +89,7 @@ beforeAll(async () => {
   }
   window.customElements.define('fk-form-render', FakeRenderer as unknown as CustomElementConstructor);
 
-  for (const name of ['vk-list', 'vk-kanban', 'vk-dashboard', 'vk-form', 'vk-page']) {
+  for (const name of ['vk-list', 'vk-kanban', 'vk-dashboard', 'vk-form', 'vk-page', 'vk-dashboard-builder']) {
     (await import(`../dist/components/${name}.js`)).defineCustomElement();
   }
 });
@@ -250,5 +250,47 @@ describe('vk-page', () => {
     expect(followed).toEqual(['/faq']);
     expect(click.defaultPrevented).toBe(true);
     page.remove();
+  });
+});
+
+describe('vk-dashboard-builder', () => {
+  test('cells added, retyped, moved by keyboard and undone; each change carries its patches', async () => {
+    const changes: { patches: unknown[] }[] = [];
+    const builder = mount('vk-dashboard-builder', { meta, locale: 'fr' });
+    builder.addEventListener('vkChange', (e) => changes.push((e as CustomEvent).detail));
+    await tick();
+    (builder.querySelector('[data-add="count"]') as HTMLButtonElement).click();
+    await tick(20);
+    (builder.querySelector('[data-add="sum"]') as HTMLButtonElement).click();
+    await tick(20);
+    let spec = builder.spec as { cells: { kind: string; field?: string; x: number; y: number }[] };
+    expect(spec.cells.map((c) => [c.kind, c.field, c.x, c.y])).toEqual([
+      ['count', undefined, 0, 0],
+      ['sum', 'price', 3, 0],
+    ]);
+    expect(builder.querySelectorAll('.vk-builder-cell')).toHaveLength(2);
+    expect(builder.querySelector('.vk-builder-cell.selected strong')?.textContent).toBe('Total · Prix');
+
+    const kind = builder.querySelector('.vk-builder-panel select') as HTMLSelectElement;
+    kind.value = 'breakdown';
+    kind.dispatchEvent(new Event('change'));
+    await tick(20);
+    spec = builder.spec as typeof spec;
+    expect(spec.cells[1]).toMatchObject({ kind: 'breakdown', field: 'name' });
+
+    const cell = builder.querySelectorAll('.vk-builder-cell')[0] as HTMLElement;
+    cell.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    await tick(20);
+    spec = builder.spec as typeof spec;
+    expect(spec.cells[0].y).toBe(1);
+
+    const undo = [...builder.querySelectorAll('.vk-builder-toolbar button')].find((b) => b.textContent === 'Annuler') as HTMLButtonElement;
+    undo.click();
+    await tick(20);
+    spec = builder.spec as typeof spec;
+    expect(spec.cells[0].y).toBe(0);
+    expect(changes).toHaveLength(5);
+    expect(changes.every((c) => c.patches.length > 0)).toBe(true);
+    builder.remove();
   });
 });
