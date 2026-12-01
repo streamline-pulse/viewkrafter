@@ -22,7 +22,7 @@
     "lint": "eslint .",
     "changeset": "changeset",
     "version-packages": "changeset version && bun install",
-    "release": "bun run build && changeset publish"
+    "release": "bun run build && bun scripts/release.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^2.31.1",
