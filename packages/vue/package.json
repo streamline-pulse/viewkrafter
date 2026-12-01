@@ -1,0 +1,54 @@
+{
+  "name": "@streamline-pulse/viewkrafter-vue",
+  "version": "0.1.0",
+  "description": "Vue bindings for ViewKrafter web components",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "keywords": [
+    "views",
+    "kanban",
+    "dashboard",
+    "low-code",
+    "vue",
+    "web-components"
+  ],
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p .",
+    "prepublishOnly": "cp ../../LICENSE . && bun run build"
+  },
+  "dependencies": {
+    "@stencil/vue-output-target": "^0.14.1",
+    "@streamline-pulse/viewkrafter-wc": "workspace:*"
+  },
+  "peerDependencies": {
+    "vue": "^3.0.0"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vue": "catalog:"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/streamline-pulse/viewkrafter.git",
+    "directory": "packages/vue"
+  },
+  "homepage": "https://github.com/streamline-pulse/viewkrafter/tree/main/packages/vue#readme",
+  "bugs": {
+    "url": "https://github.com/streamline-pulse/viewkrafter/issues"
+  }
+}

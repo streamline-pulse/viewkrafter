@@ -1,0 +1,253 @@
+import { beforeAll, describe, expect, test } from 'bun:test';
+import { Window } from 'happy-dom';
+import type { DataSource, ModelMeta, QueryDescriptor, Row } from '@streamline-pulse/viewkrafter-core';
+
+const tick = (ms = 60) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const meta: ModelMeta = {
+  model: 'shop.product',
+  label: { fr: 'Produit' },
+  fields: [
+    { name: 'id', type: 'integer', readonly: true },
+    { name: 'name', type: 'text', label: { fr: 'Nom' }, required: true },
+    { name: 'price', type: 'money', label: { fr: 'Prix' } },
+    { name: 'status', type: 'enum', options: ['draft', 'live'] },
+  ],
+  permissions: { read: true, update: true },
+};
+
+class Memory implements DataSource {
+  rows: Row[] = [
+    { id: 1, name: 'Lampe', price: 12, status: 'live' },
+    { id: 2, name: 'Table', price: 80, status: 'draft' },
+    { id: 3, name: 'Chaise', price: 30, status: 'live' },
+  ];
+  queries: QueryDescriptor[] = [];
+
+  async meta() {
+    return meta;
+  }
+
+  async query(q: QueryDescriptor) {
+    this.queries.push(q);
+    if (q.select?.[0] === 'count(*) as n') return { items: [{ n: this.rows.length }] };
+    if (q.group_by) {
+      const counts = new Map<unknown, number>();
+      for (const r of this.rows) counts.set(r[q.group_by[0]], (counts.get(r[q.group_by[0]]) ?? 0) + 1);
+      return { items: [...counts].map(([value, n]) => ({ [q.group_by![0]]: value, n })) };
+    }
+    const start = q.offset ?? 0;
+    return { items: this.rows.slice(start, start + (q.limit ?? 50)) };
+  }
+
+  async update(_model: string, id: unknown, values: Row) {
+    const row = this.rows.find((r) => r.id === id)!;
+    Object.assign(row, values);
+  }
+}
+
+type Vk = HTMLElement & Record<string, unknown>;
+
+function mount(tag: string, props: Record<string, unknown>): Vk {
+  const el = document.createElement(tag) as Vk;
+  Object.assign(el, props);
+  document.body.appendChild(el);
+  return el;
+}
+
+beforeAll(async () => {
+  const window = new Window({ url: 'http://localhost/' });
+  for (const key of [
+    'document',
+    'HTMLElement',
+    'Element',
+    'Node',
+    'customElements',
+    'CustomEvent',
+    'Event',
+    'MutationObserver',
+    'requestAnimationFrame',
+    'cancelAnimationFrame',
+    'getComputedStyle',
+    'navigator',
+    'location',
+    'CSSStyleSheet',
+    'ShadowRoot',
+    'DocumentFragment',
+    'KeyboardEvent',
+    'MouseEvent',
+  ]) {
+    const value = (window as unknown as Record<string, unknown>)[key];
+    if (value !== undefined) (globalThis as Record<string, unknown>)[key] = value;
+  }
+  (globalThis as Record<string, unknown>).window = window;
+
+  class FakeRenderer extends window.HTMLElement {
+    spec: unknown;
+    data: unknown;
+    showSubmit = false;
+  }
+  window.customElements.define('fk-form-render', FakeRenderer as unknown as CustomElementConstructor);
+
+  for (const name of ['vk-list', 'vk-kanban', 'vk-dashboard', 'vk-form', 'vk-page']) {
+    (await import(`../dist/components/${name}.js`)).defineCustomElement();
+  }
+});
+
+describe('vk-list', () => {
+  test('a page of the data source, in the spec columns, opened by a click', async () => {
+    const source = new Memory();
+    const list = mount('vk-list', {
+      source,
+      spec: { model: 'shop.product', columns: [{ field: 'name' }, { field: 'price' }], pagination: { size: 2 } },
+      openable: true,
+      locale: 'fr',
+    });
+    await tick();
+    expect([...list.querySelectorAll('th')].map((th) => th.textContent)).toEqual(['Nom', 'Prix']);
+    expect(list.querySelectorAll('tbody tr')).toHaveLength(2);
+    expect(source.queries[0]).toMatchObject({ source: 'shop.product', limit: 2 });
+
+    let opened: Row | undefined;
+    list.addEventListener('vkOpen', (e) => (opened = (e as CustomEvent<Row>).detail));
+    (list.querySelector('tbody tr') as HTMLElement).click();
+    expect(opened?.name).toBe('Lampe');
+
+    const next = [...list.querySelectorAll('.vk-pager button')][1] as HTMLButtonElement;
+    next.click();
+    await tick();
+    expect(source.queries.at(-1)?.offset).toBe(2);
+    expect(list.querySelector('tbody td')?.textContent).toBe('Chaise');
+    list.remove();
+  });
+
+  test('given rows, no query', async () => {
+    const list = mount('vk-list', { meta, rows: [] });
+    await tick();
+    expect(list.querySelector('.vk-empty')?.textContent).toBe('Aucun enregistrement.');
+    list.remove();
+  });
+});
+
+describe('vk-kanban', () => {
+  test('one column per choice; a drop saves through the data source', async () => {
+    const source = new Memory();
+    const board = mount('vk-kanban', {
+      source,
+      spec: { model: 'shop.product', group_by: 'status', card: { title: 'name', subtitle: 'price' } },
+    });
+    await tick();
+    const columns = [...board.querySelectorAll('[data-column]')].map((c) => c.getAttribute('data-column'));
+    expect(columns).toEqual(['draft', 'live']);
+    expect(board.querySelector('[data-column="live"] .vk-badge')?.textContent).toBe('2');
+
+    const moves: unknown[] = [];
+    board.addEventListener('vkMove', (e) => moves.push((e as CustomEvent).detail.value));
+    board.querySelector('[data-card="1"]')!.dispatchEvent(new Event('dragstart', { bubbles: true }));
+    await tick(10);
+    board.querySelector('[data-column="draft"]')!.dispatchEvent(new Event('drop', { bubbles: true }));
+    await tick();
+    expect(moves).toEqual(['draft']);
+    expect(source.rows[0].status).toBe('draft');
+    expect(board.querySelector('[data-column="draft"] .vk-badge')?.textContent).toBe('2');
+    board.remove();
+  });
+});
+
+describe('vk-dashboard', () => {
+  test('a figure and a breakdown, each from its query', async () => {
+    const dashboard = mount('vk-dashboard', {
+      source: new Memory(),
+      locale: 'fr',
+      spec: {
+        model: 'shop.product',
+        cells: [
+          { kind: 'count', x: 0, y: 0, w: 4, h: 1 },
+          { kind: 'breakdown', field: 'status', x: 4, y: 0, w: 8, h: 2 },
+        ],
+      },
+    });
+    await tick();
+    expect(dashboard.querySelector('[data-cell="count"] [data-figure]')?.textContent).toBe('3');
+    expect(dashboard.querySelector('[data-cell="count"] h2')?.textContent).toBe('Nombre');
+    expect([...dashboard.querySelectorAll('[data-share]')].map((li) => li.getAttribute('data-share'))).toEqual([
+      'live',
+      'draft',
+    ]);
+    dashboard.remove();
+  });
+});
+
+describe('vk-form', () => {
+  test('hands FormKrafter its spec and the record, and types what it submits', async () => {
+    const form = mount('vk-form', {
+      meta,
+      spec: { model: 'shop.product', layout: [{ field: 'name' }, { field: 'price' }] },
+      record: { id: 1, name: 'Lampe', price: 12 },
+      cancelable: true,
+    });
+    await tick();
+    const renderer = form.querySelector('fk-form-render') as Vk;
+    expect((renderer.spec as { children: { configs: { key: string } }[] }).children.map((b) => b.configs.key)).toEqual([
+      'name',
+      'price',
+    ]);
+    expect(renderer.data).toEqual({ id: 1, name: 'Lampe', price: 12 });
+    expect(renderer.showSubmit).toBe(true);
+
+    const saved: Row[] = [];
+    form.addEventListener('vkSubmit', (e) => saved.push((e as CustomEvent<Row>).detail));
+    renderer.dispatchEvent(
+      new CustomEvent('formSubmit', { detail: { data: { name: 'Lampe', price: '15.5', status: 'x' }, isValid: true } }),
+    );
+    renderer.dispatchEvent(new CustomEvent('formSubmit', { detail: { data: {}, isValid: false } }));
+    expect(saved).toEqual([{ name: 'Lampe', price: 15.5 }]);
+
+    let cancelled = false;
+    form.addEventListener('vkCancel', () => (cancelled = true));
+    (form.querySelector('.vk-actions button') as HTMLButtonElement).click();
+    expect(cancelled).toBe(true);
+    form.remove();
+  });
+});
+
+describe('vk-page', () => {
+  test('texts and links, the other blocks drawn by the host', async () => {
+    const followed: string[] = [];
+    const page = mount('vk-page', {
+      locale: 'fr',
+      spec: {
+        route: '/aide',
+        label: { fr: 'Aide' },
+        blocks: [
+          { kind: 'text', text: { fr: 'Bonjour' } },
+          { kind: 'link', to: '/faq', label: { fr: 'FAQ' } },
+          { kind: 'form', form: 'contact' },
+          { kind: 'unknown' },
+        ],
+      },
+      renderBlock: (block: { kind: string; form?: string }) => {
+        if (block.kind !== 'form') return null;
+        const el = document.createElement('section');
+        el.setAttribute('data-form', block.form!);
+        return el;
+      },
+    });
+    await tick();
+    expect(page.querySelector('h1')?.textContent).toBe('Aide');
+    expect(page.querySelector('[data-block="text"]')?.textContent).toBe('Bonjour');
+    expect(page.querySelector('[data-form="contact"]')).toBeTruthy();
+    expect(page.querySelectorAll('.vk-block-host')).toHaveLength(1);
+
+    page.addEventListener('vkNavigate', (e) => {
+      followed.push((e as CustomEvent<string>).detail);
+      e.preventDefault();
+    });
+    const link = page.querySelector('a') as HTMLAnchorElement;
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
+    link.dispatchEvent(click);
+    expect(followed).toEqual(['/faq']);
+    expect(click.defaultPrevented).toBe(true);
+    page.remove();
+  });
+});

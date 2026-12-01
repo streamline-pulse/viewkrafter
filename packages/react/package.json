@@ -1,0 +1,55 @@
+{
+  "name": "@streamline-pulse/viewkrafter-react",
+  "version": "0.1.0",
+  "description": "React bindings for ViewKrafter web components",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "keywords": [
+    "views",
+    "kanban",
+    "dashboard",
+    "low-code",
+    "react",
+    "web-components"
+  ],
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p .",
+    "prepublishOnly": "cp ../../LICENSE . && bun run build"
+  },
+  "dependencies": {
+    "@stencil/react-output-target": "^1.6.1",
+    "@streamline-pulse/viewkrafter-wc": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "react": "catalog:",
+    "typescript": "catalog:"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/streamline-pulse/viewkrafter.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://github.com/streamline-pulse/viewkrafter/tree/main/packages/react#readme",
+  "bugs": {
+    "url": "https://github.com/streamline-pulse/viewkrafter/issues"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "name": "@streamline-pulse/viewkrafter-wc",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "ViewKrafter web components (Stencil): lists, kanbans, dashboards, forms and portal pages from JSON view specs",
+  "main": "dist/components/index.js",
+  "module": "dist/components/index.js",
+  "types": "dist/types/index.d.ts",
+  "unpkg": "dist/viewkrafter-wc/viewkrafter-wc.esm.js",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/components/index.js"
+    },
+    "./styles.css": "./dist/viewkrafter-wc/viewkrafter-wc.css",
+    "./dist/components": {
+      "import": "./dist/components/index.js",
+      "types": "./dist/components/index.d.ts"
+    },
+    "./dist/components/*.js": {
+      "import": "./dist/components/*.js",
+      "types": "./dist/components/*.d.ts"
+    },
+    "./dist/*": {
+      "import": "./dist/*",
+      "types": "./dist/*"
+    },
+    "./components/*": {
+      "import": "./dist/components/*.js",
+      "types": "./dist/components/*.d.ts"
+    }
+  },
+  "license": "MIT",
+  "keywords": [
+    "views",
+    "kanban",
+    "dashboard",
+    "low-code",
+    "stencil",
+    "web-components"
+  ],
+  "files": [
+    "dist/components/",
+    "dist/viewkrafter-wc/",
+    "dist/types/",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "stencil build",
+    "start": "stencil build --dev --watch --serve",
+    "prepublishOnly": "cp ../../LICENSE . && bun run build",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@streamline-pulse/viewkrafter-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@stencil/core": "^4.43.5",
+    "@stencil/react-output-target": "^1.6.1",
+    "@stencil/vue-output-target": "^0.14.1",
+    "@types/node": "catalog:",
+    "happy-dom": "^21.0.4"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/streamline-pulse/viewkrafter.git",
+    "directory": "packages/wc"
+  },
+  "homepage": "https://github.com/streamline-pulse/viewkrafter/tree/main/packages/wc#readme",
+  "bugs": {
+    "url": "https://github.com/streamline-pulse/viewkrafter/issues"
+  }
+}
