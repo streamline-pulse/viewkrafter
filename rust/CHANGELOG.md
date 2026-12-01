@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- List filters accept the `is_null` and `not_null` operators, which take no value.
+- The TypeScript packages (`@streamline-pulse/viewkrafter-*`) are held to the same verdicts by `parity/cases.json`.
+
 ## 0.1.0
 
 First release.
