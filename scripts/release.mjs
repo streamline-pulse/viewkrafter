@@ -32,5 +32,6 @@ for (const dir of packages) {
     console.error(`failed to publish ${id} after 3 attempts`)
     process.exit(1)
   }
-  console.log(`New tag: ${pkg.name}@${pkg.version}`)
+  spawnSync('git', ['tag', id], { stdio: 'inherit' })
+  console.log(`New tag: ${id}`)
 }
