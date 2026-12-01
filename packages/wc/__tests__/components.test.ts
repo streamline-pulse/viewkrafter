@@ -227,7 +227,8 @@ describe('vk-page', () => {
         ],
       },
       renderBlock: (block: { kind: string; form?: string }) => {
-        if (block.kind !== 'form') return null;
+        if (block.kind === 'unknown') return null;
+        if (block.kind !== 'form') return undefined;
         const el = document.createElement('section');
         el.setAttribute('data-form', block.form!);
         return el;

@@ -2,7 +2,10 @@ import { Component, Event, Host, Prop, Watch, h } from '@stencil/core';
 import type { EventEmitter } from '@stencil/core';
 import { labelOf, type DataSource, type PageBlock, type PortalPageSpec } from '@streamline-pulse/viewkrafter-core';
 
-/** Draws a block the page does not know, or returns nothing to leave it out. */
+/**
+ * Draws a block in the host: an element to show it, `null` to leave it out,
+ * `undefined` to let the page draw it when it knows its kind.
+ */
 export type BlockRenderer = (block: PageBlock, index: number) => HTMLElement | null | undefined;
 
 /** A page made of blocks: texts, links and record lists it draws itself, the others the host draws. */
@@ -18,7 +21,7 @@ export class VkPage {
   /** A link of the page was followed: cancel it to navigate without reloading. */
   @Event({ cancelable: true }) vkNavigate!: EventEmitter<string>;
 
-  private drawn = new Map<number, HTMLElement | null>();
+  private drawn = new Map<number, HTMLElement | null | undefined>();
 
   @Watch('spec')
   @Watch('renderBlock')
@@ -32,6 +35,18 @@ export class VkPage {
   }
 
   private block(block: PageBlock, index: number) {
+    if (!this.drawn.has(index)) this.drawn.set(index, this.renderBlock?.(block, index));
+    const drawn = this.drawn.get(index);
+    if (drawn === null) return null;
+    if (drawn) {
+      return (
+        <div
+          class="vk-block-host"
+          data-vk-block={block.kind}
+          ref={(el) => el && el.firstChild !== drawn && el.replaceChildren(drawn)}
+        />
+      );
+    }
     switch (block.kind) {
       case 'text':
         return (
@@ -48,31 +63,15 @@ export class VkPage {
           </p>
         ) : null;
       case 'records':
-        if (block.model && this.source && !this.renderBlock) {
-          return (
-            <section class="vk-block slot-card" data-block="records">
-              {block.label && <h2>{labelOf(block.label, this.locale)}</h2>}
-              <vk-list source={this.source} model={block.model} maxColumns={5} locale={this.locale} />
-            </section>
-          );
-        }
-        return this.custom(block, index);
+        return block.model && this.source ? (
+          <section class="vk-block slot-card" data-block="records">
+            {block.label && <h2>{labelOf(block.label, this.locale)}</h2>}
+            <vk-list source={this.source} model={block.model} maxColumns={5} locale={this.locale} />
+          </section>
+        ) : null;
       default:
-        return this.custom(block, index);
+        return null;
     }
-  }
-
-  private custom(block: PageBlock, index: number) {
-    if (!this.drawn.has(index)) this.drawn.set(index, this.renderBlock?.(block, index) ?? null);
-    const element = this.drawn.get(index);
-    if (!element) return null;
-    return (
-      <div
-        class="vk-block-host"
-        data-vk-block={block.kind}
-        ref={(el) => el && el.firstChild !== element && el.replaceChildren(element)}
-      />
-    );
   }
 
   render() {
