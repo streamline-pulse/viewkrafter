@@ -1,0 +1,50 @@
+{
+  "name": "@streamline-pulse/viewkrafter-core",
+  "version": "0.1.0",
+  "description": "Framework-agnostic core for ViewKrafter: view specs, their validation, data queries, form composition with FormKrafter, RFC 6902 ops with undo/redo",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "keywords": [
+    "views",
+    "kanban",
+    "dashboard",
+    "low-code",
+    "json-spec"
+  ],
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && bun build lib/index.ts --outdir dist --format esm --external fast-json-patch --sourcemap=linked && tsc -p . --emitDeclarationOnly",
+    "prepublishOnly": "cp ../../LICENSE . && bun run build",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "fast-json-patch": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/streamline-pulse/viewkrafter.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/streamline-pulse/viewkrafter/tree/main/packages/core#readme",
+  "bugs": {
+    "url": "https://github.com/streamline-pulse/viewkrafter/issues"
+  }
+}

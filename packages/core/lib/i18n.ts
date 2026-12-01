@@ -1,0 +1,79 @@
+import type { Label } from "./types.js";
+
+export const DEFAULT_LOCALE = "fr";
+
+/** The words the views write themselves; data labels come from the specs. */
+export interface Words {
+  empty: string;
+  none: string;
+  yes: string;
+  no: string;
+  loading: string;
+  save: string;
+  cancel: string;
+  saving: string;
+  previous: string;
+  next: string;
+  kinds: Record<string, string>;
+}
+
+const WORDS: Record<string, Words> = {
+  fr: {
+    empty: "Aucun enregistrement.",
+    none: "Sans valeur",
+    yes: "Oui",
+    no: "Non",
+    loading: "…",
+    save: "Enregistrer",
+    cancel: "Annuler",
+    saving: "Enregistrement…",
+    previous: "Précédent",
+    next: "Suivant",
+    kinds: { count: "Nombre", sum: "Total", avg: "Moyenne", breakdown: "Répartition", records: "Dernières fiches" },
+  },
+  en: {
+    empty: "No records.",
+    none: "No value",
+    yes: "Yes",
+    no: "No",
+    loading: "…",
+    save: "Save",
+    cancel: "Cancel",
+    saving: "Saving…",
+    previous: "Previous",
+    next: "Next",
+    kinds: { count: "Count", sum: "Total", avg: "Average", breakdown: "Breakdown", records: "Latest records" },
+  },
+};
+
+const language = (locale?: string) => (locale ?? DEFAULT_LOCALE).toLowerCase().split(/[-_]/)[0];
+
+/** Adds or overrides the words of a locale. */
+export function registerWords(locale: string, words: Partial<Words>): void {
+  const base = WORDS[language(locale)] ?? WORDS.en;
+  WORDS[language(locale)] = { ...base, ...words, kinds: { ...base.kinds, ...(words.kinds ?? {}) } };
+}
+
+export function wordsFor(locale?: string): Words {
+  return WORDS[language(locale)] ?? WORDS.en;
+}
+
+/** The text of a label in a locale, then in French or English, then any, then the fallback. */
+export function labelOf(label: Label | null | undefined, locale?: string, fallback = ""): string {
+  if (!label) return fallback;
+  const wanted = language(locale);
+  return (
+    label[locale ?? ""] ??
+    label[wanted] ??
+    label[DEFAULT_LOCALE] ??
+    label.en ??
+    Object.values(label).find((text) => typeof text === "string" && text !== "") ??
+    fallback
+  );
+}
+
+/** The BCP 47 tag used to format numbers and dates. */
+export function formatLocale(locale?: string): string {
+  const wanted = language(locale);
+  return wanted === "fr" ? "fr-FR" : wanted === "en" ? "en-GB" : (locale ?? "fr-FR");
+}

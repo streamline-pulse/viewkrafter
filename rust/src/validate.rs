@@ -5,7 +5,9 @@ use crate::ViewError;
 pub const SUPPORTED_VERSION: u64 = 1;
 
 const COLUMN_FORMATS: [&str; 5] = ["text", "date", "datetime", "number", "boolean"];
-const FILTER_OPERATORS: [&str; 8] = ["eq", "ne", "contains", "gt", "gte", "lt", "lte", "in"];
+const FILTER_OPERATORS: [&str; 10] = [
+    "eq", "ne", "contains", "gt", "gte", "lt", "lte", "in", "is_null", "not_null",
+];
 const ORDER_DIRS: [&str; 2] = ["asc", "desc"];
 const SUBMIT_ACTIONS: [&str; 4] = ["save", "save_and_new", "save_and_close", "cancel"];
 const MAX_PAGE_SIZE: i64 = 500;

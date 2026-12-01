@@ -1,6 +1,9 @@
 target/
 node_modules/
 dist/
+www/
+loader/
+.stencil/
 .venv/
 __pycache__/
 *.log

@@ -495,6 +495,56 @@
       "expect": [
         "vk.missing_model"
       ]
+    },
+    {
+      "name": "list-valid-null-operators",
+      "view_type": "list",
+      "spec": {
+        "model": "shop.product",
+        "columns": [
+          {
+            "field": "name"
+          }
+        ],
+        "filters": [
+          {
+            "field": "archived_at",
+            "operator": "is_null"
+          },
+          {
+            "field": "owner",
+            "operator": "not_null"
+          },
+          {
+            "field": "status",
+            "operator": "ne",
+            "value": "draft"
+          }
+        ]
+      },
+      "expect": "ok"
+    },
+    {
+      "name": "list-invalid-neq-spelling",
+      "view_type": "list",
+      "spec": {
+        "model": "shop.product",
+        "columns": [
+          {
+            "field": "name"
+          }
+        ],
+        "filters": [
+          {
+            "field": "status",
+            "operator": "neq",
+            "value": "draft"
+          }
+        ]
+      },
+      "expect": [
+        "vk.filter_unknown_operator"
+      ]
     }
   ]
 }
