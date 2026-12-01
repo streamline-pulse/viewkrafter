@@ -1,6 +1,6 @@
 {
   "name": "@streamline-pulse/viewkrafter-react",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "React bindings for ViewKrafter web components",
   "license": "MIT",
   "type": "module",
