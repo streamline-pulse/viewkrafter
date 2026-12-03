@@ -72,7 +72,11 @@ export function formatValue(value: unknown, format: ColumnFormat, locale?: strin
 /** The value of a field of a row, formatted after the field's type. */
 export function shownValue(meta: ModelMeta, row: Record<string, unknown>, name: string | undefined, locale?: string) {
   if (!name) return "";
-  return formatValue(row[name], formatOf(fieldOf(meta, name)?.type), locale);
+  const field = fieldOf(meta, name);
+  const value = row[name];
+  const option = field?.options?.find((o) => typeof o === "object" && o.value === value);
+  if (typeof option === "object" && option.label) return labelOf(option.label, locale, String(value));
+  return formatValue(value, formatOf(field?.type), locale);
 }
 
 const needsValue = (filter: QueryFilter) => filter.operator !== "is_null" && filter.operator !== "not_null";

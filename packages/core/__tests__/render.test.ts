@@ -153,7 +153,7 @@ describe("dashboards", () => {
       { status: null, n: 1 },
     ], "en");
     expect(shares.map((s) => [s.label, s.count, s.part])).toEqual([
-      ["live", 3, 0.75],
+      ["En ligne", 3, 0.75],
       ["No value", 1, 0.25],
     ]);
   });
