@@ -1,5 +1,19 @@
 import { formatLocale, labelOf, wordsFor } from "./i18n.js";
-import type { ColumnFormat, FieldMeta, ListSpec, ModelMeta, QueryDescriptor, QueryFilter } from "./types.js";
+import type {
+  ColumnFormat,
+  FieldMeta,
+  ListAction,
+  ListSpec,
+  ModelMeta,
+  OrderDir,
+  OrderTerm,
+  QueryDescriptor,
+  QueryFilter,
+  QueryResult,
+  Row,
+  RowKey,
+  Selectable,
+} from "./types.js";
 
 export const DEFAULT_PAGE_SIZE = 50;
 
@@ -7,6 +21,7 @@ export interface Column {
   field: string;
   label: string;
   format: ColumnFormat;
+  sortable?: boolean;
 }
 
 export function formatOf(type: string | undefined): ColumnFormat {
@@ -44,6 +59,7 @@ export function columnsOf(meta: ModelMeta, spec?: ListSpec | null, locale?: stri
         field: c.field,
         label: labelOf(c.label ?? field?.label, locale, c.field),
         format: c.format ?? formatOf(field?.type),
+        ...(c.sortable === undefined ? {} : { sortable: c.sortable }),
       };
     });
 }
@@ -81,23 +97,121 @@ export function shownValue(meta: ModelMeta, row: Record<string, unknown>, name: 
 
 const needsValue = (filter: QueryFilter) => filter.operator !== "is_null" && filter.operator !== "not_null";
 
-/** The query of a page of a list: its fixed filters with a value, its order, its page size. */
-export function listQuery(
-  model: string,
-  spec?: ListSpec | null,
-  options: { page?: number; filters?: QueryFilter[] } = {},
-): QueryDescriptor {
-  const size = spec?.pagination?.size ?? DEFAULT_PAGE_SIZE;
+function listFilters(spec?: ListSpec | null, extra: QueryFilter[] = []): QueryFilter[] {
   const fixed = (spec?.filters ?? [])
     .filter((f) => !needsValue(f) || f.value !== undefined)
     .map(({ field, operator, value }) => (needsValue({ field, operator }) ? { field, operator, value } : { field, operator }));
-  const filters = [...fixed, ...(options.filters ?? [])];
+  return [...fixed, ...extra];
+}
+
+/**
+ * The query of a page of a list: its fixed filters with a value, its order (the
+ * one the person chose, else the spec's), its page size (the host's, else the spec's).
+ */
+export function listQuery(
+  model: string,
+  spec?: ListSpec | null,
+  options: { page?: number; size?: number; filters?: QueryFilter[]; order?: OrderTerm[] } = {},
+): QueryDescriptor {
+  const size = options.size ?? spec?.pagination?.size ?? DEFAULT_PAGE_SIZE;
+  const filters = listFilters(spec, options.filters);
   const page = Math.max(0, options.page ?? 0);
   return {
     source: model,
     ...(filters.length ? { filters } : {}),
-    order_by: spec?.default_order ?? [],
+    order_by: options.order ?? spec?.default_order ?? [],
     limit: size,
     ...(page > 0 ? { offset: page * size } : {}),
   };
+}
+
+/** The query counting every record of a list, under the same filters as its pages. */
+export function countQuery(model: string, spec?: ListSpec | null, filters?: QueryFilter[]): QueryDescriptor {
+  const all = listFilters(spec, filters);
+  return { source: model, ...(all.length ? { filters: all } : {}), select: ["count(*) as n"] };
+}
+
+/** The number a count query answers. */
+export function countOf(result: QueryResult): number | undefined {
+  const n = Number(result.items[0]?.n);
+  return Number.isFinite(n) ? n : undefined;
+}
+
+export const keyOf = (row: Row, key: RowKey = "id"): string =>
+  typeof key === "function" ? key(row) : String(row[key] ?? "");
+
+/** The keys selected once `key` is toggled: alone in a single selection, added or removed in a multiple one. */
+export function toggleSelection(selected: string[], key: string, mode: Selectable): string[] {
+  if (mode === "none") return selected;
+  const on = selected.includes(key);
+  if (mode === "single") return on ? [] : [key];
+  return on ? selected.filter((k) => k !== key) : [...selected, key];
+}
+
+/** How much of a page is selected. */
+export function selectionState(selected: string[], keys: string[]): "none" | "some" | "all" {
+  const chosen = keys.filter((k) => selected.includes(k)).length;
+  if (chosen === 0) return "none";
+  return chosen === keys.length ? "all" : "some";
+}
+
+/** Every record of the page selected, or none of them when they all were. */
+export function toggleAll(selected: string[], keys: string[]): string[] {
+  if (selectionState(selected, keys) === "all") return selected.filter((k) => !keys.includes(k));
+  return [...selected, ...keys.filter((k) => !selected.includes(k))];
+}
+
+export const isSortable = (column: Column, all = false): boolean => column.sortable ?? all;
+
+/** The direction a list is sorted by a field, when it is its first order term. */
+export function sortDirOf(order: OrderTerm[] | undefined, field: string): OrderDir | undefined {
+  const first = order?.[0];
+  return first?.field === field ? first.dir : undefined;
+}
+
+/** The order once a header is clicked: by that field ascending, or the other way when it already sorts the list. */
+export function nextOrder(order: OrderTerm[] | undefined, field: string): OrderTerm[] {
+  const dir = sortDirOf(order, field);
+  return [{ field, dir: dir === "asc" ? "desc" : "asc" }];
+}
+
+const isBlank = (v: unknown) => v === null || v === undefined || v === "";
+
+function compareValues(a: unknown, b: unknown, locale?: string): number {
+  if (typeof a === "number" && typeof b === "number") return a - b;
+  if (typeof a === "boolean" && typeof b === "boolean") return Number(a) - Number(b);
+  return String(a).localeCompare(String(b), formatLocale(locale), { numeric: true, sensitivity: "base" });
+}
+
+/** Rows given to a list, in an order: blanks last whichever the direction. */
+export function sortRows(rows: Row[], order: OrderTerm[] | undefined, locale?: string): Row[] {
+  if (!order?.length) return rows;
+  return [...rows].sort((x, y) => {
+    for (const { field, dir } of order) {
+      const a = x[field];
+      const b = y[field];
+      if (isBlank(a) || isBlank(b)) {
+        if (isBlank(a) !== isBlank(b)) return isBlank(a) ? 1 : -1;
+        continue;
+      }
+      const c = compareValues(a, b, locale);
+      if (c !== 0) return dir === "desc" ? -c : c;
+    }
+    return 0;
+  });
+}
+
+/** The menu of a record: the actions that apply to it, the destructive ones last. */
+export function actionsFor(actions: ListAction[] | undefined, row: Row): ListAction[] {
+  const own = (actions ?? []).filter((a) => !a.when || a.when(row));
+  return [...own.filter((a) => !a.danger), ...own.filter((a) => a.danger)];
+}
+
+/** The index of the last page, when the total is known. */
+export const lastPage = (total: number, size: number): number => Math.max(0, Math.ceil(total / size) - 1);
+
+export function sameOrder(a: OrderTerm[] | undefined, b: OrderTerm[] | undefined): boolean {
+  if (a === b) return true;
+  if (!a || !b || a.length !== b.length) return false;
+  return a.every((t, i) => t.field === b[i].field && t.dir === b[i].dir);
 }

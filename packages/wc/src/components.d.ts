@@ -5,11 +5,13 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
-import { DashboardSpec, DataSource, FormSpec, KanbanSpec, ListSpec, ModelMeta, PortalPageSpec, QueryFilter, Row, SpecUpdate } from "@streamline-pulse/viewkrafter-core";
+import { DashboardSpec, DataSource, FormSpec, KanbanSpec, ListAction, ListDensity, ListLayout, ListSpec, ModelMeta, OrderTerm, PortalPageSpec, QueryFilter, Row, RowKey, Selectable, SpecUpdate } from "@streamline-pulse/viewkrafter-core";
 import { KanbanMove } from "./components/vk-kanban/vk-kanban";
+import { CellRenderer, IconRenderer, ListActionEvent, ListSelection } from "./components/vk-list/vk-list";
 import { BlockRenderer } from "./components/vk-page/vk-page";
-export { DashboardSpec, DataSource, FormSpec, KanbanSpec, ListSpec, ModelMeta, PortalPageSpec, QueryFilter, Row, SpecUpdate } from "@streamline-pulse/viewkrafter-core";
+export { DashboardSpec, DataSource, FormSpec, KanbanSpec, ListAction, ListDensity, ListLayout, ListSpec, ModelMeta, OrderTerm, PortalPageSpec, QueryFilter, Row, RowKey, Selectable, SpecUpdate } from "@streamline-pulse/viewkrafter-core";
 export { KanbanMove } from "./components/vk-kanban/vk-kanban";
+export { CellRenderer, IconRenderer, ListActionEvent, ListSelection } from "./components/vk-list/vk-list";
 export { BlockRenderer } from "./components/vk-page/vk-page";
 export namespace Components {
     /**
@@ -109,13 +111,35 @@ export namespace Components {
         "spec": KanbanSpec;
     }
     /**
-     * A table of records: the given rows, or a page the data source returns.
+     * A table or a grid of records: the given rows, or a page the data source returns.
      */
     interface VkList {
+        /**
+          * The menu of each record.
+         */
+        "actions"?: ListAction[];
+        /**
+          * @default 'comfortable'
+         */
+        "density": ListDensity;
+        /**
+          * A button letting the person tighten the rows.
+          * @default false
+         */
+        "densityToggle": boolean;
         /**
           * Filters added to the spec's, from a search box of the host for instance.
          */
         "filters"?: QueryFilter[];
+        /**
+          * @default 'table'
+         */
+        "layout": ListLayout;
+        /**
+          * Buttons letting the person switch between the table and the grid.
+          * @default false
+         */
+        "layoutToggle": boolean;
         "locale"?: string;
         "maxColumns"?: number;
         "meta"?: ModelMeta;
@@ -126,13 +150,47 @@ export namespace Components {
          */
         "openable": boolean;
         /**
-          * Queries the current page again.
+          * The order the person chose; the spec's `default_order` until then.
+         */
+        "order"?: OrderTerm[];
+        /**
+          * Records per page; the spec's `pagination.size` when absent.
+         */
+        "pageSize"?: number;
+        /**
+          * Queries the current page again, and the total when it is shown.
          */
         "reload": () => Promise<void>;
+        "renderCell"?: CellRenderer;
+        "renderIcon"?: IconRenderer;
         /**
-          * Rows shown as they are: the data source is then not queried.
+          * The field telling the records apart, or a function giving the key of a record.
+          * @default 'id'
+         */
+        "rowKey": RowKey;
+        /**
+          * Rows shown as they are: the data source is then not queried, and a header sorts them in place.
          */
         "rows"?: Row[];
+        /**
+          * @default 'none'
+         */
+        "selectable": Selectable;
+        /**
+          * The keys of the selected records, kept across pages.
+          * @default []
+         */
+        "selected": string[];
+        /**
+          * The number of records under the filters, below the list.
+          * @default false
+         */
+        "showTotal": boolean;
+        /**
+          * Every column header sorts the list, unless the column says otherwise.
+          * @default false
+         */
+        "sortable": boolean;
         /**
           * Where the rows and the model come from; not needed when `rows` and `meta` are given.
          */
@@ -265,9 +323,14 @@ declare global {
     };
     interface HTMLVkListElementEventMap {
         "vkOpen": Row;
+        "vkSelect": ListSelection;
+        "vkSort": OrderTerm[];
+        "vkAction": ListActionEvent;
+        "vkLayout": ListLayout;
+        "vkDensity": ListDensity;
     }
     /**
-     * A table of records: the given rows, or a page the data source returns.
+     * A table or a grid of records: the given rows, or a page the data source returns.
      */
     interface HTMLVkListElement extends Components.VkList, HTMLStencilElement {
         addEventListener<K extends keyof HTMLVkListElementEventMap>(type: K, listener: (this: HTMLVkListElement, ev: VkListCustomEvent<HTMLVkListElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -421,27 +484,88 @@ declare namespace LocalJSX {
         "spec": KanbanSpec;
     }
     /**
-     * A table of records: the given rows, or a page the data source returns.
+     * A table or a grid of records: the given rows, or a page the data source returns.
      */
     interface VkList {
+        /**
+          * The menu of each record.
+         */
+        "actions"?: ListAction[];
+        /**
+          * @default 'comfortable'
+         */
+        "density"?: ListDensity;
+        /**
+          * A button letting the person tighten the rows.
+          * @default false
+         */
+        "densityToggle"?: boolean;
         /**
           * Filters added to the spec's, from a search box of the host for instance.
          */
         "filters"?: QueryFilter[];
+        /**
+          * @default 'table'
+         */
+        "layout"?: ListLayout;
+        /**
+          * Buttons letting the person switch between the table and the grid.
+          * @default false
+         */
+        "layoutToggle"?: boolean;
         "locale"?: string;
         "maxColumns"?: number;
         "meta"?: ModelMeta;
         "model"?: string;
+        "onVkAction"?: (event: VkListCustomEvent<ListActionEvent>) => void;
+        "onVkDensity"?: (event: VkListCustomEvent<ListDensity>) => void;
+        "onVkLayout"?: (event: VkListCustomEvent<ListLayout>) => void;
         "onVkOpen"?: (event: VkListCustomEvent<Row>) => void;
+        "onVkSelect"?: (event: VkListCustomEvent<ListSelection>) => void;
+        "onVkSort"?: (event: VkListCustomEvent<OrderTerm[]>) => void;
         /**
           * Rows can be opened: they react to a click and to Enter.
           * @default false
          */
         "openable"?: boolean;
         /**
-          * Rows shown as they are: the data source is then not queried.
+          * The order the person chose; the spec's `default_order` until then.
+         */
+        "order"?: OrderTerm[];
+        /**
+          * Records per page; the spec's `pagination.size` when absent.
+         */
+        "pageSize"?: number;
+        "renderCell"?: CellRenderer;
+        "renderIcon"?: IconRenderer;
+        /**
+          * The field telling the records apart, or a function giving the key of a record.
+          * @default 'id'
+         */
+        "rowKey"?: RowKey;
+        /**
+          * Rows shown as they are: the data source is then not queried, and a header sorts them in place.
          */
         "rows"?: Row[];
+        /**
+          * @default 'none'
+         */
+        "selectable"?: Selectable;
+        /**
+          * The keys of the selected records, kept across pages.
+          * @default []
+         */
+        "selected"?: string[];
+        /**
+          * The number of records under the filters, below the list.
+          * @default false
+         */
+        "showTotal"?: boolean;
+        /**
+          * Every column header sorts the list, unless the column says otherwise.
+          * @default false
+         */
+        "sortable"?: boolean;
         /**
           * Where the rows and the model come from; not needed when `rows` and `meta` are given.
          */
@@ -498,6 +622,15 @@ declare namespace LocalJSX {
         "maxColumns": number;
         "locale": string;
         "openable": boolean;
+        "selectable": Selectable;
+        "rowKey": RowKey;
+        "sortable": boolean;
+        "showTotal": boolean;
+        "pageSize": number;
+        "layout": ListLayout;
+        "density": ListDensity;
+        "layoutToggle": boolean;
+        "densityToggle": boolean;
     }
     interface VkPageAttributes {
         "locale": string;
@@ -535,7 +668,7 @@ declare module "@stencil/core" {
              */
             "vk-kanban": LocalJSX.IntrinsicElements["vk-kanban"] & JSXBase.HTMLAttributes<HTMLVkKanbanElement>;
             /**
-             * A table of records: the given rows, or a page the data source returns.
+             * A table or a grid of records: the given rows, or a page the data source returns.
              */
             "vk-list": LocalJSX.IntrinsicElements["vk-list"] & JSXBase.HTMLAttributes<HTMLVkListElement>;
             /**

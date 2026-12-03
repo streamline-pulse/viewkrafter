@@ -39,7 +39,10 @@ class Memory implements DataSource {
       return { items: [...counts].map(([value, n]) => ({ [q.group_by![0]]: value, n })) };
     }
     const start = q.offset ?? 0;
-    return { items: this.rows.slice(start, start + (q.limit ?? 50)) };
+    const sorted = [...this.rows];
+    const term = q.order_by?.[0];
+    if (term) sorted.sort((a, b) => (a[term.field]! > b[term.field]! ? 1 : -1) * (term.dir === 'desc' ? -1 : 1));
+    return { items: sorted.slice(start, start + (q.limit ?? 50)) };
   }
 
   async update(_model: string, id: unknown, values: Row) {
@@ -127,6 +130,187 @@ describe('vk-list', () => {
     const list = mount('vk-list', { meta, rows: [] });
     await tick();
     expect(list.querySelector('.vk-empty')?.textContent).toBe('Aucun enregistrement.');
+    list.remove();
+  });
+
+  test('a header sorts through the data source, ascending then descending', async () => {
+    const source = new Memory();
+    const list = mount('vk-list', {
+      source,
+      spec: { model: 'shop.product', columns: [{ field: 'name' }, { field: 'price', sortable: false }] },
+      sortable: true,
+    });
+    await tick();
+    expect(list.querySelector('[data-sort="price"]')).toBeNull();
+    const sorts: unknown[] = [];
+    list.addEventListener('vkSort', (e) => sorts.push((e as CustomEvent).detail));
+    (list.querySelector('[data-sort="name"]') as HTMLElement).click();
+    await tick();
+    expect(source.queries.at(-1)?.order_by).toEqual([{ field: 'name', dir: 'asc' }]);
+    expect(list.querySelector('th')?.getAttribute('aria-sort')).toBe('ascending');
+    expect(list.querySelector('tbody td')?.textContent).toBe('Chaise');
+    (list.querySelector('[data-sort="name"]') as HTMLElement).click();
+    await tick();
+    expect(list.querySelector('tbody td')?.textContent).toBe('Table');
+    expect(sorts).toEqual([[{ field: 'name', dir: 'asc' }], [{ field: 'name', dir: 'desc' }]]);
+    list.remove();
+  });
+
+  test('given rows sort in place', async () => {
+    const list = mount('vk-list', {
+      meta,
+      rows: new Memory().rows,
+      spec: { model: 'shop.product', columns: [{ field: 'name' }, { field: 'price', sortable: true }] },
+    });
+    await tick();
+    (list.querySelector('[data-sort="price"]') as HTMLElement).click();
+    (list.querySelector('[data-sort="price"]') as HTMLElement).click();
+    await tick();
+    expect([...list.querySelectorAll('tbody td[data-field="price"]')].map((td) => td.textContent)).toEqual(['80', '30', '12']);
+    list.remove();
+  });
+
+  test('a multiple selection: one by one, then all, kept across pages', async () => {
+    const source = new Memory();
+    const list = mount('vk-list', {
+      source,
+      spec: { model: 'shop.product', columns: [{ field: 'name' }], pagination: { size: 2 } },
+      selectable: 'multiple',
+      openable: true,
+    });
+    await tick();
+    const picks: { keys: string[]; rows: Row[] }[] = [];
+    let opened = 0;
+    list.addEventListener('vkSelect', (e) => picks.push((e as CustomEvent).detail));
+    list.addEventListener('vkOpen', () => opened++);
+    (list.querySelector('[data-select="2"]') as HTMLInputElement).click();
+    await tick(10);
+    expect(opened).toBe(0);
+    expect(picks.at(-1)?.keys).toEqual(['2']);
+    expect(list.querySelector('tr[data-row="2"]')?.getAttribute('aria-selected')).toBe('true');
+    expect((list.querySelector('[data-select-all]') as HTMLInputElement).indeterminate).toBe(true);
+
+    (list.querySelector('[data-select-all]') as HTMLInputElement).click();
+    await tick(10);
+    expect(picks.at(-1)?.keys).toEqual(['2', '1']);
+
+    ([...list.querySelectorAll('.vk-pager button')][1] as HTMLButtonElement).click();
+    await tick();
+    (list.querySelector('[data-select="3"]') as HTMLInputElement).click();
+    await tick(10);
+    expect(picks.at(-1)?.keys).toEqual(['2', '1', '3']);
+    expect(picks.at(-1)?.rows.map((r) => r.name)).toEqual(['Table', 'Lampe', 'Chaise']);
+    list.remove();
+  });
+
+  test('a single selection by a click on the row when rows do not open', async () => {
+    const list = mount('vk-list', { meta, rows: new Memory().rows, selectable: 'single', rowKey: 'name' });
+    await tick();
+    expect(list.querySelector('[data-select-all]')).toBeNull();
+    (list.querySelector('tr[data-row="Table"]') as HTMLElement).click();
+    await tick(10);
+    (list.querySelector('tr[data-row="Lampe"]') as HTMLElement).click();
+    await tick(10);
+    expect(list.selected).toEqual(['Lampe']);
+    list.remove();
+  });
+
+  test('cells the host draws, and a menu per record', async () => {
+    const list = mount('vk-list', {
+      meta,
+      rows: new Memory().rows,
+      spec: { model: 'shop.product', columns: [{ field: 'name' }, { field: 'price' }] },
+      renderCell: (row: Row, column: { field: string }) => {
+        if (column.field !== 'name') return undefined;
+        const badge = document.createElement('b');
+        badge.textContent = `★ ${row.name}`;
+        return badge;
+      },
+      renderIcon: (name: string) => {
+        const i = document.createElement('i');
+        i.dataset.icon = name;
+        return i;
+      },
+      actions: [
+        { id: 'trash', label: { fr: 'Supprimer', en: 'Delete' }, icon: 'trash', danger: true },
+        { id: 'download', label: 'Download', href: (row: Row) => `/files/${row.id}` },
+        { id: 'publish', label: 'Publish', when: (row: Row) => row.status === 'draft' },
+      ],
+      locale: 'en',
+    });
+    await tick();
+    expect(list.querySelector('td[data-field="name"] b')?.textContent).toBe('★ Lampe');
+    expect(list.querySelector('td[data-field="price"]')?.textContent).toBe('12');
+
+    const actions: unknown[] = [];
+    list.addEventListener('vkAction', (e) => actions.push((e as CustomEvent).detail));
+    (list.querySelector('[data-more="1"]') as HTMLElement).click();
+    await tick(10);
+    const menu = list.querySelector('[data-menu="1"]')!;
+    expect([...menu.querySelectorAll('[role="menuitem"]')].map((m) => m.getAttribute('data-action'))).toEqual(['download', 'trash']);
+    expect(menu.querySelector('a')?.getAttribute('href')).toBe('/files/1');
+    expect(menu.querySelector('hr')).not.toBeNull();
+    expect(menu.querySelector('[data-action="trash"] [data-icon="trash"]')).not.toBeNull();
+    expect(menu.querySelector('[data-action="trash"]')?.textContent).toBe('Delete');
+    (menu.querySelector('[data-action="trash"]') as HTMLElement).click();
+    await tick(10);
+    expect(actions).toEqual([{ action: 'trash', row: expect.objectContaining({ id: 1 }) }]);
+    expect(list.querySelector('[data-menu]')).toBeNull();
+
+    (list.querySelector('[data-more="2"]') as HTMLElement).click();
+    await tick(10);
+    expect(list.querySelector('[data-menu="2"] [data-action="publish"]')).not.toBeNull();
+    document.body.click();
+    await tick(10);
+    expect(list.querySelector('[data-menu]')).toBeNull();
+    list.remove();
+  });
+
+  test('the total under the filters, the last page known', async () => {
+    const source = new Memory();
+    const list = mount('vk-list', {
+      source,
+      spec: { model: 'shop.product', columns: [{ field: 'name' }] },
+      pageSize: 2,
+      showTotal: true,
+      locale: 'en',
+    });
+    await tick();
+    expect(list.querySelector('[data-total]')?.textContent).toBe('3 records');
+    expect(list.querySelector('[data-page]')?.textContent).toBe('1 / 2');
+    const counts = () => source.queries.filter((q) => q.select?.[0] === 'count(*) as n').length;
+    expect(counts()).toBe(1);
+    ([...list.querySelectorAll('.vk-pager button')][1] as HTMLButtonElement).click();
+    await tick();
+    expect(counts()).toBe(1);
+    expect(([...list.querySelectorAll('.vk-pager button')][1] as HTMLButtonElement).disabled).toBe(true);
+    list.filters = [{ field: 'price', operator: 'gt', value: 0 }];
+    await tick();
+    expect(counts()).toBe(2);
+    list.remove();
+  });
+
+  test('a grid of cards and a tighter density, switched by the person', async () => {
+    const list = mount('vk-list', {
+      meta,
+      rows: new Memory().rows,
+      spec: { model: 'shop.product', columns: [{ field: 'name' }, { field: 'price' }] },
+      layoutToggle: true,
+      densityToggle: true,
+      locale: 'fr',
+    });
+    await tick();
+    const changes: unknown[] = [];
+    list.addEventListener('vkLayout', (e) => changes.push((e as CustomEvent).detail));
+    list.addEventListener('vkDensity', (e) => changes.push((e as CustomEvent).detail));
+    (list.querySelector('[data-layout="grid"]') as HTMLElement).click();
+    (list.querySelector('[data-density]') as HTMLElement).click();
+    await tick(10);
+    expect(list.querySelector('table')).toBeNull();
+    expect([...list.querySelectorAll('.vk-tile-title')].map((t) => t.textContent)).toEqual(['Lampe', 'Table', 'Chaise']);
+    expect(list.querySelector('.vk-tile-line .vk-muted')?.textContent).toBe('Prix');
+    expect(list.classList.contains('vk-compact')).toBe(true);
+    expect(changes).toEqual(['grid', 'compact']);
     list.remove();
   });
 });

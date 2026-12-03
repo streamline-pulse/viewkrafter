@@ -16,6 +16,15 @@ export interface Words {
   next: string;
   /** A dashboard without a cell. */
   noCells: string;
+  selectAll: string;
+  selectRow: string;
+  /** The total of a list: `{n}` is the number of records. */
+  oneRecord: string;
+  records: string;
+  table: string;
+  grid: string;
+  compact: string;
+  actions: string;
   kinds: Record<string, string>;
 }
 
@@ -32,6 +41,14 @@ const WORDS: Record<string, Words> = {
     previous: "Précédent",
     next: "Suivant",
     noCells: "Ce tableau n’a pas encore de cellule.",
+    selectAll: "Tout sélectionner",
+    selectRow: "Sélectionner",
+    oneRecord: "1 enregistrement",
+    records: "{n} enregistrements",
+    table: "Tableau",
+    grid: "Grille",
+    compact: "Compact",
+    actions: "Actions",
     kinds: {
       count: "Nombre",
       sum: "Total",
@@ -54,6 +71,14 @@ const WORDS: Record<string, Words> = {
     previous: "Previous",
     next: "Next",
     noCells: "This dashboard has no cell yet.",
+    selectAll: "Select all",
+    selectRow: "Select",
+    oneRecord: "1 record",
+    records: "{n} records",
+    table: "Table",
+    grid: "Grid",
+    compact: "Compact",
+    actions: "Actions",
     kinds: {
       count: "Count",
       sum: "Total",
@@ -76,6 +101,12 @@ export function registerWords(locale: string, words: Partial<Words>): void {
 
 export function wordsFor(locale?: string): Words {
   return WORDS[language(locale)] ?? WORDS.en;
+}
+
+/** The total of a list in words: "1 record", "12 records". */
+export function totalText(total: number, locale?: string): string {
+  const words = wordsFor(locale);
+  return total === 1 ? words.oneRecord : words.records.replace("{n}", total.toLocaleString(formatLocale(locale)));
 }
 
 /** The text of a label in a locale, then in French or English, then any, then the fallback. */

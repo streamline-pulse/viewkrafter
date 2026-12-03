@@ -9,15 +9,28 @@ export {
   specFieldRefs,
   validateView,
 } from "./validate.js";
-export { DEFAULT_LOCALE, formatLocale, labelOf, registerWords, wordsFor, type Words } from "./i18n.js";
+export { DEFAULT_LOCALE, formatLocale, labelOf, registerWords, totalText, wordsFor, type Words } from "./i18n.js";
 export {
   DEFAULT_PAGE_SIZE,
+  actionsFor,
   columnsOf,
+  countOf,
+  countQuery,
   fieldOf,
   formatOf,
   formatValue,
+  isSortable,
+  keyOf,
+  lastPage,
   listQuery,
+  nextOrder,
+  sameOrder,
+  selectionState,
   shownValue,
+  sortDirOf,
+  sortRows,
+  toggleAll,
+  toggleSelection,
   type Column,
 } from "./list.js";
 export { NO_VALUE, boardColumns, moveValue, type BoardColumn } from "./kanban.js";

@@ -28,6 +28,33 @@ export interface ListColumn {
   field: string;
   label?: Label;
   format?: ColumnFormat;
+  /** Its header sorts the list; when absent, the list's `sortable` decides. */
+  sortable?: boolean;
+}
+
+/** How a list draws its records: rows of a table, or cards of a grid. */
+export type ListLayout = "table" | "grid";
+
+export type ListDensity = "comfortable" | "compact";
+
+/** How many records a list lets the person select. */
+export type Selectable = "none" | "single" | "multiple";
+
+/** The field that tells the records apart, or a function giving the key of a record. */
+export type RowKey = string | ((row: Row) => string);
+
+/** An entry of the menu of a record. */
+export interface ListAction {
+  id: string;
+  label: Label | string;
+  /** A name the host's `renderIcon` draws. */
+  icon?: string;
+  /** Destructive: drawn last, set apart. */
+  danger?: boolean;
+  /** The records it applies to; all when absent. */
+  when?: (row: Row) => boolean;
+  /** A link rather than an event: the address for a record, opened in a new tab. */
+  href?: (row: Row) => string | undefined;
 }
 
 export interface ListFilter {

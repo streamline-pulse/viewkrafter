@@ -8,7 +8,21 @@ import {
   cellShares,
   cellTitle,
   columnsOf,
+  countOf,
+  countQuery,
+  isSortable,
+  keyOf,
   linePoints,
+  nextOrder,
+  sameOrder,
+  selectionState,
+  sortDirOf,
+  sortRows,
+  actionsFor,
+  lastPage,
+  toggleAll,
+  toggleSelection,
+  totalText,
   pieSlices,
   edit,
   formData,
@@ -103,6 +117,98 @@ describe("lists", () => {
       offset: 40,
     });
     expect(listQuery("shop.product")).toEqual({ source: "shop.product", order_by: [], limit: 50 });
+  });
+
+  test("the order the person chose replaces the spec's", () => {
+    const spec = { model: "shop.product", columns: [{ field: "name" }], default_order: [{ field: "name", dir: "asc" as const }] };
+    expect(listQuery("shop.product", spec, { order: [{ field: "price", dir: "desc" }] }).order_by).toEqual([
+      { field: "price", dir: "desc" },
+    ]);
+    expect(listQuery("shop.product", spec).order_by).toEqual([{ field: "name", dir: "asc" }]);
+    expect(listQuery("shop.product", { ...spec, pagination: { size: 10 } }, { size: 25, page: 2 })).toMatchObject({
+      limit: 25,
+      offset: 50,
+    });
+  });
+
+  test("a header sorts ascending first, then the other way", () => {
+    expect(nextOrder(undefined, "name")).toEqual([{ field: "name", dir: "asc" }]);
+    expect(nextOrder([{ field: "name", dir: "asc" }], "name")).toEqual([{ field: "name", dir: "desc" }]);
+    expect(nextOrder([{ field: "name", dir: "desc" }], "name")).toEqual([{ field: "name", dir: "asc" }]);
+    expect(nextOrder([{ field: "name", dir: "desc" }], "price")).toEqual([{ field: "price", dir: "asc" }]);
+    expect(sortDirOf([{ field: "name", dir: "desc" }], "name")).toBe("desc");
+    expect(sortDirOf([{ field: "name", dir: "desc" }], "price")).toBeUndefined();
+    expect(sameOrder([{ field: "a", dir: "asc" }], [{ field: "a", dir: "asc" }])).toBe(true);
+    expect(sameOrder([{ field: "a", dir: "asc" }], [{ field: "a", dir: "desc" }])).toBe(false);
+  });
+
+  test("a column sorts when it says so, else when the list does", () => {
+    const columns = columnsOf(
+      meta,
+      { model: "shop.product", columns: [{ field: "name" }, { field: "price", sortable: false }, { field: "stock", sortable: true }] },
+      "en",
+    );
+    expect(columns[1]).toEqual({ field: "price", label: "Prix", format: "number", sortable: false });
+    expect(columns.map((c) => isSortable(c))).toEqual([false, false, true]);
+    expect(columns.map((c) => isSortable(c, true))).toEqual([true, false, true]);
+  });
+
+  test("the total counts under the filters of the pages", () => {
+    const spec = { model: "shop.product", columns: [{ field: "name" }], filters: [{ field: "status", operator: "eq" as const, value: "live" }] };
+    expect(countQuery("shop.product", spec, [{ field: "price", operator: "gt", value: 10 }])).toEqual({
+      source: "shop.product",
+      filters: [
+        { field: "status", operator: "eq", value: "live" },
+        { field: "price", operator: "gt", value: 10 },
+      ],
+      select: ["count(*) as n"],
+    });
+    expect(countOf({ items: [{ n: "12" }] })).toBe(12);
+    expect(countOf({ items: [] })).toBeUndefined();
+    expect(totalText(1, "en")).toBe("1 record");
+    expect(totalText(1200, "en")).toBe("1,200 records");
+    expect(totalText(3, "fr")).toBe("3 enregistrements");
+  });
+
+  test("a single selection keeps one key, a multiple one adds and removes", () => {
+    expect(keyOf({ id: 7 })).toBe("7");
+    expect(keyOf({ code: "A" }, "code")).toBe("A");
+    expect(keyOf({ id: 1, folder: true }, (r) => (r.folder ? `f:${r.id}` : String(r.id)))).toBe("f:1");
+    expect(toggleSelection(["1"], "2", "single")).toEqual(["2"]);
+    expect(toggleSelection(["2"], "2", "single")).toEqual([]);
+    expect(toggleSelection(["1"], "2", "multiple")).toEqual(["1", "2"]);
+    expect(toggleSelection(["1", "2"], "1", "multiple")).toEqual(["2"]);
+    expect(toggleSelection(["1"], "2", "none")).toEqual(["1"]);
+  });
+
+  test("select all takes every record of the page, or lets them all go", () => {
+    expect(selectionState([], ["1", "2"])).toBe("none");
+    expect(selectionState(["1"], ["1", "2"])).toBe("some");
+    expect(selectionState(["2", "1"], ["1", "2"])).toBe("all");
+    expect(toggleAll(["9", "1"], ["1", "2"])).toEqual(["9", "1", "2"]);
+    expect(toggleAll(["9", "1", "2"], ["1", "2"])).toEqual(["9"]);
+  });
+
+  test("given rows sort by their values, blanks last both ways", () => {
+    const rows = [{ n: "b", p: 10 }, { n: null, p: 2 }, { n: "a10", p: 1 }, { n: "a9", p: null }];
+    expect(sortRows(rows, [{ field: "n", dir: "asc" }]).map((r) => r.n)).toEqual(["a9", "a10", "b", null]);
+    expect(sortRows(rows, [{ field: "n", dir: "desc" }]).map((r) => r.n)).toEqual(["b", "a10", "a9", null]);
+    expect(sortRows(rows, [{ field: "p", dir: "desc" }]).map((r) => r.p)).toEqual([10, 2, 1, null]);
+    expect(sortRows(rows, undefined)).toBe(rows);
+  });
+
+  test("a record's menu keeps the actions that apply to it, the destructive ones last", () => {
+    const actions = [
+      { id: "trash", label: "Delete", danger: true },
+      { id: "open", label: "Open" },
+      { id: "access", label: "Access", when: (r: Record<string, unknown>) => Boolean(r.can_write) },
+    ];
+    expect(actionsFor(actions, { can_write: false }).map((a) => a.id)).toEqual(["open", "trash"]);
+    expect(actionsFor(actions, { can_write: true }).map((a) => a.id)).toEqual(["open", "access", "trash"]);
+    expect(actionsFor(undefined, {})).toEqual([]);
+    expect(lastPage(0, 50)).toBe(0);
+    expect(lastPage(100, 50)).toBe(1);
+    expect(lastPage(101, 50)).toBe(2);
   });
 });
 

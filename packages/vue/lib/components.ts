@@ -87,9 +87,33 @@ export const VkList: StencilVueComponent<JSX.VkList> = /*@__PURE__*/ defineConta
   'maxColumns',
   'locale',
   'openable',
-  'vkOpen'
+  'selectable',
+  'rowKey',
+  'selected',
+  'sortable',
+  'order',
+  'renderCell',
+  'renderIcon',
+  'actions',
+  'showTotal',
+  'pageSize',
+  'layout',
+  'density',
+  'layoutToggle',
+  'densityToggle',
+  'vkOpen',
+  'vkSelect',
+  'vkSort',
+  'vkAction',
+  'vkLayout',
+  'vkDensity'
 ], [
-  'vkOpen'
+  'vkOpen',
+  'vkSelect',
+  'vkSort',
+  'vkAction',
+  'vkLayout',
+  'vkDensity'
 ]);
 
 
