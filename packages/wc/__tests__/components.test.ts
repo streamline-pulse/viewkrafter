@@ -115,6 +115,8 @@ describe('vk-list', () => {
 
     let opened: Row | undefined;
     list.addEventListener('vkOpen', (e) => (opened = (e as CustomEvent<Row>).detail));
+    list.querySelector('tbody td')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(opened).toBeUndefined();
     (list.querySelector('tbody tr') as HTMLElement).click();
     expect(opened?.name).toBe('Lampe');
 

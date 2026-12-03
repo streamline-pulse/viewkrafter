@@ -400,7 +400,7 @@ export class VkList {
       onClick: active ? () => this.activate(row) : undefined,
       onKeyDown: active
         ? (e: KeyboardEvent) => {
-            if (e.key === 'Enter') this.activate(row);
+            if (e.key === 'Enter' && e.target === e.currentTarget) this.activate(row);
           }
         : undefined,
     };
