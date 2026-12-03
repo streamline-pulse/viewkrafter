@@ -463,6 +463,193 @@
       ]
     },
     {
+      "name": "dashboard-empty",
+      "view_type": "dashboard",
+      "spec": {
+        "grid": {
+          "cols": 12
+        },
+        "cells": []
+      },
+      "expect": "ok"
+    },
+    {
+      "name": "dashboard-measures-charts-and-filters",
+      "view_type": "dashboard",
+      "spec": {
+        "filters": [
+          {
+            "field": "status",
+            "operator": "in",
+            "value": [
+              "new",
+              "paid"
+            ]
+          },
+          {
+            "field": "closed_at",
+            "operator": "not_null"
+          }
+        ],
+        "cells": [
+          {
+            "kind": "min",
+            "field": "total",
+            "x": 0,
+            "y": 0,
+            "w": 3,
+            "h": 2
+          },
+          {
+            "kind": "max",
+            "field": "total",
+            "x": 3,
+            "y": 0,
+            "w": 3,
+            "h": 2,
+            "filters": [
+              {
+                "field": "created_at",
+                "operator": "gte",
+                "value": "2026-01-01"
+              }
+            ]
+          },
+          {
+            "kind": "breakdown",
+            "field": "status",
+            "measure": {
+              "agg": "sum",
+              "field": "total"
+            },
+            "chart": "pie",
+            "x": 0,
+            "y": 2,
+            "w": 6,
+            "h": 3
+          },
+          {
+            "kind": "breakdown",
+            "field": "created_month",
+            "measure": {
+              "agg": "count"
+            },
+            "chart": "line",
+            "x": 6,
+            "y": 2,
+            "w": 6,
+            "h": 3
+          },
+          {
+            "kind": "breakdown",
+            "field": "status",
+            "chart": "table",
+            "x": 0,
+            "y": 5,
+            "w": 6,
+            "h": 3
+          }
+        ]
+      },
+      "expect": "ok"
+    },
+    {
+      "name": "dashboard-invalid-filters",
+      "view_type": "dashboard",
+      "spec": {
+        "filters": {
+          "field": "status"
+        },
+        "cells": []
+      },
+      "expect": [
+        "vk.filters_not_array"
+      ]
+    },
+    {
+      "name": "dashboard-invalid-filter-entries",
+      "view_type": "dashboard",
+      "spec": {
+        "filters": [
+          {
+            "field": "status",
+            "operator": "like"
+          },
+          3
+        ],
+        "cells": [
+          {
+            "kind": "count",
+            "x": 0,
+            "y": 0,
+            "w": 3,
+            "h": 2,
+            "filters": [
+              {
+                "operator": "eq"
+              },
+              {
+                "field": "status"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "vk.filter_unknown_operator",
+        "vk.filter_not_object",
+        "vk.filter_missing_field",
+        "vk.filter_missing_operator"
+      ]
+    },
+    {
+      "name": "dashboard-invalid-measures-and-charts",
+      "view_type": "dashboard",
+      "spec": {
+        "cells": [
+          {
+            "kind": "breakdown",
+            "field": "status",
+            "measure": "sum",
+            "x": 0,
+            "y": 0,
+            "w": 6,
+            "h": 3
+          },
+          {
+            "kind": "breakdown",
+            "field": "status",
+            "measure": {
+              "agg": "median",
+              "field": "total"
+            },
+            "x": 0,
+            "y": 3,
+            "w": 6,
+            "h": 3
+          },
+          {
+            "kind": "breakdown",
+            "field": "status",
+            "measure": {
+              "agg": "avg"
+            },
+            "chart": "radar",
+            "x": 6,
+            "y": 0,
+            "w": 6,
+            "h": 3
+          }
+        ]
+      },
+      "expect": [
+        "vk.invalid_measure",
+        "vk.unknown_measure",
+        "vk.measure_missing_field",
+        "vk.unknown_chart"
+      ]
+    },
+    {
       "name": "portal-page-invalid-no-blocks",
       "view_type": "portal_page",
       "spec": {

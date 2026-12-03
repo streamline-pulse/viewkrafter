@@ -39,7 +39,7 @@ export namespace Components {
         "spec": DashboardSpec;
     }
     /**
-     * Authoring of a dashboard: cells placed on the grid, their kind, field, title and filter; every change undoable.
+     * Authoring of a dashboard: its filters, cells placed on the grid, their kind, field, measure, chart, title and filters; every change undoable.
      */
     interface VkDashboardBuilder {
         "locale"?: string;
@@ -204,7 +204,7 @@ declare global {
         "vkChange": SpecUpdate<DashboardSpec>;
     }
     /**
-     * Authoring of a dashboard: cells placed on the grid, their kind, field, title and filter; every change undoable.
+     * Authoring of a dashboard: its filters, cells placed on the grid, their kind, field, measure, chart, title and filters; every change undoable.
      */
     interface HTMLVkDashboardBuilderElement extends Components.VkDashboardBuilder, HTMLStencilElement {
         addEventListener<K extends keyof HTMLVkDashboardBuilderElementEventMap>(type: K, listener: (this: HTMLVkDashboardBuilderElement, ev: VkDashboardBuilderCustomEvent<HTMLVkDashboardBuilderElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -338,7 +338,7 @@ declare namespace LocalJSX {
         "spec": DashboardSpec;
     }
     /**
-     * Authoring of a dashboard: cells placed on the grid, their kind, field, title and filter; every change undoable.
+     * Authoring of a dashboard: its filters, cells placed on the grid, their kind, field, measure, chart, title and filters; every change undoable.
      */
     interface VkDashboardBuilder {
         "locale"?: string;
@@ -522,7 +522,7 @@ declare module "@stencil/core" {
              */
             "vk-dashboard": LocalJSX.IntrinsicElements["vk-dashboard"] & JSXBase.HTMLAttributes<HTMLVkDashboardElement>;
             /**
-             * Authoring of a dashboard: cells placed on the grid, their kind, field, title and filter; every change undoable.
+             * Authoring of a dashboard: its filters, cells placed on the grid, their kind, field, measure, chart, title and filters; every change undoable.
              */
             "vk-dashboard-builder": LocalJSX.IntrinsicElements["vk-dashboard-builder"] & JSXBase.HTMLAttributes<HTMLVkDashboardBuilderElement>;
             /**

@@ -11,6 +11,8 @@ const FILTER_OPERATORS: [&str; 10] = [
 const ORDER_DIRS: [&str; 2] = ["asc", "desc"];
 const SUBMIT_ACTIONS: [&str; 4] = ["save", "save_and_new", "save_and_close", "cancel"];
 const MAX_PAGE_SIZE: i64 = 500;
+const MEASURES: [&str; 5] = ["count", "sum", "avg", "min", "max"];
+const CHART_FORMS: [&str; 4] = ["bar", "line", "pie", "table"];
 
 pub fn spec_field_refs(view_type: &str, spec: &Value) -> Vec<String> {
     let mut fields = Vec::new();
@@ -113,6 +115,52 @@ fn validate_label(path: String, value: &Value, errors: &mut Vec<ViewError>) {
     }
 }
 
+fn is_filled(value: Option<&Value>) -> bool {
+    value.is_some_and(|v| v.as_str().is_some_and(|s| !s.trim().is_empty()))
+}
+
+fn validate_filters(filters: &Value, at: &str, errors: &mut Vec<ViewError>) {
+    let Some(filters) = filters.as_array() else {
+        errors.push(ViewError::new(
+            "vk.filters_not_array",
+            at,
+            "`filters` is an array",
+        ));
+        return;
+    };
+    for (i, filter) in filters.iter().enumerate() {
+        let path = format!("{at}[{i}]");
+        let Some(filter) = filter.as_object() else {
+            errors.push(ViewError::new(
+                "vk.filter_not_object",
+                path,
+                "a filter is an object",
+            ));
+            continue;
+        };
+        if !is_filled(filter.get("field")) {
+            errors.push(ViewError::new(
+                "vk.filter_missing_field",
+                path.clone(),
+                "a filter requires a non-empty `field`",
+            ));
+        }
+        match filter.get("operator") {
+            Some(Value::String(op)) if FILTER_OPERATORS.contains(&op.as_str()) => {}
+            Some(_) => errors.push(ViewError::new(
+                "vk.filter_unknown_operator",
+                format!("{path}.operator"),
+                format!("operator must be one of {}", FILTER_OPERATORS.join(", ")),
+            )),
+            None => errors.push(ViewError::new(
+                "vk.filter_missing_operator",
+                format!("{path}.operator"),
+                format!("operator must be one of {}", FILTER_OPERATORS.join(", ")),
+            )),
+        }
+    }
+}
+
 fn validate_list(object: &serde_json::Map<String, Value>, errors: &mut Vec<ViewError>) {
     require_model(object, errors);
 
@@ -162,49 +210,7 @@ fn validate_list(object: &serde_json::Map<String, Value>, errors: &mut Vec<ViewE
     }
 
     if let Some(filters) = object.get("filters") {
-        match filters.as_array() {
-            Some(filters) => {
-                for (i, filter) in filters.iter().enumerate() {
-                    let path = format!("$.filters[{i}]");
-                    let Some(filter) = filter.as_object() else {
-                        errors.push(ViewError::new(
-                            "vk.filter_not_object",
-                            path,
-                            "a filter is an object",
-                        ));
-                        continue;
-                    };
-                    if !filter
-                        .get("field")
-                        .is_some_and(|f| f.as_str().is_some_and(|s| !s.trim().is_empty()))
-                    {
-                        errors.push(ViewError::new(
-                            "vk.filter_missing_field",
-                            path.clone(),
-                            "a filter requires a non-empty `field`",
-                        ));
-                    }
-                    match filter.get("operator") {
-                        Some(Value::String(op)) if FILTER_OPERATORS.contains(&op.as_str()) => {}
-                        Some(_) => errors.push(ViewError::new(
-                            "vk.filter_unknown_operator",
-                            format!("{path}.operator"),
-                            format!("operator must be one of {}", FILTER_OPERATORS.join(", ")),
-                        )),
-                        None => errors.push(ViewError::new(
-                            "vk.filter_missing_operator",
-                            format!("{path}.operator"),
-                            format!("operator must be one of {}", FILTER_OPERATORS.join(", ")),
-                        )),
-                    }
-                }
-            }
-            None => errors.push(ViewError::new(
-                "vk.filters_not_array",
-                "$.filters",
-                "`filters` is an array",
-            )),
-        }
+        validate_filters(filters, "$.filters", errors);
     }
 
     if let Some(order) = object.get("default_order") {
@@ -433,8 +439,11 @@ fn validate_dashboard(object: &serde_json::Map<String, Value>, errors: &mut Vec<
             ));
         }
     }
+    if let Some(filters) = object.get("filters") {
+        validate_filters(filters, "$.filters", errors);
+    }
     match object.get("cells") {
-        Some(Value::Array(cells)) if !cells.is_empty() => {
+        Some(Value::Array(cells)) => {
             for (i, cell) in cells.iter().enumerate() {
                 let path = format!("$.cells[{i}]");
                 let Some(cell) = cell.as_object() else {
@@ -467,12 +476,54 @@ fn validate_dashboard(object: &serde_json::Map<String, Value>, errors: &mut Vec<
                         ));
                     }
                 }
+                if let Some(measure) = cell.get("measure") {
+                    validate_measure(measure, &format!("{path}.measure"), errors);
+                }
+                if let Some(chart) = cell.get("chart") {
+                    if !chart.as_str().is_some_and(|c| CHART_FORMS.contains(&c)) {
+                        errors.push(ViewError::new(
+                            "vk.unknown_chart",
+                            format!("{path}.chart"),
+                            format!("chart must be one of {}", CHART_FORMS.join(", ")),
+                        ));
+                    }
+                }
+                if let Some(filters) = cell.get("filters") {
+                    validate_filters(filters, &format!("{path}.filters"), errors);
+                }
             }
         }
         _ => errors.push(ViewError::new(
             "vk.missing_cells",
             "$.cells",
-            "a dashboard requires a non-empty `cells` array",
+            "a dashboard requires a `cells` array",
+        )),
+    }
+}
+
+fn validate_measure(measure: &Value, path: &str, errors: &mut Vec<ViewError>) {
+    let Some(measure) = measure.as_object() else {
+        errors.push(ViewError::new(
+            "vk.invalid_measure",
+            path,
+            "a measure is an object",
+        ));
+        return;
+    };
+    match measure.get("agg").and_then(Value::as_str) {
+        Some(agg) if MEASURES.contains(&agg) => {
+            if agg != "count" && !is_filled(measure.get("field")) {
+                errors.push(ViewError::new(
+                    "vk.measure_missing_field",
+                    format!("{path}.field"),
+                    format!("a {agg} requires a non-empty `field`"),
+                ));
+            }
+        }
+        _ => errors.push(ViewError::new(
+            "vk.unknown_measure",
+            format!("{path}.agg"),
+            format!("agg must be one of {}", MEASURES.join(", ")),
         )),
     }
 }

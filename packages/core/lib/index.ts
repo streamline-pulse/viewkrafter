@@ -1,7 +1,9 @@
 export * from "./types.js";
 export {
+  CHART_FORMS,
   COLUMN_FORMATS,
   FILTER_OPERATORS,
+  MEASURES,
   SUBMIT_ACTIONS,
   SUPPORTED_VERSION,
   specFieldRefs,
@@ -19,7 +21,18 @@ export {
   type Column,
 } from "./list.js";
 export { NO_VALUE, boardColumns, moveValue, type BoardColumn } from "./kanban.js";
-export { cellArea, cellFigure, cellQuery, cellShares, cellTitle, type Share } from "./dashboard.js";
+export {
+  cellArea,
+  cellFigure,
+  cellFilters,
+  cellQuery,
+  cellShares,
+  cellTitle,
+  linePoints,
+  pieSlices,
+  type Share,
+  type Slice,
+} from "./dashboard.js";
 export { formData, formSections, formSpecOf, recordOf, type FormBrick, type FormSection } from "./form.js";
 export { SpecHistory, applyPatches, edit, setAt, type SpecUpdate } from "./ops.js";
 export {
@@ -31,5 +44,6 @@ export {
   moveCell,
   needsField,
   removeCell,
+  setFilters,
   updateCell,
 } from "./builder.js";

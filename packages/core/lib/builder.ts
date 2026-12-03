@@ -1,19 +1,22 @@
 import { edit, type SpecUpdate } from "./ops.js";
-import type { CellKind, DashboardCell, DashboardSpec, FieldMeta, ModelMeta } from "./types.js";
+import type { CellKind, DashboardCell, DashboardSpec, FieldMeta, ModelMeta, QueryFilter } from "./types.js";
 
-export const CELL_KINDS: CellKind[] = ["count", "sum", "avg", "breakdown", "records"];
+export const CELL_KINDS: CellKind[] = ["count", "sum", "avg", "min", "max", "breakdown", "records"];
 
 const NUMERIC = new Set(["integer", "float", "number", "money"]);
 
 /**
- * The fields a kind of cell can compute on: the numbers people enter for a sum or an average
- * (an identifier or a computed number is left out), choices or texts for a breakdown.
+ * The fields a kind of cell, or a measure of a breakdown, can compute on: the numbers people
+ * enter for a sum, an average, a minimum or a maximum (an identifier or a computed number is
+ * left out), choices or texts for a breakdown.
  */
 export function fieldsFor(meta: ModelMeta, kind: string): FieldMeta[] {
   const shown = meta.fields.filter((f) => !f.sensitive);
   switch (kind) {
     case "sum":
     case "avg":
+    case "min":
+    case "max":
       return shown.filter((f) => NUMERIC.has(f.type) && !f.readonly);
     case "breakdown":
       return shown.filter((f) => f.type === "enum" || f.type === "boolean" || f.type === "text");
@@ -22,12 +25,16 @@ export function fieldsFor(meta: ModelMeta, kind: string): FieldMeta[] {
   }
 }
 
-export const needsField = (kind: string) => kind === "sum" || kind === "avg" || kind === "breakdown";
+const MEASURED = new Set(["sum", "avg", "min", "max"]);
+
+export const needsField = (kind: string) => MEASURED.has(kind) || kind === "breakdown";
 
 const DEFAULT_SIZE: Record<string, [number, number]> = {
   count: [3, 2],
   sum: [3, 2],
   avg: [3, 2],
+  min: [3, 2],
+  max: [3, 2],
   breakdown: [6, 3],
   records: [6, 4],
 };
@@ -86,7 +93,25 @@ export function updateCell(
       if (first) cell.field = first;
     }
     if (!needsField(cell.kind)) delete cell.field;
+    if (cell.kind !== "breakdown") {
+      delete cell.measure;
+      delete cell.chart;
+    } else if (cell.measure) {
+      const measured = meta ? fieldsFor(meta, cell.measure.agg) : [];
+      if (cell.measure.agg === "count" || (meta && measured.length === 0)) delete cell.measure;
+      else if (meta && !measured.some((f) => f.name === cell.measure!.field))
+        cell.measure = { agg: cell.measure.agg, field: measured[0].name };
+    }
+    if (cell.filters && cell.filters.length === 0) delete cell.filters;
     draft.cells[index] = cell;
+  });
+}
+
+/** Sets the filters of every cell; none removes them. */
+export function setFilters(spec: DashboardSpec, filters: QueryFilter[]): SpecUpdate<DashboardSpec> {
+  return edit(spec, (draft) => {
+    if (filters.length) draft.filters = filters;
+    else delete draft.filters;
   });
 }
 

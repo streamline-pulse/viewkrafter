@@ -32,8 +32,10 @@ class Memory implements DataSource {
     this.queries.push(q);
     if (q.select?.[0] === 'count(*) as n') return { items: [{ n: this.rows.length }] };
     if (q.group_by) {
+      const summed = /^sum\((\w+)\) as n$/.exec(q.select?.[1] ?? '')?.[1];
       const counts = new Map<unknown, number>();
-      for (const r of this.rows) counts.set(r[q.group_by[0]], (counts.get(r[q.group_by[0]]) ?? 0) + 1);
+      for (const r of this.rows)
+        counts.set(r[q.group_by[0]], (counts.get(r[q.group_by[0]]) ?? 0) + (summed ? Number(r[summed]) : 1));
       return { items: [...counts].map(([value, n]) => ({ [q.group_by![0]]: value, n })) };
     }
     const start = q.offset ?? 0;
@@ -174,6 +176,51 @@ describe('vk-dashboard', () => {
       'live',
       'draft',
     ]);
+    dashboard.remove();
+  });
+
+  test('the dashboard filters every query; a sum per group drawn as a pie, a line and a table', async () => {
+    const source = new Memory();
+    const at = { x: 0, y: 0, w: 4, h: 2 };
+    const dashboard = mount('vk-dashboard', {
+      source,
+      locale: 'fr',
+      spec: {
+        model: 'shop.product',
+        filters: [{ field: 'price', operator: 'gt', value: 0 }],
+        cells: [
+          { kind: 'breakdown', field: 'status', measure: { agg: 'sum', field: 'price' }, chart: 'pie', ...at },
+          { kind: 'breakdown', field: 'status', chart: 'line', ...at },
+          { kind: 'breakdown', field: 'status', chart: 'table', filters: [{ field: 'status', operator: 'ne', value: 'x' }], ...at },
+        ],
+      },
+    });
+    await tick();
+    expect(source.queries.map((q) => q.filters)).toEqual([
+      [{ field: 'price', operator: 'gt', value: 0 }],
+      [{ field: 'price', operator: 'gt', value: 0 }],
+      [
+        { field: 'price', operator: 'gt', value: 0 },
+        { field: 'status', operator: 'ne', value: 'x' },
+      ],
+    ]);
+    const pie = dashboard.querySelector('[data-chart="pie"]')!;
+    expect([...pie.querySelectorAll('path[data-share]')].map((p) => p.getAttribute('data-share'))).toEqual(['live', 'draft']);
+    expect(pie.querySelector('.vk-legend li')?.textContent).toContain('42');
+    expect(dashboard.querySelectorAll('[data-chart="line"] circle')).toHaveLength(2);
+    expect([...dashboard.querySelectorAll('[data-chart="table"] tr')].map((tr) => tr.querySelector('td')?.textContent)).toEqual([
+      '2',
+      '1',
+    ]);
+    dashboard.remove();
+  });
+
+  test('a dashboard without a cell says so, without a query', async () => {
+    const source = new Memory();
+    const dashboard = mount('vk-dashboard', { source, locale: 'en', spec: { model: 'shop.product', cells: [] } });
+    await tick();
+    expect(dashboard.querySelector('[data-empty]')?.textContent).toBe('This dashboard has no cell yet.');
+    expect(source.queries).toHaveLength(0);
     dashboard.remove();
   });
 });
@@ -321,6 +368,50 @@ describe('vk-dashboard-builder', () => {
     expect(spec.cells[0].y).toBe(0);
     expect(changes).toHaveLength(5);
     expect(changes.every((c) => c.patches.length > 0)).toBe(true);
+    builder.remove();
+  });
+
+  test('the filters of the dashboard and of a cell; the measure and the chart of a breakdown', async () => {
+    const builder = mount('vk-dashboard-builder', { meta, locale: 'en' });
+    await tick();
+    (builder.querySelector('[data-add-filter="dashboard"]') as HTMLButtonElement).click();
+    await tick(20);
+    type Spec = { filters?: unknown[]; cells: Record<string, unknown>[] };
+    expect((builder.spec as Spec).filters).toEqual([{ field: 'id', operator: 'eq', value: '' }]);
+    const row = builder.querySelector('[data-filters="dashboard"] [data-filter="0"]')!;
+    const field = row.querySelector('select') as HTMLSelectElement;
+    field.value = 'status';
+    field.dispatchEvent(new Event('change'));
+    await tick(20);
+    const value = builder.querySelector('[data-filters="dashboard"] [data-filter="0"] select[aria-label="Value"]') as HTMLSelectElement;
+    value.value = 'live';
+    value.dispatchEvent(new Event('change'));
+    await tick(20);
+    expect((builder.spec as Spec).filters).toEqual([{ field: 'status', operator: 'eq', value: 'live' }]);
+
+    (builder.querySelector('[data-add="breakdown"]') as HTMLButtonElement).click();
+    await tick(20);
+    const measure = builder.querySelector('select[data-measure]') as HTMLSelectElement;
+    measure.value = 'max';
+    measure.dispatchEvent(new Event('change'));
+    await tick(20);
+    const chart = builder.querySelector('select[data-chart]') as HTMLSelectElement;
+    chart.value = 'pie';
+    chart.dispatchEvent(new Event('change'));
+    await tick(20);
+    (builder.querySelector('[data-add-filter="cell"]') as HTMLButtonElement).click();
+    await tick(20);
+    const operator = builder.querySelector('[data-filters="cell"] select[aria-label="Operator"]') as HTMLSelectElement;
+    operator.value = 'not_null';
+    operator.dispatchEvent(new Event('change'));
+    await tick(20);
+    expect((builder.spec as Spec).cells[0]).toMatchObject({
+      kind: 'breakdown',
+      measure: { agg: 'max', field: 'price' },
+      chart: 'pie',
+      filters: [{ field: 'id', operator: 'not_null' }],
+    });
+    expect(builder.querySelector('.vk-builder-issues')).toBeNull();
     builder.remove();
   });
 });

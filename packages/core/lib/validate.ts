@@ -16,6 +16,8 @@ export const FILTER_OPERATORS = [
   "not_null",
 ] as const;
 export const SUBMIT_ACTIONS = ["save", "save_and_new", "save_and_close", "cancel"] as const;
+export const MEASURES = ["count", "sum", "avg", "min", "max"] as const;
+export const CHART_FORMS = ["bar", "line", "pie", "table"] as const;
 const ORDER_DIRS = ["asc", "desc"];
 const MAX_PAGE_SIZE = 500;
 
@@ -100,6 +102,25 @@ function validateLabel(path: string, value: unknown, out: Collector) {
   if (!valid) out.push("vk.invalid_label", path, "a label is a non-empty map of locale to string");
 }
 
+function validateFilters(filters: unknown, at: string, out: Collector) {
+  if (!Array.isArray(filters)) {
+    out.push("vk.filters_not_array", at, "`filters` is an array");
+    return;
+  }
+  filters.forEach((filter, i) => {
+    const path = `${at}[${i}]`;
+    if (!isObject(filter)) {
+      out.push("vk.filter_not_object", path, "a filter is an object");
+      return;
+    }
+    if (!isFilled(filter.field)) out.push("vk.filter_missing_field", path, "a filter requires a non-empty `field`");
+    const message = `operator must be one of ${FILTER_OPERATORS.join(", ")}`;
+    if (!("operator" in filter)) out.push("vk.filter_missing_operator", `${path}.operator`, message);
+    else if (!(FILTER_OPERATORS as readonly unknown[]).includes(filter.operator))
+      out.push("vk.filter_unknown_operator", `${path}.operator`, message);
+  });
+}
+
 function validateList(spec: Json, out: Collector) {
   requireModel(spec, out);
 
@@ -122,24 +143,7 @@ function validateList(spec: Json, out: Collector) {
     out.push("vk.empty_columns", "$.columns", "a list requires at least one column");
   }
 
-  if ("filters" in spec) {
-    if (Array.isArray(spec.filters)) {
-      spec.filters.forEach((filter, i) => {
-        const path = `$.filters[${i}]`;
-        if (!isObject(filter)) {
-          out.push("vk.filter_not_object", path, "a filter is an object");
-          return;
-        }
-        if (!isFilled(filter.field)) out.push("vk.filter_missing_field", path, "a filter requires a non-empty `field`");
-        const message = `operator must be one of ${FILTER_OPERATORS.join(", ")}`;
-        if (!("operator" in filter)) out.push("vk.filter_missing_operator", `${path}.operator`, message);
-        else if (!(FILTER_OPERATORS as readonly unknown[]).includes(filter.operator))
-          out.push("vk.filter_unknown_operator", `${path}.operator`, message);
-      });
-    } else {
-      out.push("vk.filters_not_array", "$.filters", "`filters` is an array");
-    }
-  }
+  if ("filters" in spec) validateFilters(spec.filters, "$.filters", out);
 
   if ("default_order" in spec) {
     if (Array.isArray(spec.default_order)) {
@@ -251,7 +255,8 @@ function validateDashboard(spec: Json, out: Collector) {
     if (!(isInteger(cols) && cols >= 1 && cols <= 24))
       out.push("vk.invalid_grid_cols", "$.grid.cols", "grid cols must be an integer between 1 and 24");
   }
-  if (Array.isArray(spec.cells) && spec.cells.length > 0) {
+  if ("filters" in spec) validateFilters(spec.filters, "$.filters", out);
+  if (Array.isArray(spec.cells)) {
     spec.cells.forEach((cell, i) => {
       const path = `$.cells[${i}]`;
       if (!isObject(cell)) {
@@ -264,9 +269,25 @@ function validateDashboard(spec: Json, out: Collector) {
         if (!(isInteger(value) && value >= 0))
           out.push("vk.cell_invalid_geometry", `${path}.${axis}`, "cell geometry is a non-negative integer");
       }
+      if ("measure" in cell) validateMeasure(cell.measure, `${path}.measure`, out);
+      if ("chart" in cell && !(CHART_FORMS as readonly unknown[]).includes(cell.chart))
+        out.push("vk.unknown_chart", `${path}.chart`, `chart must be one of ${CHART_FORMS.join(", ")}`);
+      if ("filters" in cell) validateFilters(cell.filters, `${path}.filters`, out);
     });
   } else {
-    out.push("vk.missing_cells", "$.cells", "a dashboard requires a non-empty `cells` array");
+    out.push("vk.missing_cells", "$.cells", "a dashboard requires a `cells` array");
+  }
+}
+
+function validateMeasure(measure: unknown, path: string, out: Collector) {
+  if (!isObject(measure)) {
+    out.push("vk.invalid_measure", path, "a measure is an object");
+    return;
+  }
+  if (!(MEASURES as readonly unknown[]).includes(measure.agg)) {
+    out.push("vk.unknown_measure", `${path}.agg`, `agg must be one of ${MEASURES.join(", ")}`);
+  } else if (measure.agg !== "count" && !isFilled(measure.field)) {
+    out.push("vk.measure_missing_field", `${path}.field`, `a ${measure.agg} requires a non-empty \`field\``);
   }
 }
 

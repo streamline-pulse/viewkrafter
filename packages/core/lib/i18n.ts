@@ -14,6 +14,8 @@ export interface Words {
   saving: string;
   previous: string;
   next: string;
+  /** A dashboard without a cell. */
+  noCells: string;
   kinds: Record<string, string>;
 }
 
@@ -29,7 +31,16 @@ const WORDS: Record<string, Words> = {
     saving: "Enregistrement…",
     previous: "Précédent",
     next: "Suivant",
-    kinds: { count: "Nombre", sum: "Total", avg: "Moyenne", breakdown: "Répartition", records: "Dernières fiches" },
+    noCells: "Ce tableau n’a pas encore de cellule.",
+    kinds: {
+      count: "Nombre",
+      sum: "Total",
+      avg: "Moyenne",
+      min: "Minimum",
+      max: "Maximum",
+      breakdown: "Répartition",
+      records: "Dernières fiches",
+    },
   },
   en: {
     empty: "No records.",
@@ -42,7 +53,16 @@ const WORDS: Record<string, Words> = {
     saving: "Saving…",
     previous: "Previous",
     next: "Next",
-    kinds: { count: "Count", sum: "Total", avg: "Average", breakdown: "Breakdown", records: "Latest records" },
+    noCells: "This dashboard has no cell yet.",
+    kinds: {
+      count: "Count",
+      sum: "Total",
+      avg: "Average",
+      min: "Minimum",
+      max: "Maximum",
+      breakdown: "Breakdown",
+      records: "Latest records",
+    },
   },
 };
 

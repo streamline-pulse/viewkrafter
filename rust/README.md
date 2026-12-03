@@ -6,7 +6,7 @@ reach on the same spec: same error codes, same JSON paths.
 
 ```toml
 [dependencies]
-viewkrafter = "0.1"
+viewkrafter = "0.3"
 ```
 
 ```rust
@@ -44,7 +44,9 @@ belongs to the caller.
   reference of the form `formkrafter:<spec>`, `submit_actions` among `save`, `save_and_new`,
   `save_and_close`, `cancel`.
 - `kanban`: a `model`, a `group_by` and a card `title`.
-- `dashboard`: cells with a `kind` and a non-negative geometry, a grid of 1 to 24 columns.
+- `dashboard`: a `cells` array, possibly empty, of cells with a `kind` and a non-negative geometry, a grid of 1 to
+  24 columns; the `filters` of the dashboard and of each cell, a cell's `measure` (`count`, `sum`, `avg`, `min`, `max`)
+  and `chart` (`bar`, `line`, `pie`, `table`).
 - `portal_page`: a `route` starting with `/` and blocks with a `kind`.
 - `block`: accepted as is.
 

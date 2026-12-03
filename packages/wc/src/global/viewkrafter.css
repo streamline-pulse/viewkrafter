@@ -169,6 +169,101 @@ vk-page {
   background: var(--vk-color-primary);
 }
 
+.vk-chart {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--vk-spacing) * 2);
+}
+
+.vk-line {
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(var(--vk-spacing) / 2);
+}
+
+.vk-line svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.vk-line-path {
+  fill: none;
+  stroke: var(--vk-color-primary);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.vk-line-area {
+  fill: color-mix(in srgb, var(--vk-color-primary) 12%, transparent);
+}
+
+.vk-line-point {
+  fill: var(--vk-color-surface);
+  stroke: var(--vk-color-primary);
+  stroke-width: 2;
+}
+
+.vk-line-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8em;
+}
+
+.vk-pie svg {
+  width: 8rem;
+  height: 8rem;
+  flex: none;
+}
+
+.vk-pie-slice {
+  stroke: var(--vk-color-surface);
+  stroke-width: 0.02;
+}
+
+.vk-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: calc(var(--vk-spacing) / 2);
+  min-width: 0;
+}
+
+.vk-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--vk-spacing);
+}
+
+.vk-swatch {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+  flex: none;
+}
+
+.vk-chart-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.vk-chart-table th,
+.vk-chart-table td {
+  padding: calc(var(--vk-spacing) / 2) var(--vk-spacing);
+  border-block-end: 1px solid var(--vk-color-border);
+  text-align: start;
+  font-weight: normal;
+  color: inherit;
+}
+
+.vk-chart-table td {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
 .vk-actions {
   display: flex;
   gap: var(--vk-spacing);
@@ -276,6 +371,39 @@ vk-dashboard-builder {
 
 .vk-builder-remove {
   color: var(--vk-color-danger);
+}
+
+.vk-builder-scope {
+  border: 0;
+  margin: 0 0 calc(var(--vk-spacing) * 1.5);
+  padding: 0;
+}
+
+.vk-builder-scope legend {
+  color: var(--vk-color-muted);
+  font-size: 0.9em;
+  margin-block-end: calc(var(--vk-spacing) / 2);
+}
+
+.vk-builder-filters {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--vk-spacing) / 2);
+}
+
+.vk-builder-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--vk-spacing) / 2);
+  max-width: 100%;
+}
+
+.vk-builder-filter > select,
+.vk-builder-filter > input {
+  min-width: 0;
+  flex: 1 1 5rem;
 }
 
 .vk-builder-issues {

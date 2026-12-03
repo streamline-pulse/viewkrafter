@@ -67,13 +67,32 @@ export interface KanbanSpec {
   card: { title: string; subtitle?: string };
 }
 
-export type CellKind = "count" | "sum" | "avg" | "breakdown" | "records";
+/** What a cell computes over the records it covers. */
+export type MeasureKind = "count" | "sum" | "avg" | "min" | "max";
+
+export type CellKind = MeasureKind | "breakdown" | "records";
+
+/** How a breakdown is drawn. */
+export type ChartForm = "bar" | "line" | "pie" | "table";
+
+/** What a breakdown computes per group: a count, or an aggregate of `field`. */
+export interface CellMeasure {
+  agg: MeasureKind;
+  field?: string;
+}
 
 export interface DashboardCell {
   kind: CellKind | (string & {});
   label?: Label | null;
+  /** The field a measure computes on, or the field a breakdown groups by. */
   field?: string;
+  /** A breakdown's measure per group; a count when absent. */
+  measure?: CellMeasure;
+  /** A breakdown's form; bars when absent. */
+  chart?: ChartForm;
   filter?: { field: string; value: unknown };
+  /** Narrow this cell, on top of the dashboard's `filters`. */
+  filters?: QueryFilter[];
   x: number;
   y: number;
   w: number;
@@ -85,6 +104,8 @@ export interface DashboardSpec {
   model?: string;
   title?: Label;
   grid?: { cols: number };
+  /** Narrow every cell. */
+  filters?: QueryFilter[];
   cells: DashboardCell[];
 }
 

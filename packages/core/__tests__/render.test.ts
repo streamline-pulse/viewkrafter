@@ -8,6 +8,8 @@ import {
   cellShares,
   cellTitle,
   columnsOf,
+  linePoints,
+  pieSlices,
   edit,
   formData,
   formSpecOf,
@@ -155,6 +157,60 @@ describe("dashboards", () => {
     expect(shares.map((s) => [s.label, s.count, s.part])).toEqual([
       ["En ligne", 3, 0.75],
       ["No value", 1, 0.25],
+    ]);
+  });
+
+  test("minimums, maximums and measures per group", () => {
+    const at = { x: 0, y: 0, w: 1, h: 1 };
+    expect(cellQuery("m", { kind: "min", field: "price", ...at }).select).toEqual(["min(price) as n"]);
+    expect(cellQuery("m", { kind: "max", field: "price", ...at }).select).toEqual(["max(price) as n"]);
+    expect(cellTitle(meta, { kind: "max", field: "price", ...at }, "fr")).toBe("Maximum · Prix");
+    const grouped = { kind: "breakdown", field: "status", measure: { agg: "sum" as const, field: "price" }, ...at };
+    expect(cellQuery("m", grouped)).toEqual({
+      source: "m",
+      select: ["status", "sum(price) as n"],
+      group_by: ["status"],
+    });
+    expect(cellTitle(meta, grouped, "fr")).toBe("Répartition · status · Total Prix");
+    expect(cellQuery("m", { ...grouped, measure: { agg: "count" } }).select).toEqual(["status", "count(*) as n"]);
+    expect(cellQuery("m", { ...grouped, chart: "line" }).order_by).toEqual([{ field: "status", dir: "asc" }]);
+    const shares = cellShares(meta, grouped, [
+      { status: "live", n: 30.5 },
+      { status: "draft", n: 10 },
+    ], "en");
+    expect(shares.map((s) => [s.count, s.figure, s.scale])).toEqual([
+      [30.5, "30.5", 1],
+      [10, "10", 10 / 30.5],
+    ]);
+  });
+
+  test("the dashboard's filters narrow every cell, before its own", () => {
+    const scope = [{ field: "stock", operator: "gt" as const, value: 0 }];
+    const cell = {
+      kind: "count",
+      filter: { field: "status", value: "live" },
+      filters: [{ field: "launched", operator: "not_null" as const }],
+      x: 0,
+      y: 0,
+      w: 1,
+      h: 1,
+    };
+    expect(cellQuery("m", cell, "created_at", scope).filters).toEqual([
+      { field: "stock", operator: "gt", value: 0 },
+      { field: "status", operator: "eq", value: "live" },
+      { field: "launched", operator: "not_null" },
+    ]);
+  });
+
+  test("pies and lines", () => {
+    const share = (count: number, part: number) => ({ value: count, label: "", count, figure: "", part, scale: 0 });
+    const slices = pieSlices([share(1, 0.25), share(3, 0.75), share(0, 0)]);
+    expect(slices.map((s) => s.d)).toEqual(["M 0 0 L 0 -1 A 1 1 0 0 1 1 0 Z", "M 0 0 L 1 0 A 1 1 0 1 1 0 -1 Z"]);
+    expect(pieSlices([share(2, 1)])[0].d).toContain("A 1 1 0 1 1 0 1");
+    expect(linePoints([share(0, 0), share(5, 0), share(10, 0)], 100, 50).map((p) => [p.x, p.y])).toEqual([
+      [0, 50],
+      [50, 25],
+      [100, 0],
     ]);
   });
 });

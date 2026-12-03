@@ -2,25 +2,36 @@ import { Component, Event, Host, Prop, State, Watch, h } from '@stencil/core';
 import type { EventEmitter } from '@stencil/core';
 import {
   CELL_KINDS,
+  CHART_FORMS,
+  FILTER_OPERATORS,
+  MEASURES,
   SpecHistory,
   addCell,
   cellArea,
+  cellFilters,
   cellTitle,
   edit,
   emptyDashboard,
+  fieldOf,
   fieldsFor,
   labelOf,
   moveCell,
   needsField,
   removeCell,
+  setFilters,
   updateCell,
   validateView,
   wordsFor,
   type CellKind,
+  type ChartForm,
   type DashboardCell,
   type DashboardSpec,
   type DataSource,
+  type FieldMeta,
+  type FilterOperator,
+  type MeasureKind,
   type ModelMeta,
+  type QueryFilter,
   type SpecUpdate,
 } from '@streamline-pulse/viewkrafter-core';
 import { messageOf, metaOf } from '../../utils/load';
@@ -36,9 +47,30 @@ const WORDS: Record<string, Record<string, string>> = {
     kind: 'Type',
     field: 'Champ',
     label: 'Titre',
-    filter: 'Filtre',
+    filters: 'Filtres',
+    scope: 'Filtres du tableau, appliqués à chaque cellule',
+    addFilter: 'Ajouter un filtre',
+    operator: 'Opérateur',
     value: 'Valeur',
-    none: '—',
+    measure: 'Mesure',
+    measured: 'Champ mesuré',
+    chart: 'Forme',
+    bar: 'Barres',
+    line: 'Courbe',
+    pie: 'Secteurs',
+    table: 'Tableau',
+    yes: 'Oui',
+    no: 'Non',
+    eq: '=',
+    ne: '≠',
+    contains: 'contient',
+    gt: '>',
+    gte: '≥',
+    lt: '<',
+    lte: '≤',
+    in: 'parmi',
+    is_null: 'est vide',
+    not_null: 'est renseigné',
     place: 'Place',
     empty: 'Ajoutez une première cellule.',
     hint: 'Glissez une cellule, ou déplacez-la avec les flèches ; Maj + flèches la redimensionne.',
@@ -53,9 +85,30 @@ const WORDS: Record<string, Record<string, string>> = {
     kind: 'Kind',
     field: 'Field',
     label: 'Title',
-    filter: 'Filter',
+    filters: 'Filters',
+    scope: 'Dashboard filters, applied to every cell',
+    addFilter: 'Add a filter',
+    operator: 'Operator',
     value: 'Value',
-    none: '—',
+    measure: 'Measure',
+    measured: 'Measured field',
+    chart: 'Chart',
+    bar: 'Bars',
+    line: 'Line',
+    pie: 'Pie',
+    table: 'Table',
+    yes: 'Yes',
+    no: 'No',
+    eq: '=',
+    ne: '≠',
+    contains: 'contains',
+    gt: '>',
+    gte: '≥',
+    lt: '<',
+    lte: '≤',
+    in: 'in',
+    is_null: 'is empty',
+    not_null: 'is set',
     place: 'Place',
     empty: 'Add a first cell.',
     hint: 'Drag a cell, or move it with the arrow keys; Shift + arrows resizes it.',
@@ -63,8 +116,29 @@ const WORDS: Record<string, Record<string, string>> = {
 };
 
 const ROW_HEIGHT = 64;
+const NUMERIC = new Set(['integer', 'float', 'number', 'money']);
+const VALUELESS = new Set(['is_null', 'not_null']);
 
-/** Authoring of a dashboard: cells placed on the grid, their kind, field, title and filter; every change undoable. */
+/** The value of a filter from what its input holds, typed after its field. */
+function typedValue(field: FieldMeta | undefined, operator: string, raw: string): unknown {
+  const one = (text: string): unknown => {
+    if (field && NUMERIC.has(field.type) && text.trim() !== '' && !Number.isNaN(Number(text))) return Number(text);
+    if (field?.type === 'boolean') return text === 'true';
+    return text;
+  };
+  if (operator === 'in')
+    return raw
+      .split(',')
+      .map((part) => part.trim())
+      .filter((part) => part !== '')
+      .map(one);
+  return one(raw);
+}
+
+const optionsOf = (field: FieldMeta | undefined) =>
+  (field?.options ?? []).map((o) => (typeof o === 'string' ? { value: o, label: undefined } : o));
+
+/** Authoring of a dashboard: its filters, cells placed on the grid, their kind, field, measure, chart, title and filters; every change undoable. */
 @Component({ tag: 'vk-dashboard-builder' })
 export class VkDashboardBuilder {
   @Prop({ mutable: true }) spec?: DashboardSpec;
@@ -163,6 +237,116 @@ export class VkDashboardBuilder {
     this.selected = -1;
   }
 
+  private filterRows(filters: QueryFilter[], onChange: (filters: QueryFilter[]) => void, scope: string) {
+    const words = this.words();
+    const fields = (this.loaded?.fields ?? []).filter((f) => !f.sensitive);
+    const set = (i: number, change: Partial<QueryFilter>) => {
+      const next = filters.map((f, j) => (j === i ? { ...f, ...change } : f));
+      const row = next[i];
+      if (VALUELESS.has(row.operator)) delete row.value;
+      onChange(next);
+    };
+    const valueInput = (filter: QueryFilter, i: number) => {
+      if (VALUELESS.has(filter.operator)) return null;
+      const field = this.loaded ? fieldOf(this.loaded, filter.field) : undefined;
+      const changed = (raw: string) => set(i, { value: typedValue(field, filter.operator, raw) });
+      const options = optionsOf(field);
+      if (options.length && filter.operator !== 'in' && filter.operator !== 'contains') {
+        return (
+          <select aria-label={words.value} onChange={(e: Event) => changed((e.target as HTMLSelectElement).value)}>
+            <option value="" selected={filter.value === undefined || filter.value === ''}>
+              {words.none}
+            </option>
+            {options.map((o) => (
+              <option value={o.value} selected={filter.value === o.value}>
+                {labelOf(o.label, this.locale, o.value)}
+              </option>
+            ))}
+          </select>
+        );
+      }
+      if (field?.type === 'boolean') {
+        return (
+          <select aria-label={words.value} onChange={(e: Event) => changed((e.target as HTMLSelectElement).value)}>
+            <option value="true" selected={filter.value === true}>
+              {words.yes}
+            </option>
+            <option value="false" selected={filter.value === false}>
+              {words.no}
+            </option>
+          </select>
+        );
+      }
+      const type =
+        filter.operator === 'in'
+          ? 'text'
+          : field?.type === 'date' || field?.type === 'datetime'
+            ? 'date'
+            : field && NUMERIC.has(field.type)
+              ? 'number'
+              : 'text';
+      const shown = Array.isArray(filter.value) ? filter.value.join(', ') : String(filter.value ?? '');
+      return (
+        <input
+          type={type}
+          aria-label={words.value}
+          value={type === 'date' ? shown.slice(0, 10) : shown}
+          onChange={(e: Event) => changed((e.target as HTMLInputElement).value)}
+        />
+      );
+    };
+    return (
+      <div class="vk-builder-filters" data-filters={scope}>
+        {filters.map((filter, i) => (
+          <div class="vk-builder-filter" data-filter={i}>
+            <select
+              aria-label={words.field}
+              onChange={(e: Event) => set(i, { field: (e.target as HTMLSelectElement).value, value: undefined })}
+            >
+              {!fields.some((f) => f.name === filter.field) && (
+                <option value={filter.field} selected>
+                  {filter.field}
+                </option>
+              )}
+              {fields.map((f) => (
+                <option value={f.name} selected={filter.field === f.name}>
+                  {labelOf(f.label, this.locale, f.name)}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label={words.operator}
+              onChange={(e: Event) => set(i, { operator: (e.target as HTMLSelectElement).value as FilterOperator })}
+            >
+              {FILTER_OPERATORS.map((op) => (
+                <option value={op} selected={filter.operator === op}>
+                  {words[op] ?? op}
+                </option>
+              ))}
+            </select>
+            {valueInput(filter, i)}
+            <button
+              type="button"
+              class="vk-builder-remove"
+              aria-label={words.remove}
+              onClick={() => onChange(filters.filter((_, j) => j !== i))}
+            >
+              ×
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          data-add-filter={scope}
+          disabled={fields.length === 0}
+          onClick={() => onChange([...filters, { field: fields[0].name, operator: 'eq', value: '' }])}
+        >
+          {words.addFilter}
+        </button>
+      </div>
+    );
+  }
+
   private dropAt(event: DragEvent) {
     event.preventDefault();
     if (this.dragged < 0 || !this.grid) return;
@@ -196,6 +380,62 @@ export class VkDashboardBuilder {
     const change = event.shiftKey ? { w: cell.w + dx, h: cell.h + dy } : { x: cell.x + dx, y: cell.y + dy };
     this.selected = index;
     this.apply(updateCell(this.current(), index, change, this.loaded));
+  }
+
+  private breakdownFields(cell: DashboardCell) {
+    const words = this.words();
+    const kinds = wordsFor(this.locale).kinds;
+    const agg = cell.measure?.agg ?? 'count';
+    const measured = this.loaded && agg !== 'count' ? fieldsFor(this.loaded, agg) : [];
+    return [
+      <label>
+        {words.measure}
+        <select
+          data-measure=""
+          onChange={(e: Event) => {
+            const agg = (e.target as HTMLSelectElement).value as MeasureKind;
+            this.change({ measure: agg === 'count' ? undefined : { agg, field: cell.measure?.field } });
+          }}
+        >
+          {MEASURES.map((m) => (
+            <option value={m} selected={agg === m}>
+              {kinds[m] ?? m}
+            </option>
+          ))}
+        </select>
+      </label>,
+      agg !== 'count' && (
+        <label>
+          {words.measured}
+          <select
+            data-measured=""
+            onChange={(e: Event) => this.change({ measure: { agg, field: (e.target as HTMLSelectElement).value } })}
+          >
+            {measured.map((f) => (
+              <option value={f.name} selected={cell.measure?.field === f.name}>
+                {labelOf(f.label, this.locale, f.name)}
+              </option>
+            ))}
+          </select>
+        </label>
+      ),
+      <label>
+        {words.chart}
+        <select
+          data-chart=""
+          onChange={(e: Event) => {
+            const chart = (e.target as HTMLSelectElement).value as ChartForm;
+            this.change({ chart: chart === 'bar' ? undefined : chart });
+          }}
+        >
+          {CHART_FORMS.map((form) => (
+            <option value={form} selected={(cell.chart ?? 'bar') === form}>
+              {words[form]}
+            </option>
+          ))}
+        </select>
+      </label>,
+    ];
   }
 
   private panel(cell: DashboardCell) {
@@ -239,6 +479,7 @@ export class VkDashboardBuilder {
             </select>
           </label>
         )}
+        {cell.kind === 'breakdown' && this.breakdownFields(cell)}
         <label>
           {words.label}
           <input
@@ -255,34 +496,8 @@ export class VkDashboardBuilder {
           />
         </label>
         <fieldset>
-          <legend>{words.filter}</legend>
-          <select
-            onChange={(e: Event) => {
-              const field = (e.target as HTMLSelectElement).value;
-              this.change({ filter: field ? { field, value: cell.filter?.value ?? '' } : undefined });
-            }}
-          >
-            <option value="" selected={!cell.filter}>
-              {words.none}
-            </option>
-            {(meta?.fields ?? [])
-              .filter((f) => !f.sensitive)
-              .map((f) => (
-                <option value={f.name} selected={cell.filter?.field === f.name}>
-                  {labelOf(f.label, this.locale, f.name)}
-                </option>
-              ))}
-          </select>
-          {cell.filter && (
-            <input
-              type="text"
-              aria-label={words.value}
-              value={String(cell.filter.value ?? '')}
-              onChange={(e: Event) =>
-                this.change({ filter: { field: cell.filter!.field, value: (e.target as HTMLInputElement).value } })
-              }
-            />
-          )}
+          <legend>{words.filters}</legend>
+          {this.filterRows(cellFilters(cell), (filters) => this.change({ filter: undefined, filters }), 'cell')}
         </fieldset>
         <fieldset class="vk-builder-geometry">
           <legend>{words.place}</legend>
@@ -334,6 +549,10 @@ export class VkDashboardBuilder {
             {this.previewing ? words.edit : words.preview}
           </button>
         </div>
+        <fieldset class="vk-builder-scope">
+          <legend>{words.scope}</legend>
+          {this.filterRows(spec.filters ?? [], (filters) => this.apply(setFilters(this.current(), filters)), 'dashboard')}
+        </fieldset>
         {this.previewing && this.source && verdict.ok ? (
           <vk-dashboard source={this.source} spec={spec} model={this.model} meta={this.loaded} locale={this.locale} />
         ) : (
@@ -366,7 +585,7 @@ export class VkDashboardBuilder {
                   </button>
                 ))}
               </div>
-              {!verdict.ok && 'errors' in verdict && spec.cells.length > 0 && (
+              {!verdict.ok && 'errors' in verdict && (
                 <ul class="vk-error vk-builder-issues">
                   {verdict.errors.map((e) => (
                     <li data-code={e.code}>
