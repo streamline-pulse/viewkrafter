@@ -79,6 +79,8 @@ export class VkList {
   @Prop() sortable: boolean = false;
   /** The order the person chose; the spec's `default_order` until then. */
   @Prop({ mutable: true }) order?: OrderTerm[];
+  /** The given rows already come in `order`, sorted by the host: a header only changes `order` and emits `vkSort`. */
+  @Prop() presorted: boolean = false;
   @Prop() renderCell?: CellRenderer;
   @Prop() renderIcon?: IconRenderer;
   /** The menu of each record. */
@@ -215,7 +217,7 @@ export class VkList {
 
   private shownRows(): Row[] {
     const items = this.items ?? [];
-    return this.rows ? sortRows(items, this.order, this.locale) : items;
+    return this.rows && !this.presorted ? sortRows(items, this.order, this.locale) : items;
   }
 
   private turn(page: number) {
@@ -374,10 +376,10 @@ export class VkList {
   }
 
   private header(column: Column) {
-    if (!isSortable(column, this.sortable)) return <th scope="col" data-format={column.format}>{column.label}</th>;
+    if (!isSortable(column, this.sortable)) return <th scope="col" data-field={column.field} data-format={column.format}>{column.label}</th>;
     const dir = sortDirOf(this.currentOrder(), column.field);
     return (
-      <th scope="col" data-format={column.format} aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none'}>
+      <th scope="col" data-field={column.field} data-format={column.format} aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none'}>
         <button type="button" class="vk-sort" data-sort={column.field} onClick={() => this.sortBy(column.field)}>
           {column.label}
           <span class={{ 'vk-sort-dir': true, 'vk-sorted': Boolean(dir) }} aria-hidden="true">

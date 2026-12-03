@@ -92,6 +92,7 @@ export const VkList: StencilVueComponent<JSX.VkList> = /*@__PURE__*/ defineConta
   'selected',
   'sortable',
   'order',
+  'presorted',
   'renderCell',
   'renderIcon',
   'actions',

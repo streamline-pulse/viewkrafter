@@ -158,6 +158,11 @@ export namespace Components {
          */
         "pageSize"?: number;
         /**
+          * The given rows already come in `order`, sorted by the host: a header only changes `order` and emits `vkSort`.
+          * @default false
+         */
+        "presorted": boolean;
+        /**
           * Queries the current page again, and the total when it is shown.
          */
         "reload": () => Promise<void>;
@@ -536,6 +541,11 @@ declare namespace LocalJSX {
           * Records per page; the spec's `pagination.size` when absent.
          */
         "pageSize"?: number;
+        /**
+          * The given rows already come in `order`, sorted by the host: a header only changes `order` and emits `vkSort`.
+          * @default false
+         */
+        "presorted"?: boolean;
         "renderCell"?: CellRenderer;
         "renderIcon"?: IconRenderer;
         /**
@@ -625,6 +635,7 @@ declare namespace LocalJSX {
         "selectable": Selectable;
         "rowKey": RowKey;
         "sortable": boolean;
+        "presorted": boolean;
         "showTotal": boolean;
         "pageSize": number;
         "layout": ListLayout;

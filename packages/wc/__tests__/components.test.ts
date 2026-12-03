@@ -170,6 +170,24 @@ describe('vk-list', () => {
     list.remove();
   });
 
+  test('rows the host sorts are left in their order', async () => {
+    const list = mount('vk-list', {
+      meta,
+      rows: new Memory().rows,
+      presorted: true,
+      spec: { model: 'shop.product', columns: [{ field: 'name', sortable: true }] },
+    });
+    await tick();
+    const sorts: unknown[] = [];
+    list.addEventListener('vkSort', (e) => sorts.push((e as CustomEvent).detail));
+    (list.querySelector('[data-sort="name"]') as HTMLElement).click();
+    await tick(10);
+    expect([...list.querySelectorAll('tbody td')].map((td) => td.textContent)).toEqual(['Lampe', 'Table', 'Chaise']);
+    expect(list.querySelector('th[data-field="name"]')?.getAttribute('aria-sort')).toBe('ascending');
+    expect(sorts).toEqual([[{ field: 'name', dir: 'asc' }]]);
+    list.remove();
+  });
+
   test('a multiple selection: one by one, then all, kept across pages', async () => {
     const source = new Memory();
     const list = mount('vk-list', {

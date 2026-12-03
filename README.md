@@ -29,7 +29,8 @@ list.addEventListener('vkOpen', (e) => open(e.detail))
 - `selectable` (`"none"`, `"single"`, `"multiple"`), `rowKey` and `selected`: a check box per record, a
   select-all box on the page, the keys kept across pages; `vkSelect` gives `{ keys, rows }`.
 - `sortable`, or `sortable` on a column of the spec: its header sorts, ascending then descending. The
-  order goes to the data source (`order_by`); given `rows` are sorted in place. `vkSort` gives the order.
+  order goes to the data source (`order_by`); given `rows` are sorted in place, unless `presorted` says
+  the host sorts them. `vkSort` gives the order.
 - `renderCell(row, column)`: a node or a text the host draws in a cell (an icon and a name, badges…),
   `undefined` for the formatted value.
 - `actions`: the menu of each record, `{ id, label, icon?, danger?, when?(row), href?(row) }`; `vkAction`
