@@ -545,6 +545,71 @@
       "expect": [
         "vk.filter_unknown_operator"
       ]
+    },
+    {
+      "name": "portal page with an element block",
+      "view_type": "portal_page",
+      "spec": {
+        "route": "/espace",
+        "blocks": [
+          {
+            "kind": "element",
+            "tag": "pulse-permits-counter",
+            "props": {
+              "title": "Permis"
+            }
+          },
+          {
+            "kind": "element",
+            "tag": "x-chart"
+          }
+        ]
+      },
+      "expect": "ok"
+    },
+    {
+      "name": "element block without a custom element tag",
+      "view_type": "portal_page",
+      "spec": {
+        "route": "/espace",
+        "blocks": [
+          {
+            "kind": "element",
+            "tag": "div"
+          },
+          {
+            "kind": "element"
+          },
+          {
+            "kind": "element",
+            "tag": "X-Chart"
+          }
+        ]
+      },
+      "expect": [
+        "vk.invalid_element_tag",
+        "vk.invalid_element_tag",
+        "vk.invalid_element_tag"
+      ]
+    },
+    {
+      "name": "element block with props that are not an object",
+      "view_type": "portal_page",
+      "spec": {
+        "route": "/espace",
+        "blocks": [
+          {
+            "kind": "element",
+            "tag": "x-chart",
+            "props": [
+              1
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "vk.invalid_element_props"
+      ]
     }
   ]
 }

@@ -8,7 +8,10 @@ import { labelOf, type DataSource, type PageBlock, type PortalPageSpec } from '@
  */
 export type BlockRenderer = (block: PageBlock, index: number) => HTMLElement | null | undefined;
 
-/** A page made of blocks: texts, links and record lists it draws itself, the others the host draws. */
+/**
+ * A page made of blocks: texts, links, record lists and custom elements it draws
+ * itself, the others the host draws. A host may draw an `element` block its own way.
+ */
 @Component({ tag: 'vk-page' })
 export class VkPage {
   @Prop() spec!: PortalPageSpec;
@@ -34,8 +37,19 @@ export class VkPage {
     if (this.vkNavigate.emit(to).defaultPrevented) event.preventDefault();
   }
 
+  /** An `element` block the host leaves to the page: the custom element, given its props as properties. */
+  private element(block: PageBlock): HTMLElement | null {
+    if (!block.tag || !/^[a-z][a-z0-9._]*-[a-z0-9._-]*$/.test(block.tag)) return null;
+    const element = document.createElement(block.tag);
+    Object.assign(element, block.props ?? {});
+    return element;
+  }
+
   private block(block: PageBlock, index: number) {
-    if (!this.drawn.has(index)) this.drawn.set(index, this.renderBlock?.(block, index));
+    if (!this.drawn.has(index)) {
+      const drawn = this.renderBlock?.(block, index);
+      this.drawn.set(index, drawn === undefined && block.kind === 'element' ? this.element(block) : drawn);
+    }
     const drawn = this.drawn.get(index);
     if (drawn === null) return null;
     if (drawn) {

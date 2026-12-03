@@ -477,6 +477,39 @@ fn validate_dashboard(object: &serde_json::Map<String, Value>, errors: &mut Vec<
     }
 }
 
+/// A custom element name: lowercase, starting with a letter, with a hyphen.
+fn is_element_tag(tag: &str) -> bool {
+    tag.starts_with(|c: char| c.is_ascii_lowercase())
+        && tag.contains('-')
+        && tag
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '-' | '.' | '_'))
+}
+
+fn validate_element_block(block: &Value, path: &str, errors: &mut Vec<ViewError>) {
+    if !block
+        .get("tag")
+        .and_then(Value::as_str)
+        .is_some_and(is_element_tag)
+    {
+        errors.push(ViewError::new(
+            "vk.invalid_element_tag",
+            format!("{path}.tag"),
+            "an element block requires a custom element `tag` (lowercase, with a hyphen)",
+        ));
+    }
+    if block
+        .get("props")
+        .is_some_and(|p| !p.is_object() && !p.is_null())
+    {
+        errors.push(ViewError::new(
+            "vk.invalid_element_props",
+            format!("{path}.props"),
+            "the `props` of an element block is an object",
+        ));
+    }
+}
+
 fn validate_portal_page(object: &serde_json::Map<String, Value>, errors: &mut Vec<ViewError>) {
     match object.get("route").and_then(Value::as_str) {
         Some(route) if route.starts_with('/') => {}
@@ -498,6 +531,9 @@ fn validate_portal_page(object: &serde_json::Map<String, Value>, errors: &mut Ve
                         format!("$.blocks[{i}].kind"),
                         "a block requires a non-empty `kind`",
                     ));
+                }
+                if block.get("kind").and_then(Value::as_str) == Some("element") {
+                    validate_element_block(block, &format!("$.blocks[{i}]"), errors);
                 }
             }
         }

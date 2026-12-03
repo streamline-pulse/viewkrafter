@@ -270,6 +270,16 @@ function validateDashboard(spec: Json, out: Collector) {
   }
 }
 
+/** A custom element name: lowercase, starting with a letter, with a hyphen. */
+const ELEMENT_TAG = /^[a-z][a-z0-9._]*-[a-z0-9._-]*$/;
+
+function validateElementBlock(block: Json, path: string, out: Collector) {
+  if (!(typeof block.tag === "string" && ELEMENT_TAG.test(block.tag)))
+    out.push("vk.invalid_element_tag", `${path}.tag`, "an element block requires a custom element `tag` (lowercase, with a hyphen)");
+  if (block.props !== undefined && block.props !== null && !isObject(block.props))
+    out.push("vk.invalid_element_props", `${path}.props`, "the `props` of an element block is an object");
+}
+
 function validatePortalPage(spec: Json, out: Collector) {
   if (!(typeof spec.route === "string" && spec.route.startsWith("/")))
     out.push("vk.invalid_route", "$.route", "a portal page requires a `route` starting with `/`");
@@ -277,6 +287,7 @@ function validatePortalPage(spec: Json, out: Collector) {
     spec.blocks.forEach((block, i) => {
       if (!(isObject(block) && isFilled(block.kind)))
         out.push("vk.missing_kind", `$.blocks[${i}].kind`, "a block requires a non-empty `kind`");
+      else if (block.kind === "element") validateElementBlock(block, `$.blocks[${i}]`, out);
     });
   } else {
     out.push("vk.missing_blocks", "$.blocks", "a portal page requires a non-empty `blocks` array");

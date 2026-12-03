@@ -95,6 +95,8 @@ export interface PageBlock {
   to?: string;
   model?: string;
   form?: string;
+  /** An `element` block: the custom element the page places, given `props` as its properties. */
+  tag?: string;
   /** What a kind of block needs beyond these. */
   props?: Record<string, unknown>;
 }

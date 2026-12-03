@@ -253,6 +253,36 @@ describe('vk-page', () => {
   });
 });
 
+describe('vk-page element blocks', () => {
+  test('a custom element with its props, unless the host draws it', async () => {
+    const page = mount('vk-page', {
+      titled: false,
+      spec: {
+        route: '/espace',
+        blocks: [
+          { kind: 'element', tag: 'x-figure', props: { value: { total: 3 }, label: 'Permis' } },
+          { kind: 'element', tag: 'x-hosted', props: { a: 1 } },
+          { kind: 'element', tag: 'div' },
+        ],
+      },
+      renderBlock: (block: { kind: string; tag?: string }) => {
+        if (block.tag !== 'x-hosted') return undefined;
+        const el = document.createElement('section');
+        el.setAttribute('data-hosted', '');
+        return el;
+      },
+    });
+    await tick();
+    const figure = page.querySelector('x-figure') as HTMLElement & { value?: unknown; label?: unknown };
+    expect(figure.value).toEqual({ total: 3 });
+    expect(figure.label).toBe('Permis');
+    expect(page.querySelector('[data-hosted]')).toBeTruthy();
+    expect(page.querySelector('x-hosted')).toBeNull();
+    expect(page.querySelectorAll('.vk-block-host')).toHaveLength(2);
+    page.remove();
+  });
+});
+
 describe('vk-dashboard-builder', () => {
   test('cells added, retyped, moved by keyboard and undone; each change carries its patches', async () => {
     const changes: { patches: unknown[] }[] = [];

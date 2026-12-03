@@ -140,7 +140,8 @@ export namespace Components {
         "spec"?: ListSpec | null;
     }
     /**
-     * A page made of blocks: texts, links and record lists it draws itself, the others the host draws.
+     * A page made of blocks: texts, links, record lists and custom elements it draws
+     * itself, the others the host draws. A host may draw an `element` block its own way.
      */
     interface VkPage {
         "locale"?: string;
@@ -286,7 +287,8 @@ declare global {
         "vkNavigate": string;
     }
     /**
-     * A page made of blocks: texts, links and record lists it draws itself, the others the host draws.
+     * A page made of blocks: texts, links, record lists and custom elements it draws
+     * itself, the others the host draws. A host may draw an `element` block its own way.
      */
     interface HTMLVkPageElement extends Components.VkPage, HTMLStencilElement {
         addEventListener<K extends keyof HTMLVkPageElementEventMap>(type: K, listener: (this: HTMLVkPageElement, ev: VkPageCustomEvent<HTMLVkPageElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
@@ -447,7 +449,8 @@ declare namespace LocalJSX {
         "spec"?: ListSpec | null;
     }
     /**
-     * A page made of blocks: texts, links and record lists it draws itself, the others the host draws.
+     * A page made of blocks: texts, links, record lists and custom elements it draws
+     * itself, the others the host draws. A host may draw an `element` block its own way.
      */
     interface VkPage {
         "locale"?: string;
@@ -536,7 +539,8 @@ declare module "@stencil/core" {
              */
             "vk-list": LocalJSX.IntrinsicElements["vk-list"] & JSXBase.HTMLAttributes<HTMLVkListElement>;
             /**
-             * A page made of blocks: texts, links and record lists it draws itself, the others the host draws.
+             * A page made of blocks: texts, links, record lists and custom elements it draws
+             * itself, the others the host draws. A host may draw an `element` block its own way.
              */
             "vk-page": LocalJSX.IntrinsicElements["vk-page"] & JSXBase.HTMLAttributes<HTMLVkPageElement>;
         }
