@@ -1,5 +1,30 @@
 # @streamline-pulse/viewkrafter-react
 
+## 0.5.0
+
+### Minor Changes
+
+- dcafa15: Dashboards get a common period, figures that read as durations or amounts, text cells and three more charts.
+
+  - `period: { field, days, compare }` narrows every cell to the days up to today; `vk-dashboard` lets the person pick 7, 30, 90 or 365 days (`days`, `vkPeriod`), and with `compare` each figure shows how it moved against the days before.
+  - A cell's `format` is `number`, `duration` (seconds, read as `3 j 4 h`) or `money` with a `currency`.
+  - A `text` cell shows its `text` label.
+  - Breakdowns are also drawn as `area`, `donut` or `radar`.
+  - The builder edits all of it; the core gives `periodFilters`, `deltaOf`, `figureText`, `durationText`, `ringSlices`, `radarPoints`, `setPeriod` and `isFormatted`, and validates the new keys like the Rust crate (0.4.0).
+
+- 40171c4: `vk-list` exports its records.
+
+  - `exportable` shows CSV and JSON buttons; `exportAs(format)` does the same from the host, and `vkExport` gives `{ format, count }`.
+  - The export reads every page under the list's filters and order, up to 10,000 records, and keeps going when a source answers fewer records than asked but gives a total.
+  - The CSV holds the columns' labels and the shown values, with a byte-order mark so spreadsheets read its accents; the JSON holds the raw values of the columns.
+  - The core gives `allRows(source, model, spec, { filters, order, limit })` and `exportText(rows, columns, format, locale)`.
+
+### Patch Changes
+
+- Updated dependencies [dcafa15]
+- Updated dependencies [40171c4]
+  - @streamline-pulse/viewkrafter-wc@0.5.0
+
 ## 0.4.0
 
 ### Minor Changes
