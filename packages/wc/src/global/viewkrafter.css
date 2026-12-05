@@ -435,6 +435,68 @@ vk-list.vk-compact .vk-tile {
   fill: color-mix(in srgb, var(--vk-color-primary) 12%, transparent);
 }
 
+.vk-area .vk-line-area {
+  fill: color-mix(in srgb, var(--vk-color-primary) 35%, transparent);
+}
+
+.vk-radar svg {
+  width: 10rem;
+  height: 10rem;
+  flex: none;
+}
+
+.vk-radar-rim {
+  fill: none;
+  stroke: var(--vk-color-border);
+  stroke-width: 0.01;
+}
+
+.vk-radar-axis {
+  stroke: var(--vk-color-border);
+  stroke-width: 0.01;
+}
+
+.vk-radar-shape {
+  fill: color-mix(in srgb, var(--vk-color-primary) 25%, transparent);
+  stroke: var(--vk-color-primary);
+  stroke-width: 0.02;
+  stroke-linejoin: round;
+}
+
+.vk-radar .vk-line-point {
+  stroke-width: 0.015;
+}
+
+.vk-text {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.vk-delta {
+  margin: calc(var(--vk-spacing) / 2) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vk-spacing);
+  font-size: 0.85em;
+}
+
+.vk-delta-up {
+  color: var(--vk-color-success, #1f7a4d);
+  font-weight: 600;
+}
+
+.vk-delta-down {
+  color: var(--vk-color-danger, #b42318);
+  font-weight: 600;
+}
+
+.vk-period {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vk-spacing);
+  margin-block-end: var(--vk-spacing);
+}
+
 .vk-line-point {
   fill: var(--vk-color-surface);
   stroke: var(--vk-color-primary);

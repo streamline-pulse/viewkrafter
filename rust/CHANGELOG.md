@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0
+
+- A cell's `chart` may also be `area`, `donut` or `radar` (`vk.unknown_chart`).
+- A cell's `format` is `number`, `duration` or `money` (`vk.unknown_format`), and its `currency` an ISO 4217 code
+  (`vk.invalid_currency`).
+- A `text` cell requires a `text` label (`vk.missing_text`).
+- A dashboard's `period` is an object with a date `field`, a number of `days` between 1 and 3660 and an optional
+  boolean `compare` (`vk.invalid_period`, `vk.period_missing_field`, `vk.invalid_period_days`, `vk.invalid_period_compare`).
+
 ## 0.3.0
 
 - Dashboards may have no cell: an empty `cells` array is valid.

@@ -634,7 +634,7 @@
             "measure": {
               "agg": "avg"
             },
-            "chart": "radar",
+            "chart": "bubble",
             "x": 6,
             "y": 0,
             "w": 6,
@@ -797,6 +797,127 @@
       "expect": [
         "vk.invalid_element_props"
       ]
+    },
+    {
+      "name": "dashboard-invalid-period-formats-and-text",
+      "view_type": "dashboard",
+      "spec": {
+        "period": {
+          "field": "",
+          "days": 0,
+          "compare": "yes"
+        },
+        "cells": [
+          {
+            "kind": "avg",
+            "field": "delay",
+            "format": "hours",
+            "x": 0,
+            "y": 0,
+            "w": 3,
+            "h": 2
+          },
+          {
+            "kind": "sum",
+            "field": "amount",
+            "format": "money",
+            "currency": "cfa",
+            "x": 3,
+            "y": 0,
+            "w": 3,
+            "h": 2
+          },
+          {
+            "kind": "text",
+            "text": {
+              "fr": "  "
+            },
+            "x": 6,
+            "y": 0,
+            "w": 3,
+            "h": 2
+          }
+        ]
+      },
+      "expect": [
+        "vk.period_missing_field",
+        "vk.invalid_period_days",
+        "vk.invalid_period_compare",
+        "vk.unknown_format",
+        "vk.invalid_currency",
+        "vk.missing_text"
+      ]
+    },
+    {
+      "name": "dashboard-period-formats-and-new-charts-valid",
+      "view_type": "dashboard",
+      "spec": {
+        "model": "case",
+        "period": {
+          "field": "created_at",
+          "days": 30,
+          "compare": true
+        },
+        "cells": [
+          {
+            "kind": "avg",
+            "field": "delay",
+            "format": "duration",
+            "x": 0,
+            "y": 0,
+            "w": 3,
+            "h": 2
+          },
+          {
+            "kind": "sum",
+            "field": "amount",
+            "format": "money",
+            "currency": "XOF",
+            "x": 3,
+            "y": 0,
+            "w": 3,
+            "h": 2
+          },
+          {
+            "kind": "text",
+            "text": {
+              "fr": "Bienvenue"
+            },
+            "x": 6,
+            "y": 0,
+            "w": 3,
+            "h": 2
+          },
+          {
+            "kind": "breakdown",
+            "field": "status",
+            "chart": "area",
+            "x": 0,
+            "y": 2,
+            "w": 4,
+            "h": 3
+          },
+          {
+            "kind": "breakdown",
+            "field": "status",
+            "chart": "donut",
+            "x": 4,
+            "y": 2,
+            "w": 4,
+            "h": 3
+          },
+          {
+            "kind": "breakdown",
+            "field": "status",
+            "chart": "radar",
+            "x": 8,
+            "y": 2,
+            "w": 4,
+            "h": 3
+          }
+        ]
+      },
+      "expect": "ok"
     }
   ]
 }

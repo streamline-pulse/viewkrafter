@@ -1,6 +1,6 @@
 import { formatLocale, labelOf, wordsFor } from "./i18n.js";
 import { fieldOf, shownValue } from "./list.js";
-import type { DashboardCell, ModelMeta, QueryDescriptor, QueryFilter, Row } from "./types.js";
+import type { DashboardCell, DashboardPeriod, FigureFormat, ModelMeta, QueryDescriptor, QueryFilter, Row } from "./types.js";
 
 const AGGREGATES = new Set(["count", "sum", "avg", "min", "max"]);
 
@@ -51,16 +51,103 @@ export function cellTitle(meta: ModelMeta | null, cell: DashboardCell, locale?: 
   return labelOf(cell.label ?? undefined, locale, fallback);
 }
 
-function figureOf(meta: ModelMeta | null, agg: string, field: string | undefined, n: unknown, locale?: string): string {
+const UNITS: [number, "day" | "hour" | "minute" | "second"][] = [
+  [86400, "day"],
+  [3600, "hour"],
+  [60, "minute"],
+  [1, "second"],
+];
+
+/** A duration given in seconds, in its two largest units: `3 j 4 h`, `12 min`. */
+export function durationText(seconds: number, locale?: string): string {
+  const units = wordsFor(locale).units;
+  const sign = seconds < 0 ? "-" : "";
+  let rest = Math.round(Math.abs(seconds));
+  if (rest === 0) return `0 ${units.second}`;
+  const parts: string[] = [];
+  for (const [size, unit] of UNITS) {
+    const count = Math.floor(rest / size);
+    if (count > 0 && parts.length < 2) parts.push(`${count.toLocaleString(formatLocale(locale))} ${units[unit]}`);
+    else if (parts.length) break;
+    rest -= count * size;
+  }
+  return sign + parts.join(" ");
+}
+
+/** A figure as its cell reads it: a number, a duration in seconds, or an amount. */
+export function figureText(
+  n: number,
+  format: FigureFormat | undefined,
+  options: { decimals?: boolean; currency?: string; locale?: string } = {},
+): string {
+  const tag = formatLocale(options.locale);
+  if (format === "duration") return durationText(n, options.locale);
+  if (format === "money") {
+    if (options.currency) {
+      try {
+        return n.toLocaleString(tag, { style: "currency", currency: options.currency });
+      } catch {
+        return `${n.toLocaleString(tag, { maximumFractionDigits: 2 })} ${options.currency}`;
+      }
+    }
+    return n.toLocaleString(tag, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  return n.toLocaleString(tag, options.decimals ? { maximumFractionDigits: 2 } : undefined);
+}
+
+const numberOf = (n: unknown) => {
   const number = typeof n === "number" ? n : Number(n ?? 0);
+  return Number.isFinite(number) ? number : 0;
+};
+
+function figureOf(meta: ModelMeta | null, cell: DashboardCell, agg: string, field: string | undefined, n: unknown, locale?: string): string {
   const type = meta ? fieldOf(meta, field)?.type : undefined;
   const decimals = agg === "avg" || type === "money" || type === "float";
-  return number.toLocaleString(formatLocale(locale), decimals ? { maximumFractionDigits: 2 } : undefined);
+  return figureText(numberOf(n), cell.format, { decimals, currency: cell.currency, locale });
 }
+
+/** The number a figure cell computed. */
+export const cellNumber = (rows: Row[]): number => numberOf(rows[0]?.n);
 
 /** The single figure of a count, a sum, an average, a minimum or a maximum. */
 export function cellFigure(meta: ModelMeta | null, cell: DashboardCell, rows: Row[], locale?: string): string {
-  return figureOf(meta, cell.kind, cell.field, rows[0]?.n, locale);
+  return figureOf(meta, cell, cell.kind, cell.field, rows[0]?.n, locale);
+}
+
+const day = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+/**
+ * The filters of a period on its field: its `days` up to today included, or,
+ * `shift` periods back, the same number of days before them.
+ */
+export function periodFilters(period: DashboardPeriod | undefined, today = new Date(), shift = 0): QueryFilter[] {
+  if (!period) return [];
+  const end = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1 - shift * period.days);
+  const start = new Date(end.getFullYear(), end.getMonth(), end.getDate() - period.days);
+  return [
+    { field: period.field, operator: "gte", value: day(start) },
+    { field: period.field, operator: "lt", value: day(end) },
+  ];
+}
+
+export interface Delta {
+  /** The change against the earlier figure, as a share of it. */
+  part: number;
+  /** The change as shown: `+12,5 %`. */
+  text: string;
+}
+
+/** How a figure moved since the period before; nothing when there was nothing to compare with. */
+export function deltaOf(current: number, previous: number, locale?: string): Delta | null {
+  if (!Number.isFinite(previous) || previous === 0) return null;
+  const part = (current - previous) / Math.abs(previous);
+  const text = part.toLocaleString(formatLocale(locale), {
+    style: "percent",
+    maximumFractionDigits: 1,
+    signDisplay: "exceptZero",
+  });
+  return { part, text };
 }
 
 export interface Share {
@@ -92,7 +179,7 @@ export function cellShares(meta: ModelMeta | null, cell: DashboardCell, rows: Ro
       value,
       label: empty ? wordsFor(locale).none : meta ? shownValue(meta, row, cell.field, locale) : String(value),
       count: numbers[i],
-      figure: figureOf(meta, measure.agg, measure.field, numbers[i], locale),
+      figure: figureOf(meta, cell, measure.agg, measure.field, numbers[i], locale),
       part: Math.abs(numbers[i]) / total,
       scale: Math.abs(numbers[i]) / largest,
     };
@@ -105,7 +192,7 @@ export interface Slice {
   d: string;
 }
 
-const round = (n: number) => Math.round(n * 10000) / 10000;
+const round = (n: number) => Math.round(n * 10000) / 10000 || 0;
 
 /** The slices of a pie, one per share that weighs something. */
 export function pieSlices(shares: Share[]): Slice[] {
@@ -138,6 +225,36 @@ export function linePoints(shares: Share[], width: number, height: number): { x:
     y: round(height - ((share.count - low) / span) * height),
     share,
   }));
+}
+
+/** The slices of a ring, its hole `inner` of the radius, one per share that weighs something. */
+export function ringSlices(shares: Share[], inner = 0.6): Slice[] {
+  const at = (turn: number, r: number) => {
+    const angle = turn * 2 * Math.PI;
+    return `${round(Math.sin(angle) * r)} ${round(-Math.cos(angle) * r)}`;
+  };
+  let start = 0;
+  return shares
+    .filter((share) => share.part > 0)
+    .map((share) => {
+      const end = start + share.part;
+      const d =
+        share.part >= 0.9999
+          ? `M 0 -1 A 1 1 0 1 1 0 1 A 1 1 0 1 1 0 -1 Z M 0 ${-inner} A ${inner} ${inner} 0 1 0 0 ${inner} A ${inner} ${inner} 0 1 0 0 ${-inner} Z`
+          : `M ${at(start, 1)} A 1 1 0 ${share.part > 0.5 ? 1 : 0} 1 ${at(end, 1)} L ${at(end, inner)} A ${inner} ${inner} 0 ${share.part > 0.5 ? 1 : 0} 0 ${at(start, inner)} Z`;
+      start = end;
+      return { share, d };
+    });
+}
+
+/** The corners of a radar of radius 1, one axis per share from the top, clockwise, each at its scale. */
+export function radarPoints(shares: Share[]): { x: number; y: number; axisX: number; axisY: number; share: Share }[] {
+  return shares.map((share, i) => {
+    const angle = (i / Math.max(shares.length, 1)) * 2 * Math.PI;
+    const axisX = round(Math.sin(angle));
+    const axisY = round(-Math.cos(angle));
+    return { x: round(axisX * share.scale), y: round(axisY * share.scale), axisX, axisY, share };
+  });
 }
 
 /** The CSS grid placement of a cell. */

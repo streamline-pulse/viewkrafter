@@ -3,7 +3,9 @@ import type { EventEmitter } from '@stencil/core';
 import {
   CELL_KINDS,
   CHART_FORMS,
+  FIGURE_FORMATS,
   FILTER_OPERATORS,
+  MAX_PERIOD_DAYS,
   MEASURES,
   SpecHistory,
   addCell,
@@ -14,20 +16,24 @@ import {
   emptyDashboard,
   fieldOf,
   fieldsFor,
+  isFormatted,
   labelOf,
   moveCell,
   needsField,
   removeCell,
   setFilters,
+  setPeriod,
   updateCell,
   validateView,
   wordsFor,
   type CellKind,
   type ChartForm,
   type DashboardCell,
+  type DashboardPeriod,
   type DashboardSpec,
   type DataSource,
   type FieldMeta,
+  type FigureFormat,
   type FilterOperator,
   type MeasureKind,
   type ModelMeta,
@@ -57,8 +63,22 @@ const WORDS: Record<string, Record<string, string>> = {
     chart: 'Forme',
     bar: 'Barres',
     line: 'Courbe',
+    area: 'Aires',
     pie: 'Secteurs',
+    donut: 'Anneau',
+    radar: 'Radar',
     table: 'Tableau',
+    format: 'Lecture',
+    number: 'Nombre',
+    duration: 'Durée (secondes)',
+    money: 'Montant',
+    currency: 'Devise',
+    text: 'Texte',
+    period: 'Période commune',
+    periodField: 'Date',
+    periodNone: 'Aucune',
+    days: 'Jours',
+    compare: 'Comparer à la période précédente',
     yes: 'Oui',
     no: 'Non',
     eq: '=',
@@ -95,8 +115,22 @@ const WORDS: Record<string, Record<string, string>> = {
     chart: 'Chart',
     bar: 'Bars',
     line: 'Line',
+    area: 'Area',
     pie: 'Pie',
+    donut: 'Donut',
+    radar: 'Radar',
     table: 'Table',
+    format: 'Reads as',
+    number: 'Number',
+    duration: 'Duration (seconds)',
+    money: 'Amount',
+    currency: 'Currency',
+    text: 'Text',
+    period: 'Common period',
+    periodField: 'Date',
+    periodNone: 'None',
+    days: 'Days',
+    compare: 'Compare with the period before',
     yes: 'Yes',
     no: 'No',
     eq: '=',
@@ -116,6 +150,7 @@ const WORDS: Record<string, Record<string, string>> = {
 };
 
 const ROW_HEIGHT = 64;
+const DATES = new Set(['date', 'datetime']);
 const NUMERIC = new Set(['integer', 'float', 'number', 'money']);
 const VALUELESS = new Set(['is_null', 'not_null']);
 
@@ -438,6 +473,128 @@ export class VkDashboardBuilder {
     ];
   }
 
+  private formatFields(cell: DashboardCell) {
+    const words = this.words();
+    const format = cell.format ?? 'number';
+    return [
+      <label>
+        {words.format}
+        <select
+          data-format=""
+          onChange={(e: Event) => {
+            const chosen = (e.target as HTMLSelectElement).value as FigureFormat;
+            this.change({ format: chosen === 'number' ? undefined : chosen });
+          }}
+        >
+          {FIGURE_FORMATS.map((f) => (
+            <option value={f} selected={format === f}>
+              {words[f]}
+            </option>
+          ))}
+        </select>
+      </label>,
+      format === 'money' && (
+        <label>
+          {words.currency}
+          <input
+            type="text"
+            data-currency=""
+            maxLength={3}
+            value={cell.currency ?? ''}
+            placeholder="XOF"
+            onChange={(e: Event) => {
+              const code = (e.target as HTMLInputElement).value.trim().toUpperCase();
+              this.change({ currency: code || undefined });
+            }}
+          />
+        </label>
+      ),
+    ];
+  }
+
+  private textField(cell: DashboardCell, locale: string) {
+    const words = this.words();
+    return (
+      <label>
+        {words.text}
+        <textarea
+          data-text=""
+          rows={4}
+          onChange={(e: Event) => {
+            const said = (e.target as HTMLTextAreaElement).value;
+            const text = { ...(cell.text ?? {}) };
+            if (said.trim()) text[locale] = said;
+            else delete text[locale];
+            this.change({ text });
+          }}
+        >
+          {cell.text?.[locale] ?? ''}
+        </textarea>
+      </label>
+    );
+  }
+
+  private periodFields(spec: DashboardSpec) {
+    const words = this.words();
+    const dates = (this.loaded?.fields ?? []).filter((f) => DATES.has(f.type) && !f.sensitive);
+    const period = spec.period;
+    const set = (next: DashboardPeriod | undefined) => this.apply(setPeriod(this.current(), next));
+    return (
+      <fieldset class="vk-builder-period">
+        <legend>{words.period}</legend>
+        <label>
+          {words.periodField}
+          <select
+            data-period-field=""
+            onChange={(e: Event) => {
+              const field = (e.target as HTMLSelectElement).value;
+              set(field ? { days: period?.days ?? 30, ...(period?.compare ? { compare: true } : {}), field } : undefined);
+            }}
+          >
+            <option value="" selected={!period}>
+              {words.periodNone}
+            </option>
+            {dates.map((f) => (
+              <option value={f.name} selected={period?.field === f.name}>
+                {labelOf(f.label, this.locale, f.name)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {period && (
+          <label class="vk-builder-number">
+            {words.days}
+            <input
+              type="number"
+              data-period-days=""
+              min={1}
+              max={MAX_PERIOD_DAYS}
+              value={period.days}
+              onChange={(e: Event) => {
+                const days = Math.trunc(Number((e.target as HTMLInputElement).value));
+                set({ ...period, days: Math.max(1, Math.min(MAX_PERIOD_DAYS, days || 1)) });
+              }}
+            />
+          </label>
+        )}
+        {period && (
+          <label>
+            <input
+              type="checkbox"
+              data-period-compare=""
+              checked={Boolean(period.compare)}
+              onChange={(e: Event) => {
+                const { compare: _, ...rest } = period;
+                set((e.target as HTMLInputElement).checked ? { ...rest, compare: true } : rest);
+              }}
+            />
+            {words.compare}
+          </label>
+        )}
+      </fieldset>
+    );
+  }
+
   private panel(cell: DashboardCell) {
     const words = this.words();
     const meta = this.loaded;
@@ -480,6 +637,8 @@ export class VkDashboardBuilder {
           </label>
         )}
         {cell.kind === 'breakdown' && this.breakdownFields(cell)}
+        {isFormatted(cell.kind) && this.formatFields(cell)}
+        {cell.kind === 'text' && this.textField(cell, locale)}
         <label>
           {words.label}
           <input
@@ -495,10 +654,12 @@ export class VkDashboardBuilder {
             }}
           />
         </label>
-        <fieldset>
-          <legend>{words.filters}</legend>
-          {this.filterRows(cellFilters(cell), (filters) => this.change({ filter: undefined, filters }), 'cell')}
-        </fieldset>
+        {cell.kind !== 'text' && (
+          <fieldset>
+            <legend>{words.filters}</legend>
+            {this.filterRows(cellFilters(cell), (filters) => this.change({ filter: undefined, filters }), 'cell')}
+          </fieldset>
+        )}
         <fieldset class="vk-builder-geometry">
           <legend>{words.place}</legend>
           {number('x')}
@@ -553,6 +714,7 @@ export class VkDashboardBuilder {
           <legend>{words.scope}</legend>
           {this.filterRows(spec.filters ?? [], (filters) => this.apply(setFilters(this.current(), filters)), 'dashboard')}
         </fieldset>
+        {this.periodFields(spec)}
         {this.previewing && this.source && verdict.ok ? (
           <vk-dashboard source={this.source} spec={spec} model={this.model} meta={this.loaded} locale={this.locale} />
         ) : (

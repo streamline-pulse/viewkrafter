@@ -18,6 +18,10 @@ export namespace Components {
      * Cells on a grid, each one computed from its own query.
      */
     interface VkDashboard {
+        /**
+          * The days the person chose for the common period; the spec's until then.
+         */
+        "days"?: number;
         "locale"?: string;
         "meta"?: ModelMeta;
         /**
@@ -254,6 +258,7 @@ export interface VkPageCustomEvent<T> extends CustomEvent<T> {
 declare global {
     interface HTMLVkDashboardElementEventMap {
         "vkOpen": Row;
+        "vkPeriod": number;
     }
     /**
      * Cells on a grid, each one computed from its own query.
@@ -396,6 +401,10 @@ declare namespace LocalJSX {
      * Cells on a grid, each one computed from its own query.
      */
     interface VkDashboard {
+        /**
+          * The days the person chose for the common period; the spec's until then.
+         */
+        "days"?: number;
         "locale"?: string;
         "meta"?: ModelMeta;
         /**
@@ -403,6 +412,7 @@ declare namespace LocalJSX {
          */
         "model"?: string;
         "onVkOpen"?: (event: VkDashboardCustomEvent<Row>) => void;
+        "onVkPeriod"?: (event: VkDashboardCustomEvent<number>) => void;
         /**
           * @default false
          */
@@ -623,6 +633,7 @@ declare namespace LocalJSX {
         "locale": string;
         "recentField": string;
         "openable": boolean;
+        "days": number;
     }
     interface VkDashboardBuilderAttributes {
         "model": string;

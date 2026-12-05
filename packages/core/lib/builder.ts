@@ -1,7 +1,9 @@
 import { edit, type SpecUpdate } from "./ops.js";
-import type { CellKind, DashboardCell, DashboardSpec, FieldMeta, ModelMeta, QueryFilter } from "./types.js";
+import type { CellKind, DashboardCell, DashboardPeriod, DashboardSpec, FieldMeta, ModelMeta, QueryFilter } from "./types.js";
 
-export const CELL_KINDS: CellKind[] = ["count", "sum", "avg", "min", "max", "breakdown", "records"];
+export const CELL_KINDS: CellKind[] = ["count", "sum", "avg", "min", "max", "breakdown", "records", "text"];
+
+const TEXT = { fr: "Texte", en: "Text" };
 
 const NUMERIC = new Set(["integer", "float", "number", "money"]);
 
@@ -29,6 +31,9 @@ const MEASURED = new Set(["sum", "avg", "min", "max"]);
 
 export const needsField = (kind: string) => MEASURED.has(kind) || kind === "breakdown";
 
+/** The kinds of cell whose figures may read as durations or amounts. */
+export const isFormatted = (kind: string) => MEASURED.has(kind) || kind === "breakdown";
+
 const DEFAULT_SIZE: Record<string, [number, number]> = {
   count: [3, 2],
   sum: [3, 2],
@@ -37,6 +42,7 @@ const DEFAULT_SIZE: Record<string, [number, number]> = {
   max: [3, 2],
   breakdown: [6, 3],
   records: [6, 4],
+  text: [4, 2],
 };
 
 /** The first place, row by row, where a cell of that size fits without covering another. */
@@ -56,7 +62,14 @@ export function addCell(spec: DashboardSpec, kind: CellKind, meta?: ModelMeta): 
   const field = meta && needsField(kind) ? fieldsFor(meta, kind)[0]?.name : undefined;
   return edit(spec, (draft) => {
     const at = freeSpot(draft.cells, w, h, colsOf(draft));
-    draft.cells.push({ kind, ...(field ? { field } : {}), ...at, w: Math.min(w, colsOf(draft)), h });
+    draft.cells.push({
+      kind,
+      ...(field ? { field } : {}),
+      ...(kind === "text" ? { text: { ...TEXT } } : {}),
+      ...at,
+      w: Math.min(w, colsOf(draft)),
+      h,
+    });
   });
 }
 
@@ -103,6 +116,13 @@ export function updateCell(
         cell.measure = { agg: cell.measure.agg, field: measured[0].name };
     }
     if (cell.filters && cell.filters.length === 0) delete cell.filters;
+    if (!isFormatted(cell.kind) || cell.format === "number") delete cell.format;
+    if (cell.format !== "money") delete cell.currency;
+    if (cell.kind === "text") {
+      delete cell.filters;
+      delete cell.filter;
+      if (!cell.text || !Object.values(cell.text).some((t) => t.trim())) cell.text = { ...TEXT };
+    } else delete cell.text;
     draft.cells[index] = cell;
   });
 }
@@ -112,6 +132,14 @@ export function setFilters(spec: DashboardSpec, filters: QueryFilter[]): SpecUpd
   return edit(spec, (draft) => {
     if (filters.length) draft.filters = filters;
     else delete draft.filters;
+  });
+}
+
+/** Sets the common period of the cells; none removes it. */
+export function setPeriod(spec: DashboardSpec, period: DashboardPeriod | undefined): SpecUpdate<DashboardSpec> {
+  return edit(spec, (draft) => {
+    if (period) draft.period = period;
+    else delete draft.period;
   });
 }
 

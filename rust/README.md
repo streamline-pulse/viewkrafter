@@ -46,7 +46,9 @@ belongs to the caller.
 - `kanban`: a `model`, a `group_by` and a card `title`.
 - `dashboard`: a `cells` array, possibly empty, of cells with a `kind` and a non-negative geometry, a grid of 1 to
   24 columns; the `filters` of the dashboard and of each cell, a cell's `measure` (`count`, `sum`, `avg`, `min`, `max`)
-  and `chart` (`bar`, `line`, `pie`, `table`).
+  and `chart` (`bar`, `line`, `area`, `pie`, `donut`, `radar`, `table`), a cell's `format` (`number`, `duration`,
+  `money`) and `currency`, the `text` of a `text` cell, and a common `period` (a date `field`, 1 to 3660 `days`,
+  `compare`).
 - `portal_page`: a `route` starting with `/` and blocks with a `kind`.
 - `block`: accepted as is.
 

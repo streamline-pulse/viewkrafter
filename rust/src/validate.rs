@@ -12,7 +12,9 @@ const ORDER_DIRS: [&str; 2] = ["asc", "desc"];
 const SUBMIT_ACTIONS: [&str; 4] = ["save", "save_and_new", "save_and_close", "cancel"];
 const MAX_PAGE_SIZE: i64 = 500;
 const MEASURES: [&str; 5] = ["count", "sum", "avg", "min", "max"];
-const CHART_FORMS: [&str; 4] = ["bar", "line", "pie", "table"];
+const CHART_FORMS: [&str; 7] = ["bar", "line", "area", "pie", "donut", "radar", "table"];
+const FIGURE_FORMATS: [&str; 3] = ["number", "duration", "money"];
+const MAX_PERIOD_DAYS: i64 = 3660;
 
 pub fn spec_field_refs(view_type: &str, spec: &Value) -> Vec<String> {
     let mut fields = Vec::new();
@@ -442,6 +444,9 @@ fn validate_dashboard(object: &serde_json::Map<String, Value>, errors: &mut Vec<
     if let Some(filters) = object.get("filters") {
         validate_filters(filters, "$.filters", errors);
     }
+    if let Some(period) = object.get("period") {
+        validate_period(period, errors);
+    }
     match object.get("cells") {
         Some(Value::Array(cells)) => {
             for (i, cell) in cells.iter().enumerate() {
@@ -491,6 +496,38 @@ fn validate_dashboard(object: &serde_json::Map<String, Value>, errors: &mut Vec<
                 if let Some(filters) = cell.get("filters") {
                     validate_filters(filters, &format!("{path}.filters"), errors);
                 }
+                if let Some(format) = cell.get("format") {
+                    if !format.as_str().is_some_and(|f| FIGURE_FORMATS.contains(&f)) {
+                        errors.push(ViewError::new(
+                            "vk.unknown_format",
+                            format!("{path}.format"),
+                            format!("format must be one of {}", FIGURE_FORMATS.join(", ")),
+                        ));
+                    }
+                }
+                if let Some(currency) = cell.get("currency") {
+                    let code = currency.as_str().unwrap_or_default();
+                    if code.len() != 3 || !code.chars().all(|c| c.is_ascii_uppercase()) {
+                        errors.push(ViewError::new(
+                            "vk.invalid_currency",
+                            format!("{path}.currency"),
+                            "currency is an ISO 4217 code of three capital letters",
+                        ));
+                    }
+                }
+                if cell.get("kind").and_then(Value::as_str) == Some("text") {
+                    let said = cell
+                        .get("text")
+                        .and_then(Value::as_object)
+                        .is_some_and(|t| t.values().any(|v| is_filled(Some(v))));
+                    if !said {
+                        errors.push(ViewError::new(
+                            "vk.missing_text",
+                            format!("{path}.text"),
+                            "a text cell requires a `text` label",
+                        ));
+                    }
+                }
             }
         }
         _ => errors.push(ViewError::new(
@@ -498,6 +535,42 @@ fn validate_dashboard(object: &serde_json::Map<String, Value>, errors: &mut Vec<
             "$.cells",
             "a dashboard requires a `cells` array",
         )),
+    }
+}
+
+fn validate_period(period: &Value, errors: &mut Vec<ViewError>) {
+    let Some(period) = period.as_object() else {
+        errors.push(ViewError::new(
+            "vk.invalid_period",
+            "$.period",
+            "a period is an object",
+        ));
+        return;
+    };
+    if !is_filled(period.get("field")) {
+        errors.push(ViewError::new(
+            "vk.period_missing_field",
+            "$.period.field",
+            "a period requires a non-empty `field`",
+        ));
+    }
+    if !period
+        .get("days")
+        .and_then(Value::as_i64)
+        .is_some_and(|d| (1..=MAX_PERIOD_DAYS).contains(&d))
+    {
+        errors.push(ViewError::new(
+            "vk.invalid_period_days",
+            "$.period.days",
+            format!("period days is an integer between 1 and {MAX_PERIOD_DAYS}"),
+        ));
+    }
+    if period.get("compare").is_some_and(|c| !c.is_boolean()) {
+        errors.push(ViewError::new(
+            "vk.invalid_period_compare",
+            "$.period.compare",
+            "period compare is a boolean",
+        ));
     }
 }
 

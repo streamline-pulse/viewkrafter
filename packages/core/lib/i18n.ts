@@ -27,6 +27,13 @@ export interface Words {
   actions: string;
   /** The buttons saving the records of a list as a file. */
   export: string;
+  /** The short units of a duration. */
+  units: { day: string; hour: string; minute: string; second: string };
+  /** The figure of the period before, under a figure: `{v}` is its value. */
+  before: string;
+  /** The choice of a common period: `{n}` days. */
+  lastDays: string;
+  period: string;
   kinds: Record<string, string>;
 }
 
@@ -52,6 +59,10 @@ const WORDS: Record<string, Words> = {
     compact: "Compact",
     actions: "Actions",
     export: "Exporter",
+    units: { day: "j", hour: "h", minute: "min", second: "s" },
+    before: "période précédente : {v}",
+    lastDays: "{n} derniers jours",
+    period: "Période",
     kinds: {
       count: "Nombre",
       sum: "Total",
@@ -60,6 +71,7 @@ const WORDS: Record<string, Words> = {
       max: "Maximum",
       breakdown: "Répartition",
       records: "Dernières fiches",
+      text: "Texte",
     },
   },
   en: {
@@ -83,6 +95,10 @@ const WORDS: Record<string, Words> = {
     compact: "Compact",
     actions: "Actions",
     export: "Export",
+    units: { day: "d", hour: "h", minute: "min", second: "s" },
+    before: "previous period: {v}",
+    lastDays: "last {n} days",
+    period: "Period",
     kinds: {
       count: "Count",
       sum: "Total",
@@ -91,6 +107,7 @@ const WORDS: Record<string, Words> = {
       max: "Maximum",
       breakdown: "Breakdown",
       records: "Latest records",
+      text: "Text",
     },
   },
 };

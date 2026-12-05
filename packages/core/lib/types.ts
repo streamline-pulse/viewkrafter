@@ -97,10 +97,13 @@ export interface KanbanSpec {
 /** What a cell computes over the records it covers. */
 export type MeasureKind = "count" | "sum" | "avg" | "min" | "max";
 
-export type CellKind = MeasureKind | "breakdown" | "records";
+export type CellKind = MeasureKind | "breakdown" | "records" | "text";
 
 /** How a breakdown is drawn. */
-export type ChartForm = "bar" | "line" | "pie" | "table";
+export type ChartForm = "bar" | "line" | "area" | "pie" | "donut" | "radar" | "table";
+
+/** How the figures of a cell read: plain numbers, durations given in seconds, or amounts of `currency`. */
+export type FigureFormat = "number" | "duration" | "money";
 
 /** What a breakdown computes per group: a count, or an aggregate of `field`. */
 export interface CellMeasure {
@@ -117,6 +120,12 @@ export interface DashboardCell {
   measure?: CellMeasure;
   /** A breakdown's form; bars when absent. */
   chart?: ChartForm;
+  /** How its figures read; numbers when absent. */
+  format?: FigureFormat;
+  /** The currency of a `money` figure, as ISO 4217 (`XOF`, `EUR`). */
+  currency?: string;
+  /** What a `text` cell says. */
+  text?: Label | null;
   filter?: { field: string; value: unknown };
   /** Narrow this cell, on top of the dashboard's `filters`. */
   filters?: QueryFilter[];
@@ -126,6 +135,13 @@ export interface DashboardCell {
   h: number;
 }
 
+/** The days every cell covers, up to today, on a date field; with `compare`, figures set against the days before. */
+export interface DashboardPeriod {
+  field: string;
+  days: number;
+  compare?: boolean;
+}
+
 export interface DashboardSpec {
   v?: 1;
   model?: string;
@@ -133,6 +149,8 @@ export interface DashboardSpec {
   grid?: { cols: number };
   /** Narrow every cell. */
   filters?: QueryFilter[];
+  /** The common period of the cells, which the person may change. */
+  period?: DashboardPeriod;
   cells: DashboardCell[];
 }
 

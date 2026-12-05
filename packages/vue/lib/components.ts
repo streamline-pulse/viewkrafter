@@ -22,9 +22,12 @@ export const VkDashboard: StencilVueComponent<JSX.VkDashboard> = /*@__PURE__*/ d
   'locale',
   'recentField',
   'openable',
-  'vkOpen'
+  'days',
+  'vkOpen',
+  'vkPeriod'
 ], [
-  'vkOpen'
+  'vkOpen',
+  'vkPeriod'
 ]);
 
 

@@ -17,7 +17,10 @@ export const FILTER_OPERATORS = [
 ] as const;
 export const SUBMIT_ACTIONS = ["save", "save_and_new", "save_and_close", "cancel"] as const;
 export const MEASURES = ["count", "sum", "avg", "min", "max"] as const;
-export const CHART_FORMS = ["bar", "line", "pie", "table"] as const;
+export const CHART_FORMS = ["bar", "line", "area", "pie", "donut", "radar", "table"] as const;
+export const FIGURE_FORMATS = ["number", "duration", "money"] as const;
+export const MAX_PERIOD_DAYS = 3660;
+const CURRENCY = /^[A-Z]{3}$/;
 const ORDER_DIRS = ["asc", "desc"];
 const MAX_PAGE_SIZE = 500;
 
@@ -256,6 +259,7 @@ function validateDashboard(spec: Json, out: Collector) {
       out.push("vk.invalid_grid_cols", "$.grid.cols", "grid cols must be an integer between 1 and 24");
   }
   if ("filters" in spec) validateFilters(spec.filters, "$.filters", out);
+  if ("period" in spec) validatePeriod(spec.period, out);
   if (Array.isArray(spec.cells)) {
     spec.cells.forEach((cell, i) => {
       const path = `$.cells[${i}]`;
@@ -273,10 +277,28 @@ function validateDashboard(spec: Json, out: Collector) {
       if ("chart" in cell && !(CHART_FORMS as readonly unknown[]).includes(cell.chart))
         out.push("vk.unknown_chart", `${path}.chart`, `chart must be one of ${CHART_FORMS.join(", ")}`);
       if ("filters" in cell) validateFilters(cell.filters, `${path}.filters`, out);
+      if ("format" in cell && !(FIGURE_FORMATS as readonly unknown[]).includes(cell.format))
+        out.push("vk.unknown_format", `${path}.format`, `format must be one of ${FIGURE_FORMATS.join(", ")}`);
+      if ("currency" in cell && !(typeof cell.currency === "string" && CURRENCY.test(cell.currency)))
+        out.push("vk.invalid_currency", `${path}.currency`, "currency is an ISO 4217 code of three capital letters");
+      if (cell.kind === "text" && !(isObject(cell.text) && Object.values(cell.text).some(isFilled)))
+        out.push("vk.missing_text", `${path}.text`, "a text cell requires a `text` label");
     });
   } else {
     out.push("vk.missing_cells", "$.cells", "a dashboard requires a `cells` array");
   }
+}
+
+function validatePeriod(period: unknown, out: Collector) {
+  if (!isObject(period)) {
+    out.push("vk.invalid_period", "$.period", "a period is an object");
+    return;
+  }
+  if (!isFilled(period.field)) out.push("vk.period_missing_field", "$.period.field", "a period requires a non-empty `field`");
+  if (!(isInteger(period.days) && period.days >= 1 && period.days <= MAX_PERIOD_DAYS))
+    out.push("vk.invalid_period_days", "$.period.days", `period days is an integer between 1 and ${MAX_PERIOD_DAYS}`);
+  if ("compare" in period && typeof period.compare !== "boolean")
+    out.push("vk.invalid_period_compare", "$.period.compare", "period compare is a boolean");
 }
 
 function validateMeasure(measure: unknown, path: string, out: Collector) {

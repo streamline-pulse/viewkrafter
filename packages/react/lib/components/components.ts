@@ -20,7 +20,8 @@ import type { Row, VkDashboardCustomEvent, SpecUpdate, DashboardSpec, VkDashboar
 import type { StencilReactComponent, EventName } from '@stencil/react-output-target/runtime';
 
 export type VkDashboardEvents = {
-  onVkOpen: EventName<VkDashboardCustomEvent<Row>>
+  onVkOpen: EventName<VkDashboardCustomEvent<Row>>,
+  onVkPeriod: EventName<VkDashboardCustomEvent<number>>
 };
 
 export const VkDashboard: StencilReactComponent<VkDashboardElement, VkDashboardEvents, Components.VkDashboard, 'source' | 'spec'> = /*@__PURE__*/ createComponent<VkDashboardElement, VkDashboardEvents, Components.VkDashboard, 'source' | 'spec'>({
@@ -29,7 +30,8 @@ export const VkDashboard: StencilReactComponent<VkDashboardElement, VkDashboardE
     // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
     react: React,
     events: {
-      onVkOpen: 'vkOpen'
+      onVkOpen: 'vkOpen',
+      onVkPeriod: 'vkPeriod'
     } as VkDashboardEvents,
     defineCustomElement: defineVkDashboard,
 });
