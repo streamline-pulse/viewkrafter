@@ -5,13 +5,13 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
-import { DashboardSpec, DataSource, FormSpec, KanbanSpec, ListAction, ListDensity, ListLayout, ListSpec, ModelMeta, OrderTerm, PortalPageSpec, QueryFilter, Row, RowKey, Selectable, SpecUpdate } from "@streamline-pulse/viewkrafter-core";
+import { DashboardSpec, DataSource, ExportFormat, FormSpec, KanbanSpec, ListAction, ListDensity, ListLayout, ListSpec, ModelMeta, OrderTerm, PortalPageSpec, QueryFilter, Row, RowKey, Selectable, SpecUpdate } from "@streamline-pulse/viewkrafter-core";
 import { KanbanMove } from "./components/vk-kanban/vk-kanban";
-import { CellRenderer, IconRenderer, ListActionEvent, ListSelection } from "./components/vk-list/vk-list";
+import { CellRenderer, IconRenderer, ListActionEvent, ListExport, ListSelection } from "./components/vk-list/vk-list";
 import { BlockRenderer } from "./components/vk-page/vk-page";
-export { DashboardSpec, DataSource, FormSpec, KanbanSpec, ListAction, ListDensity, ListLayout, ListSpec, ModelMeta, OrderTerm, PortalPageSpec, QueryFilter, Row, RowKey, Selectable, SpecUpdate } from "@streamline-pulse/viewkrafter-core";
+export { DashboardSpec, DataSource, ExportFormat, FormSpec, KanbanSpec, ListAction, ListDensity, ListLayout, ListSpec, ModelMeta, OrderTerm, PortalPageSpec, QueryFilter, Row, RowKey, Selectable, SpecUpdate } from "@streamline-pulse/viewkrafter-core";
 export { KanbanMove } from "./components/vk-kanban/vk-kanban";
-export { CellRenderer, IconRenderer, ListActionEvent, ListSelection } from "./components/vk-list/vk-list";
+export { CellRenderer, IconRenderer, ListActionEvent, ListExport, ListSelection } from "./components/vk-list/vk-list";
 export { BlockRenderer } from "./components/vk-page/vk-page";
 export namespace Components {
     /**
@@ -127,6 +127,15 @@ export namespace Components {
           * @default false
          */
         "densityToggle": boolean;
+        /**
+          * Saves every record under the filters, in the order shown, as a file in `format`.
+         */
+        "exportAs": (format: ExportFormat) => Promise<void>;
+        /**
+          * Buttons saving every record under the filters as a file, CSV or JSON.
+          * @default false
+         */
+        "exportable": boolean;
         /**
           * Filters added to the spec's, from a search box of the host for instance.
          */
@@ -333,6 +342,7 @@ declare global {
         "vkAction": ListActionEvent;
         "vkLayout": ListLayout;
         "vkDensity": ListDensity;
+        "vkExport": ListExport;
     }
     /**
      * A table or a grid of records: the given rows, or a page the data source returns.
@@ -506,6 +516,11 @@ declare namespace LocalJSX {
          */
         "densityToggle"?: boolean;
         /**
+          * Buttons saving every record under the filters as a file, CSV or JSON.
+          * @default false
+         */
+        "exportable"?: boolean;
+        /**
           * Filters added to the spec's, from a search box of the host for instance.
          */
         "filters"?: QueryFilter[];
@@ -524,6 +539,7 @@ declare namespace LocalJSX {
         "model"?: string;
         "onVkAction"?: (event: VkListCustomEvent<ListActionEvent>) => void;
         "onVkDensity"?: (event: VkListCustomEvent<ListDensity>) => void;
+        "onVkExport"?: (event: VkListCustomEvent<ListExport>) => void;
         "onVkLayout"?: (event: VkListCustomEvent<ListLayout>) => void;
         "onVkOpen"?: (event: VkListCustomEvent<Row>) => void;
         "onVkSelect"?: (event: VkListCustomEvent<ListSelection>) => void;
@@ -642,6 +658,7 @@ declare namespace LocalJSX {
         "density": ListDensity;
         "layoutToggle": boolean;
         "densityToggle": boolean;
+        "exportable": boolean;
     }
     interface VkPageAttributes {
         "locale": string;

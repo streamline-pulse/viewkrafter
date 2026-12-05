@@ -25,6 +25,8 @@ export interface Words {
   grid: string;
   compact: string;
   actions: string;
+  /** The buttons saving the records of a list as a file. */
+  export: string;
   kinds: Record<string, string>;
 }
 
@@ -49,6 +51,7 @@ const WORDS: Record<string, Words> = {
     grid: "Grille",
     compact: "Compact",
     actions: "Actions",
+    export: "Exporter",
     kinds: {
       count: "Nombre",
       sum: "Total",
@@ -79,6 +82,7 @@ const WORDS: Record<string, Words> = {
     grid: "Grid",
     compact: "Compact",
     actions: "Actions",
+    export: "Export",
     kinds: {
       count: "Count",
       sum: "Total",

@@ -3,9 +3,11 @@ import type { EventEmitter } from '@stencil/core';
 import {
   DEFAULT_PAGE_SIZE,
   actionsFor,
+  allRows,
   columnsOf,
   countOf,
   countQuery,
+  exportText,
   formatValue,
   isSortable,
   keyOf,
@@ -23,6 +25,7 @@ import {
   wordsFor,
   type Column,
   type DataSource,
+  type ExportFormat,
   type ListAction,
   type ListDensity,
   type ListLayout,
@@ -45,6 +48,11 @@ export interface ListSelection {
   keys: string[];
   /** The selected records the list has shown, on this page or an earlier one. */
   rows: Row[];
+}
+
+export interface ListExport {
+  format: ExportFormat;
+  count: number;
 }
 
 export interface ListActionEvent {
@@ -95,6 +103,8 @@ export class VkList {
   @Prop() layoutToggle: boolean = false;
   /** A button letting the person tighten the rows. */
   @Prop() densityToggle: boolean = false;
+  /** Buttons saving every record under the filters as a file, CSV or JSON. */
+  @Prop() exportable: boolean = false;
 
   @State() private loaded?: ModelMeta;
   @State() private items?: Row[];
@@ -102,6 +112,7 @@ export class VkList {
   @State() private total?: number;
   @State() private error?: string;
   @State() private menu = NO_OPEN_MENU;
+  @State() private exporting = false;
 
   @Event() vkOpen!: EventEmitter<Row>;
   @Event() vkSelect!: EventEmitter<ListSelection>;
@@ -109,6 +120,7 @@ export class VkList {
   @Event() vkAction!: EventEmitter<ListActionEvent>;
   @Event() vkLayout!: EventEmitter<ListLayout>;
   @Event() vkDensity!: EventEmitter<ListDensity>;
+  @Event() vkExport!: EventEmitter<ListExport>;
 
   private latest = new Latest();
   private seen = new Map<string, Row>();
@@ -254,6 +266,33 @@ export class VkList {
   private toggleDensity() {
     this.density = this.density === 'compact' ? 'comfortable' : 'compact';
     this.vkDensity.emit(this.density);
+  }
+
+  /** Saves every record under the filters, in the order shown, as a file in `format`. */
+  @Method()
+  async exportAs(format: ExportFormat): Promise<void> {
+    const meta = this.loaded;
+    if (!meta || this.exporting) return;
+    this.exporting = true;
+    try {
+      const rows =
+        this.rows || !this.source
+          ? this.shownRows()
+          : await allRows(this.source, meta.model, this.spec, { filters: this.filters, order: this.currentOrder() });
+      const text = exportText(rows, this.columns(), format, this.locale);
+      const type = format === 'csv' ? 'text/csv;charset=utf-8' : 'application/json';
+      const url = URL.createObjectURL(new Blob([text], { type }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${meta.model}-${new Date().toISOString().slice(0, 10)}.${format}`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+      this.vkExport.emit({ format, count: rows.length });
+    } catch (error) {
+      this.error = messageOf(error);
+    } finally {
+      this.exporting = false;
+    }
   }
 
   private act(action: ListAction, row: Row) {
@@ -465,10 +504,26 @@ export class VkList {
   }
 
   private toolbar() {
-    if (!this.layoutToggle && !this.densityToggle) return null;
+    if (!this.layoutToggle && !this.densityToggle && !this.exportable) return null;
     const words = wordsFor(this.locale);
     return (
       <div class="vk-list-tools">
+        {this.exportable && (
+          <span class="vk-toggles" role="group" aria-label={words.export} aria-busy={this.exporting ? 'true' : 'false'}>
+            {(['csv', 'json'] as const).map((format) => (
+              <button
+                type="button"
+                class="vk-toggle"
+                disabled={this.exporting}
+                title={`${words.export} (${format.toUpperCase()})`}
+                data-export={format}
+                onClick={() => void this.exportAs(format)}
+              >
+                {format.toUpperCase()}
+              </button>
+            ))}
+          </span>
+        )}
         {this.densityToggle && (
           <button
             type="button"

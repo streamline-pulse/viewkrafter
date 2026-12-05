@@ -16,7 +16,7 @@ import { VkForm as VkFormElement, defineCustomElement as defineVkForm } from '@s
 import { VkKanban as VkKanbanElement, defineCustomElement as defineVkKanban } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-kanban.js';
 import { VkList as VkListElement, defineCustomElement as defineVkList } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-list.js';
 import { VkPage as VkPageElement, defineCustomElement as defineVkPage } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-page.js';
-import type { Row, VkDashboardCustomEvent, SpecUpdate, DashboardSpec, VkDashboardBuilderCustomEvent, VkFormCustomEvent, KanbanMove, VkKanbanCustomEvent, ListSelection, OrderTerm, ListActionEvent, ListLayout, ListDensity, VkListCustomEvent, VkPageCustomEvent } from '@streamline-pulse/viewkrafter-wc';
+import type { Row, VkDashboardCustomEvent, SpecUpdate, DashboardSpec, VkDashboardBuilderCustomEvent, VkFormCustomEvent, KanbanMove, VkKanbanCustomEvent, ListSelection, OrderTerm, ListActionEvent, ListLayout, ListDensity, ListExport, VkListCustomEvent, VkPageCustomEvent } from '@streamline-pulse/viewkrafter-wc';
 import type { StencilReactComponent, EventName } from '@stencil/react-output-target/runtime';
 
 export type VkDashboardEvents = {
@@ -89,7 +89,8 @@ export type VkListEvents = {
   onVkSort: EventName<VkListCustomEvent<OrderTerm[]>>,
   onVkAction: EventName<VkListCustomEvent<ListActionEvent>>,
   onVkLayout: EventName<VkListCustomEvent<ListLayout>>,
-  onVkDensity: EventName<VkListCustomEvent<ListDensity>>
+  onVkDensity: EventName<VkListCustomEvent<ListDensity>>,
+  onVkExport: EventName<VkListCustomEvent<ListExport>>
 };
 
 export const VkList: StencilReactComponent<VkListElement, VkListEvents, Components.VkList> = /*@__PURE__*/ createComponent<VkListElement, VkListEvents, Components.VkList>({
@@ -103,7 +104,8 @@ export const VkList: StencilReactComponent<VkListElement, VkListEvents, Componen
       onVkSort: 'vkSort',
       onVkAction: 'vkAction',
       onVkLayout: 'vkLayout',
-      onVkDensity: 'vkDensity'
+      onVkDensity: 'vkDensity',
+      onVkExport: 'vkExport'
     } as VkListEvents,
     defineCustomElement: defineVkList,
 });

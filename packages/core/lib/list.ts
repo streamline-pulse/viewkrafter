@@ -1,6 +1,7 @@
 import { formatLocale, labelOf, wordsFor } from "./i18n.js";
 import type {
   ColumnFormat,
+  DataSource,
   FieldMeta,
   ListAction,
   ListSpec,
@@ -214,4 +215,58 @@ export function sameOrder(a: OrderTerm[] | undefined, b: OrderTerm[] | undefined
   if (a === b) return true;
   if (!a || !b || a.length !== b.length) return false;
   return a.every((t, i) => t.field === b[i].field && t.dir === b[i].dir);
+}
+
+/** The most records an export reads. */
+export const EXPORT_LIMIT = 10000;
+const EXPORT_PAGE = 200;
+
+export type ExportFormat = "csv" | "json";
+
+/**
+ * Every record of a list under its filters and order, page after page, at most
+ * `limit`: a page shorter than asked ends it only when the source gives no total,
+ * as a route may answer fewer than asked.
+ */
+export async function allRows(
+  source: DataSource,
+  model: string,
+  spec?: ListSpec | null,
+  options: { filters?: QueryFilter[]; order?: OrderTerm[]; limit?: number } = {},
+): Promise<Row[]> {
+  const limit = options.limit ?? EXPORT_LIMIT;
+  const rows: Row[] = [];
+  for (;;) {
+    const size = Math.min(EXPORT_PAGE, limit - rows.length);
+    if (size <= 0) break;
+    const query = { ...listQuery(model, spec, { size, filters: options.filters, order: options.order }), offset: rows.length };
+    const page = await source.query(query);
+    rows.push(...page.items.slice(0, size));
+    if (page.items.length === 0) break;
+    if (page.total !== undefined ? rows.length >= page.total : page.items.length < size) break;
+  }
+  return rows;
+}
+
+const quoted = (text: string) => (/[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text);
+
+/**
+ * Records as a file: CSV of the shown values under the columns' labels, opened
+ * as is by spreadsheets, or JSON of the values of the columns.
+ */
+export function exportText(rows: Row[], columns: Column[], format: ExportFormat, locale?: string): string {
+  if (format === "json") {
+    return JSON.stringify(
+      rows.map((row) => Object.fromEntries(columns.map((c) => [c.field, row[c.field] ?? null]))),
+      null,
+      2,
+    );
+  }
+  const shown = (row: Row, c: Column) => {
+    const value = row[c.field];
+    return value === null || value === undefined || value === "" ? "" : formatValue(value, c.format, locale);
+  };
+  const lines = [columns.map((c) => quoted(c.label)).join(",")];
+  for (const row of rows) lines.push(columns.map((c) => quoted(shown(row, c))).join(","));
+  return `\uFEFF${lines.join("\r\n")}\r\n`;
 }
