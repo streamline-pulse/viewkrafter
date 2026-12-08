@@ -3,6 +3,7 @@ import type {
   ColumnFormat,
   DataSource,
   FieldMeta,
+  Label,
   ListAction,
   ListSpec,
   ModelMeta,
@@ -206,6 +207,72 @@ export function sortRows(rows: Row[], order: OrderTerm[] | undefined, locale?: s
 export function actionsFor(actions: ListAction[] | undefined, row: Row): ListAction[] {
   const own = (actions ?? []).filter((a) => !a.when || a.when(row));
   return [...own.filter((a) => !a.danger), ...own.filter((a) => a.danger)];
+}
+
+/** A filter a list offers on one field: its choices, or the values of the given rows. */
+export interface ListFacet {
+  field: string;
+  label?: Label | string;
+  options?: { value: string; label?: Label | string }[];
+}
+
+export interface FacetOption {
+  value: string;
+  label: string;
+  /** The records left with this value under the other filters, when the rows are given. */
+  count?: number;
+}
+
+const folded = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** The text of a value as a search matches it. */
+const searchText = (value: unknown): string => (value === null || value === undefined ? "" : typeof value === "object" ? JSON.stringify(value) : String(value));
+
+/** Whether a record holds every word of `text` in one of `fields`, ignoring case and accents. */
+export function matchesSearch(row: Row, fields: string[], text: string): boolean {
+  const words = folded(text).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const hay = folded(fields.map((f) => searchText(row[f])).join(" "));
+  return words.every((w) => hay.includes(w));
+}
+
+/** Whether a record has the value chosen for each facet; an empty choice keeps every record. */
+export function matchesFacets(row: Row, chosen: Record<string, string>): boolean {
+  return Object.entries(chosen).every(([field, value]) => value === "" || searchText(row[field]) === value);
+}
+
+/**
+ * The choices of a facet with their counts among `rows`, which already pass the other
+ * filters; without set choices, the values found in `every` row, else in `rows`.
+ */
+export function facetOptions(facet: ListFacet, rows: Row[] | undefined, locale?: string, every?: Row[]): FacetOption[] {
+  const named = (label: Label | string | undefined, value: string) =>
+    typeof label === "string" ? label : label ? labelOf(label, locale, value) : value;
+  const counts = new Map<string, number>();
+  for (const row of rows ?? []) {
+    const value = searchText(row[facet.field]);
+    if (value !== "") counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  if (facet.options) {
+    return facet.options.map((o) => ({ value: o.value, label: named(o.label, o.value), count: rows ? (counts.get(o.value) ?? 0) : undefined }));
+  }
+  const values = new Set(counts.keys());
+  for (const row of every ?? []) {
+    const value = searchText(row[facet.field]);
+    if (value !== "") values.add(value);
+  }
+  return [...values]
+    .sort((a, b) => a.localeCompare(b, formatLocale(locale)))
+    .map((value) => ({ value, label: value, count: rows ? (counts.get(value) ?? 0) : undefined }));
+}
+
+/** The records of a page in words, "11–20 of 42", or `undefined` when the total is unknown. */
+export function rangeText(page: number, size: number, shown: number, total: number | undefined, locale?: string): string | undefined {
+  if (total === undefined) return undefined;
+  const from = total === 0 ? 0 : page * size + 1;
+  const to = Math.min(total, page * size + shown);
+  const n = (v: number) => v.toLocaleString(formatLocale(locale));
+  return wordsFor(locale).range.replace("{from}", n(from)).replace("{to}", n(to)).replace("{n}", n(total));
 }
 
 /** The index of the last page, when the total is known. */

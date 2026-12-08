@@ -40,11 +40,61 @@ vk-page {
   padding: calc(var(--vk-spacing) * 2) 0;
 }
 
+vk-list .vk-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--vk-spacing);
+  padding: calc(var(--vk-spacing) * 4) calc(var(--vk-spacing) * 2);
+  border: 1px dashed var(--vk-color-border);
+  border-radius: var(--vk-radius);
+  text-align: center;
+}
+
+vk-list .vk-empty p {
+  margin: 0;
+}
+
 .vk-error {
   color: var(--vk-color-danger);
   border: 1px solid var(--vk-color-danger);
   border-radius: var(--vk-radius);
   padding: var(--vk-spacing) calc(var(--vk-spacing) * 1.5);
+}
+
+vk-list .vk-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vk-spacing);
+}
+
+vk-list .vk-error p {
+  margin: 0;
+}
+
+.vk-skeleton {
+  display: block;
+  height: 0.75em;
+  max-width: 12em;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--vk-color-border), var(--vk-color-hover), var(--vk-color-border));
+  background-size: 200% 100%;
+  animation: vk-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes vk-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vk-skeleton {
+    animation: none;
+  }
 }
 
 .vk-badge {
@@ -74,6 +124,13 @@ vk-page {
   font-weight: 600;
 }
 
+.vk-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--vk-color-surface);
+}
+
 .vk-table.clickable tbody tr {
   cursor: pointer;
 }
@@ -88,8 +145,24 @@ vk-page {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--vk-spacing);
-  padding-block-start: var(--vk-spacing);
+  gap: calc(var(--vk-spacing) / 2);
+}
+
+.vk-pager button {
+  min-width: 2em;
+  padding: calc(var(--vk-spacing) / 2) var(--vk-spacing);
+  border: 1px solid var(--vk-color-border);
+  border-radius: var(--vk-radius);
+  background: var(--vk-color-surface);
+  color: var(--vk-color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.vk-pager button:disabled {
+  color: var(--vk-color-muted);
+  cursor: default;
+  opacity: 0.6;
 }
 
 vk-list.vk-compact .vk-table th,
@@ -278,10 +351,58 @@ vk-list.vk-compact .vk-tile {
 
 .vk-list-tools {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
   gap: var(--vk-spacing);
   padding-block-end: var(--vk-spacing);
+}
+
+.vk-list-finds {
+  display: flex;
+  flex: 1 1 20rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vk-spacing);
+  margin-inline-end: auto;
+}
+
+.vk-search,
+.vk-facet,
+.vk-page-size select {
+  padding: calc(var(--vk-spacing) / 2) var(--vk-spacing);
+  border: 1px solid var(--vk-color-border);
+  border-radius: var(--vk-radius);
+  background: var(--vk-color-surface);
+  color: var(--vk-color-text);
+  font: inherit;
+}
+
+.vk-search {
+  flex: 1 1 14rem;
+  min-width: 10rem;
+  max-width: 24rem;
+}
+
+.vk-facet.vk-chosen {
+  border-color: var(--vk-color-primary);
+  background: var(--vk-color-hover);
+}
+
+.vk-search:focus-visible,
+.vk-facet:focus-visible,
+.vk-page-size select:focus-visible {
+  outline: 2px solid var(--vk-color-primary);
+  outline-offset: 1px;
+}
+
+.vk-columns {
+  position: relative;
+}
+
+.vk-columns .vk-menu-item {
+  gap: var(--vk-spacing);
+  cursor: pointer;
 }
 
 .vk-toggles {
@@ -318,13 +439,24 @@ vk-list.vk-compact .vk-tile {
 
 .vk-list-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--vk-spacing);
+  padding-block-start: var(--vk-spacing);
 }
 
-.vk-list-foot > .vk-muted {
-  padding-block-start: var(--vk-spacing);
+.vk-list-paging {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--vk-spacing) * 1.5);
+}
+
+.vk-page-size {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--vk-spacing) / 2);
 }
 
 .vk-kanban {

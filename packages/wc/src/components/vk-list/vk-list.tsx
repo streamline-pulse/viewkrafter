@@ -8,13 +8,17 @@ import {
   countOf,
   countQuery,
   exportText,
+  facetOptions,
   formatValue,
   isSortable,
   keyOf,
   labelOf,
   lastPage,
   listQuery,
+  matchesFacets,
+  matchesSearch,
   nextOrder,
+  rangeText,
   sameOrder,
   selectionState,
   sortDirOf,
@@ -28,6 +32,7 @@ import {
   type ExportFormat,
   type ListAction,
   type ListDensity,
+  type ListFacet,
   type ListLayout,
   type ListSpec,
   type ModelMeta,
@@ -54,6 +59,13 @@ export interface ListExport {
   format: ExportFormat;
   count: number;
 }
+
+export interface ListFilterEvent {
+  search: string;
+  facets: Record<string, string>;
+}
+
+export type EmptyRenderer = (filtered: boolean) => Node | null | undefined;
 
 export interface ListActionEvent {
   action: string;
@@ -105,6 +117,19 @@ export class VkList {
   @Prop() densityToggle: boolean = false;
   /** Buttons saving every record under the filters as a file, CSV or JSON. */
   @Prop() exportable: boolean = false;
+  /**
+   * The fields a search box looks into: all of them in given rows; through a data
+   * source, the first one, as its filters cannot say "one field or another".
+   */
+  @Prop() searchable?: string[];
+  /** Filters the person chooses, a list of values per field, counted in given rows. */
+  @Prop() facets?: ListFacet[];
+  /** A menu showing or hiding the columns. */
+  @Prop() columnMenu: boolean = false;
+  /** The page sizes the person chooses from; given rows are then shown a page at a time. */
+  @Prop() pageSizes?: number[];
+  /** What the list shows without a record, `filtered` when the search or the filters left none. */
+  @Prop() renderEmpty?: EmptyRenderer;
 
   @State() private loaded?: ModelMeta;
   @State() private items?: Row[];
@@ -113,6 +138,11 @@ export class VkList {
   @State() private error?: string;
   @State() private menu = NO_OPEN_MENU;
   @State() private exporting = false;
+  @State() private search = '';
+  @State() private chosen: Record<string, string> = {};
+  @State() private hidden: string[] = [];
+  @State() private chosenSize?: number;
+  @State() private columnsOpen = false;
 
   @Event() vkOpen!: EventEmitter<Row>;
   @Event() vkSelect!: EventEmitter<ListSelection>;
@@ -121,14 +151,16 @@ export class VkList {
   @Event() vkLayout!: EventEmitter<ListLayout>;
   @Event() vkDensity!: EventEmitter<ListDensity>;
   @Event() vkExport!: EventEmitter<ListExport>;
+  @Event() vkFilter!: EventEmitter<ListFilterEvent>;
 
   private latest = new Latest();
   private seen = new Map<string, Row>();
   private cells = new WeakMap<Row, Map<string, Node | string | null | undefined>>();
   private counted?: { key: string; total: number };
+  private searching?: ReturnType<typeof setTimeout>;
 
   componentWillLoad() {
-    return this.reload();
+    void this.reload();
   }
 
   @Watch('source')
@@ -159,14 +191,17 @@ export class VkList {
 
   @Listen('click', { target: 'document' })
   outside(event: MouseEvent) {
-    if (this.menu === NO_OPEN_MENU) return;
-    const inside = event.composedPath().some((n) => n instanceof Element && n.classList.contains('vk-row-menu'));
-    if (!inside) this.menu = NO_OPEN_MENU;
+    const path = event.composedPath();
+    const within = (name: string) => path.some((n) => n instanceof Element && n.classList.contains(name));
+    if (this.menu !== NO_OPEN_MENU && !within('vk-row-menu')) this.menu = NO_OPEN_MENU;
+    if (this.columnsOpen && !within('vk-columns')) this.columnsOpen = false;
   }
 
   @Listen('keydown', { target: 'document' })
   escape(event: KeyboardEvent) {
-    if (event.key === 'Escape' && this.menu !== NO_OPEN_MENU) this.menu = NO_OPEN_MENU;
+    if (event.key !== 'Escape') return;
+    if (this.menu !== NO_OPEN_MENU) this.menu = NO_OPEN_MENU;
+    if (this.columnsOpen) this.columnsOpen = false;
   }
 
   /** Queries the current page again, and the total when it is shown. */
@@ -181,17 +216,18 @@ export class VkList {
           return { meta, items, total: items.length };
         }
         const source = this.source;
+        const filters = this.activeFilters();
         const query = listQuery(meta.model, this.spec, {
           page: this.page,
           size: this.size(),
-          filters: this.filters,
+          filters,
           order: this.order,
         });
-        const counting = this.showTotal ? this.countKey(meta.model) : undefined;
+        const counting = this.showTotal || this.pageSizes?.length ? this.countKey(meta.model) : undefined;
         const [result, counted] = await Promise.all([
           source.query(query),
           counting !== undefined && this.counted?.key !== counting
-            ? source.query(countQuery(meta.model, this.spec, this.filters)).then(countOf)
+            ? source.query(countQuery(meta.model, this.spec, filters)).then(countOf)
             : Promise.resolve(this.counted?.total),
         ]);
         const total = result.total ?? counted;
@@ -210,26 +246,98 @@ export class VkList {
   }
 
   private countKey(model: string): string {
-    return JSON.stringify([model, this.spec?.filters ?? [], this.filters ?? []]);
+    return JSON.stringify([model, this.spec?.filters ?? [], this.activeFilters() ?? []]);
   }
 
   private size(): number {
-    return this.pageSize ?? this.spec?.pagination?.size ?? DEFAULT_PAGE_SIZE;
+    return this.chosenSize ?? this.pageSize ?? this.spec?.pagination?.size ?? this.pageSizes?.[0] ?? DEFAULT_PAGE_SIZE;
   }
 
-  private columns(): Column[] {
+  /** The host's filters, then the search and the facets the person chose, for a data source. */
+  private activeFilters(): QueryFilter[] | undefined {
+    const own: QueryFilter[] = [];
+    const text = this.search.trim();
+    if (text && this.searchable?.length) own.push({ field: this.searchable[0], operator: 'contains', value: text });
+    for (const [field, value] of Object.entries(this.chosen)) if (value !== '') own.push({ field, operator: 'eq', value });
+    return own.length ? [...(this.filters ?? []), ...own] : this.filters;
+  }
+
+  private filtered(): boolean {
+    return this.search.trim() !== '' || Object.values(this.chosen).some((v) => v !== '');
+  }
+
+  private allColumns(): Column[] {
     if (!this.loaded) return [];
     const columns = columnsOf(this.loaded, this.spec, this.locale);
     return this.maxColumns ? columns.slice(0, this.maxColumns) : columns;
+  }
+
+  private columns(): Column[] {
+    return this.allColumns().filter((c) => !this.hidden.includes(c.field));
+  }
+
+  /** Given rows come a page at a time only when the host sets a page size. */
+  private localPaging(): boolean {
+    return this.pageSize !== undefined || Boolean(this.pageSizes?.length);
   }
 
   private currentOrder(): OrderTerm[] | undefined {
     return this.order ?? this.spec?.default_order;
   }
 
-  private shownRows(): Row[] {
+  /** The given rows under the search and the facets, in order; a page of the data source as it came. */
+  private filteredRows(): Row[] {
     const items = this.items ?? [];
-    return this.rows && !this.presorted ? sortRows(items, this.order, this.locale) : items;
+    if (!this.rows) return items;
+    const fields = this.searchable ?? [];
+    const kept = items.filter((r) => (!fields.length || matchesSearch(r, fields, this.search)) && matchesFacets(r, this.chosen));
+    return this.presorted ? kept : sortRows(kept, this.order, this.locale);
+  }
+
+  private shownRows(): Row[] {
+    const rows = this.filteredRows();
+    if (!this.rows || !this.localPaging()) return rows;
+    const size = this.size();
+    return rows.slice(this.page * size, this.page * size + size);
+  }
+
+  private refilter(debounce = false) {
+    this.page = 0;
+    this.vkFilter.emit({ search: this.search, facets: { ...this.chosen } });
+    if (this.rows) return;
+    clearTimeout(this.searching);
+    if (debounce) this.searching = setTimeout(() => void this.reload(), 250);
+    else void this.reload();
+  }
+
+  private searchFor(text: string) {
+    this.search = text;
+    this.refilter(true);
+  }
+
+  private choose(field: string, value: string) {
+    this.chosen = { ...this.chosen, [field]: value };
+    this.refilter();
+  }
+
+  /** Clears the search and the facets the person chose. */
+  @Method()
+  async clearFilters(): Promise<void> {
+    if (!this.filtered()) return;
+    this.search = '';
+    this.chosen = {};
+    this.refilter();
+  }
+
+  private resize(size: number) {
+    this.chosenSize = size;
+    this.page = 0;
+    this.counted = undefined;
+    if (!this.rows) void this.reload();
+  }
+
+  private toggleColumn(field: string) {
+    this.hidden = this.hidden.includes(field) ? this.hidden.filter((f) => f !== field) : [...this.hidden, field];
   }
 
   private turn(page: number) {
@@ -277,8 +385,8 @@ export class VkList {
     try {
       const rows =
         this.rows || !this.source
-          ? this.shownRows()
-          : await allRows(this.source, meta.model, this.spec, { filters: this.filters, order: this.currentOrder() });
+          ? this.filteredRows()
+          : await allRows(this.source, meta.model, this.spec, { filters: this.activeFilters(), order: this.currentOrder() });
       const text = exportText(rows, this.columns(), format, this.locale);
       const type = format === 'csv' ? 'text/csv;charset=utf-8' : 'application/json';
       const url = URL.createObjectURL(new Blob([text], { type }));
@@ -503,11 +611,87 @@ export class VkList {
     );
   }
 
+  private facetChoices(facet: ListFacet) {
+    if (!this.rows) {
+      const options = facetOptions(facet, facet.options ? undefined : this.items, this.locale);
+      return options.map((o) => ({ ...o, count: undefined }));
+    }
+    const others = { ...this.chosen, [facet.field]: '' };
+    const fields = this.searchable ?? [];
+    const base = (this.items ?? []).filter((r) => (!fields.length || matchesSearch(r, fields, this.search)) && matchesFacets(r, others));
+    return facetOptions(facet, base, this.locale, this.items);
+  }
+
+  private facetSelect(facet: ListFacet) {
+    const words = wordsFor(this.locale);
+    const name = typeof facet.label === 'string' ? facet.label : facet.label ? labelOf(facet.label, this.locale, facet.field) : this.allColumns().find((c) => c.field === facet.field)?.label ?? facet.field;
+    const value = this.chosen[facet.field] ?? '';
+    return (
+      <select class={{ 'vk-facet': true, 'vk-chosen': value !== '' }} aria-label={name} data-facet={facet.field} onChange={(e: Event) => this.choose(facet.field, (e.target as HTMLSelectElement).value)}>
+        <option value="" selected={value === ''}>{`${name} · ${words.allValues}`}</option>
+        {this.facetChoices(facet).map((o) => (
+          <option value={o.value} selected={o.value === value}>
+            {o.count === undefined ? o.label : `${o.label} (${o.count})`}
+          </option>
+        ))}
+      </select>
+    );
+  }
+
+  private columnsMenu() {
+    const words = wordsFor(this.locale);
+    const all = this.allColumns();
+    const shown = all.length - this.hidden.filter((f) => all.some((c) => c.field === f)).length;
+    return (
+      <div class="vk-columns">
+        <button type="button" class="vk-toggle" aria-haspopup="true" aria-expanded={this.columnsOpen ? 'true' : 'false'} data-columns="" onClick={() => (this.columnsOpen = !this.columnsOpen)}>
+          {words.columns}
+        </button>
+        {this.columnsOpen && (
+          <div class="vk-menu" data-columns-menu="">
+            {all.map((c) => {
+              const visible = !this.hidden.includes(c.field);
+              return (
+                <label class="vk-menu-item">
+                  <input type="checkbox" class="vk-check" checked={visible} disabled={visible && shown <= 1} data-column={c.field} onChange={() => this.toggleColumn(c.field)} />
+                  {c.label}
+                </label>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   private toolbar() {
-    if (!this.layoutToggle && !this.densityToggle && !this.exportable) return null;
+    const finds = Boolean(this.searchable?.length || this.facets?.length);
+    if (!finds && !this.columnMenu && !this.layoutToggle && !this.densityToggle && !this.exportable) return null;
     const words = wordsFor(this.locale);
     return (
       <div class="vk-list-tools">
+        {finds && (
+          <div class="vk-list-finds">
+            {Boolean(this.searchable?.length) && (
+              <input
+                type="search"
+                class="vk-search"
+                placeholder={words.search}
+                aria-label={words.search}
+                value={this.search}
+                data-search=""
+                onInput={(e: Event) => this.searchFor((e.target as HTMLInputElement).value)}
+              />
+            )}
+            {(this.facets ?? []).map((f) => this.facetSelect(f))}
+            {this.filtered() && (
+              <button type="button" class="vk-toggle vk-clear" data-clear-filters="" onClick={() => void this.clearFilters()}>
+                {words.clearFilters}
+              </button>
+            )}
+          </div>
+        )}
+        {this.columnMenu && this.columnsMenu()}
         {this.exportable && (
           <span class="vk-toggles" role="group" aria-label={words.export} aria-busy={this.exporting ? 'true' : 'false'}>
             {(['csv', 'json'] as const).map((format) => (
@@ -557,12 +741,20 @@ export class VkList {
   private footer(count: number) {
     const words = wordsFor(this.locale);
     const size = this.size();
-    const total = this.total;
+    const total = this.rows ? this.filteredRows().length : this.total;
     const last = total === undefined ? undefined : lastPage(total, size);
-    const paged =
-      !this.rows && Boolean(this.source) && (this.page > 0 || (last === undefined ? count >= size : last > 0));
+    const pages = this.rows ? this.localPaging() : Boolean(this.source);
+    const paged = pages && (this.page > 0 || (last === undefined ? count >= size : last > 0));
     const counted = this.showTotal && total !== undefined;
-    if (!paged && !counted) return null;
+    const sizes = this.pageSizes ?? [];
+    if (!paged && !counted && !sizes.length) return null;
+    const range = paged || sizes.length ? rangeText(this.page, size, count, total, this.locale) : undefined;
+    const turn = (page: number, label: string, mark: string, disabled: boolean, key: string) => (
+      <button type="button" aria-label={label} title={label} disabled={disabled} data-page-turn={key} onClick={() => this.turnTo(page)}>
+        {mark}
+      </button>
+    );
+    const end = last === undefined ? count < size : this.page >= last;
     return (
       <div class="vk-list-foot">
         {counted ? (
@@ -572,22 +764,85 @@ export class VkList {
         ) : (
           <span />
         )}
-        {paged && (
-          <nav class="vk-pager">
-            <button type="button" disabled={this.page === 0} onClick={() => this.turn(this.page - 1)}>
-              {words.previous}
-            </button>
-            <span class="vk-muted" data-page={String(this.page + 1)}>
-              {last === undefined ? this.page + 1 : `${this.page + 1} / ${last + 1}`}
+        <div class="vk-list-paging">
+          {sizes.length > 0 && (
+            <label class="vk-muted vk-page-size">
+              {words.perPage}
+              <select data-page-size="" onChange={(e: Event) => this.resize(Number((e.target as HTMLSelectElement).value))}>
+                {(sizes.includes(size) ? sizes : [...sizes, size].sort((a, b) => a - b)).map((n) => (
+                  <option value={String(n)} selected={n === size}>
+                    {String(n)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {range && (
+            <span class="vk-muted" data-range="">
+              {range}
             </span>
-            <button
-              type="button"
-              disabled={last === undefined ? count < size : this.page >= last}
-              onClick={() => this.turn(this.page + 1)}
-            >
-              {words.next}
-            </button>
-          </nav>
+          )}
+          {paged && (
+            <nav class="vk-pager">
+              {last !== undefined && turn(0, words.first, '«', this.page === 0, 'first')}
+              {turn(this.page - 1, words.previous, '‹', this.page === 0, 'previous')}
+              <span class="vk-muted" data-page={String(this.page + 1)}>
+                {last === undefined ? this.page + 1 : `${this.page + 1} / ${last + 1}`}
+              </span>
+              {turn(this.page + 1, words.next, '›', end, 'next')}
+              {last !== undefined && turn(last, words.last, '»', end, 'last')}
+            </nav>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  private turnTo(page: number) {
+    if (this.rows) this.page = page;
+    else this.turn(page);
+  }
+
+  private skeleton() {
+    const count = Math.max(1, Math.min(this.spec?.columns?.length ?? 4, this.maxColumns ?? 8));
+    const cells = Array.from({ length: count });
+    return (
+      <table class="vk-table records vk-loading" aria-busy="true">
+        <thead>
+          <tr>
+            {cells.map(() => (
+              <th>
+                <span class="vk-skeleton" />
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {Array.from({ length: 6 }).map(() => (
+            <tr>
+              {cells.map(() => (
+                <td>
+                  <span class="vk-skeleton" />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  }
+
+  private empty() {
+    const words = wordsFor(this.locale);
+    const filtered = this.filtered();
+    const own = this.renderEmpty?.(filtered);
+    return (
+      <div class="vk-empty empty-state" data-empty={filtered ? 'filtered' : ''}>
+        {own ? this.place(own, 'vk-drawn') : <p>{filtered ? words.emptyFiltered : words.empty}</p>}
+        {filtered && (
+          <button type="button" class="vk-toggle" data-clear-filters="" onClick={() => void this.clearFilters()}>
+            {words.clearFilters}
+          </button>
         )}
       </div>
     );
@@ -595,21 +850,32 @@ export class VkList {
 
   render() {
     const words = wordsFor(this.locale);
-    if (this.error) return <Host><p class="vk-error" role="alert">{this.error}</p></Host>;
-    if (!this.items) return <Host><p class="vk-muted" aria-busy="true">{words.loading}</p></Host>;
+    if (this.error) {
+      return (
+        <Host>
+          <div class="vk-error" role="alert">
+            <p>{this.error}</p>
+            <button type="button" class="vk-toggle" data-retry="" onClick={() => void this.reload()}>
+              {words.retry}
+            </button>
+          </div>
+        </Host>
+      );
+    }
+    if (!this.items) return <Host>{this.skeleton()}</Host>;
     const columns = this.columns();
     const rows = this.shownRows();
     return (
       <Host class={{ 'vk-compact': this.density === 'compact' }}>
         {this.toolbar()}
         {rows.length === 0 ? (
-          <p class="vk-empty empty-state">{words.empty}</p>
+          this.empty()
         ) : this.layout === 'grid' ? (
           this.grid(rows, columns)
         ) : (
           this.table(rows, columns)
         )}
-        {this.footer(this.items.length)}
+        {this.footer(this.rows ? rows.length : this.items.length)}
       </Host>
     );
   }

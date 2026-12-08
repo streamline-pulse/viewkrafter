@@ -5,13 +5,13 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
-import { DashboardSpec, DataSource, ExportFormat, FormSpec, KanbanSpec, ListAction, ListDensity, ListLayout, ListSpec, ModelMeta, OrderTerm, PortalPageSpec, QueryFilter, Row, RowKey, Selectable, SpecUpdate } from "@streamline-pulse/viewkrafter-core";
+import { DashboardSpec, DataSource, ExportFormat, FormSpec, KanbanSpec, ListAction, ListDensity, ListFacet, ListLayout, ListSpec, ModelMeta, OrderTerm, PortalPageSpec, QueryFilter, Row, RowKey, Selectable, SpecUpdate } from "@streamline-pulse/viewkrafter-core";
 import { KanbanMove } from "./components/vk-kanban/vk-kanban";
-import { CellRenderer, IconRenderer, ListActionEvent, ListExport, ListSelection } from "./components/vk-list/vk-list";
+import { CellRenderer, EmptyRenderer, IconRenderer, ListActionEvent, ListExport, ListFilterEvent, ListSelection } from "./components/vk-list/vk-list";
 import { BlockRenderer } from "./components/vk-page/vk-page";
-export { DashboardSpec, DataSource, ExportFormat, FormSpec, KanbanSpec, ListAction, ListDensity, ListLayout, ListSpec, ModelMeta, OrderTerm, PortalPageSpec, QueryFilter, Row, RowKey, Selectable, SpecUpdate } from "@streamline-pulse/viewkrafter-core";
+export { DashboardSpec, DataSource, ExportFormat, FormSpec, KanbanSpec, ListAction, ListDensity, ListFacet, ListLayout, ListSpec, ModelMeta, OrderTerm, PortalPageSpec, QueryFilter, Row, RowKey, Selectable, SpecUpdate } from "@streamline-pulse/viewkrafter-core";
 export { KanbanMove } from "./components/vk-kanban/vk-kanban";
-export { CellRenderer, IconRenderer, ListActionEvent, ListExport, ListSelection } from "./components/vk-list/vk-list";
+export { CellRenderer, EmptyRenderer, IconRenderer, ListActionEvent, ListExport, ListFilterEvent, ListSelection } from "./components/vk-list/vk-list";
 export { BlockRenderer } from "./components/vk-page/vk-page";
 export namespace Components {
     /**
@@ -123,6 +123,15 @@ export namespace Components {
          */
         "actions"?: ListAction[];
         /**
+          * Clears the search and the facets the person chose.
+         */
+        "clearFilters": () => Promise<void>;
+        /**
+          * A menu showing or hiding the columns.
+          * @default false
+         */
+        "columnMenu": boolean;
+        /**
           * @default 'comfortable'
          */
         "density": ListDensity;
@@ -140,6 +149,10 @@ export namespace Components {
           * @default false
          */
         "exportable": boolean;
+        /**
+          * Filters the person chooses, a list of values per field, counted in given rows.
+         */
+        "facets"?: ListFacet[];
         /**
           * Filters added to the spec's, from a search box of the host for instance.
          */
@@ -171,6 +184,10 @@ export namespace Components {
          */
         "pageSize"?: number;
         /**
+          * The page sizes the person chooses from; given rows are then shown a page at a time.
+         */
+        "pageSizes"?: number[];
+        /**
           * The given rows already come in `order`, sorted by the host: a header only changes `order` and emits `vkSort`.
           * @default false
          */
@@ -180,6 +197,10 @@ export namespace Components {
          */
         "reload": () => Promise<void>;
         "renderCell"?: CellRenderer;
+        /**
+          * What the list shows without a record, `filtered` when the search or the filters left none.
+         */
+        "renderEmpty"?: EmptyRenderer;
         "renderIcon"?: IconRenderer;
         /**
           * The field telling the records apart, or a function giving the key of a record.
@@ -190,6 +211,10 @@ export namespace Components {
           * Rows shown as they are: the data source is then not queried, and a header sorts them in place.
          */
         "rows"?: Row[];
+        /**
+          * The fields a search box looks into: all of them in given rows; through a data source, the first one, as its filters cannot say "one field or another".
+         */
+        "searchable"?: string[];
         /**
           * @default 'none'
          */
@@ -348,6 +373,7 @@ declare global {
         "vkLayout": ListLayout;
         "vkDensity": ListDensity;
         "vkExport": ListExport;
+        "vkFilter": ListFilterEvent;
     }
     /**
      * A table or a grid of records: the given rows, or a page the data source returns.
@@ -517,6 +543,11 @@ declare namespace LocalJSX {
          */
         "actions"?: ListAction[];
         /**
+          * A menu showing or hiding the columns.
+          * @default false
+         */
+        "columnMenu"?: boolean;
+        /**
           * @default 'comfortable'
          */
         "density"?: ListDensity;
@@ -530,6 +561,10 @@ declare namespace LocalJSX {
           * @default false
          */
         "exportable"?: boolean;
+        /**
+          * Filters the person chooses, a list of values per field, counted in given rows.
+         */
+        "facets"?: ListFacet[];
         /**
           * Filters added to the spec's, from a search box of the host for instance.
          */
@@ -550,6 +585,7 @@ declare namespace LocalJSX {
         "onVkAction"?: (event: VkListCustomEvent<ListActionEvent>) => void;
         "onVkDensity"?: (event: VkListCustomEvent<ListDensity>) => void;
         "onVkExport"?: (event: VkListCustomEvent<ListExport>) => void;
+        "onVkFilter"?: (event: VkListCustomEvent<ListFilterEvent>) => void;
         "onVkLayout"?: (event: VkListCustomEvent<ListLayout>) => void;
         "onVkOpen"?: (event: VkListCustomEvent<Row>) => void;
         "onVkSelect"?: (event: VkListCustomEvent<ListSelection>) => void;
@@ -568,11 +604,19 @@ declare namespace LocalJSX {
          */
         "pageSize"?: number;
         /**
+          * The page sizes the person chooses from; given rows are then shown a page at a time.
+         */
+        "pageSizes"?: number[];
+        /**
           * The given rows already come in `order`, sorted by the host: a header only changes `order` and emits `vkSort`.
           * @default false
          */
         "presorted"?: boolean;
         "renderCell"?: CellRenderer;
+        /**
+          * What the list shows without a record, `filtered` when the search or the filters left none.
+         */
+        "renderEmpty"?: EmptyRenderer;
         "renderIcon"?: IconRenderer;
         /**
           * The field telling the records apart, or a function giving the key of a record.
@@ -583,6 +627,10 @@ declare namespace LocalJSX {
           * Rows shown as they are: the data source is then not queried, and a header sorts them in place.
          */
         "rows"?: Row[];
+        /**
+          * The fields a search box looks into: all of them in given rows; through a data source, the first one, as its filters cannot say "one field or another".
+         */
+        "searchable"?: string[];
         /**
           * @default 'none'
          */
@@ -670,6 +718,7 @@ declare namespace LocalJSX {
         "layoutToggle": boolean;
         "densityToggle": boolean;
         "exportable": boolean;
+        "columnMenu": boolean;
     }
     interface VkPageAttributes {
         "locale": string;

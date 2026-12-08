@@ -39,6 +39,14 @@ list.addEventListener('vkOpen', (e) => open(e.detail))
   the last page; `pageSize` overrides the spec's.
 - `layout` (`"table"`, `"grid"`), `density` (`"comfortable"`, `"compact"`), and `layoutToggle`,
   `densityToggle` to let the person switch (`vkLayout`, `vkDensity`).
+- `searchable` (fields) and `facets` (`{ field, label?, options? }`): a search box, ignoring case and
+  accents, and a list of values per field. Given rows are searched in every field and each value shows
+  its count; through a data source the search filters the first field with `contains` and a facet with
+  `eq`. `vkFilter` gives `{ search, facets }`; `clearFilters()` empties them.
+- `columnMenu`: a menu hiding or showing columns. `pageSizes`: the sizes the person picks from, with
+  "11–20 of 42" and the first and last pages; given rows are then paged too.
+- While the first page loads, skeleton rows; a failure offers to try again; an empty list says whether the
+  search and the filters emptied it, and `renderEmpty(filtered)` lets the host draw that state.
 
 The data never lives in a spec: every component asks its `DataSource` for it, with a declarative query
 (`source`, `select`, `filters`, `group_by`, `order_by`, `limit`, `offset`). The application keeps its

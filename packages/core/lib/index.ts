@@ -35,9 +35,15 @@ export {
   sortRows,
   toggleAll,
   exportText,
+  facetOptions,
+  matchesFacets,
+  matchesSearch,
+  rangeText,
   toggleSelection,
   type Column,
   type ExportFormat,
+  type FacetOption,
+  type ListFacet,
 } from "./list.js";
 export { NO_VALUE, boardColumns, moveValue, type BoardColumn } from "./kanban.js";
 export {

@@ -120,8 +120,7 @@ describe('vk-list', () => {
     (list.querySelector('tbody tr') as HTMLElement).click();
     expect(opened?.name).toBe('Lampe');
 
-    const next = [...list.querySelectorAll('.vk-pager button')][1] as HTMLButtonElement;
-    next.click();
+    (list.querySelector('[data-page-turn="next"]') as HTMLButtonElement).click();
     await tick();
     expect(source.queries.at(-1)?.offset).toBe(2);
     expect(list.querySelector('tbody td')?.textContent).toBe('Chaise');
@@ -300,13 +299,143 @@ describe('vk-list', () => {
     expect(list.querySelector('[data-page]')?.textContent).toBe('1 / 2');
     const counts = () => source.queries.filter((q) => q.select?.[0] === 'count(*) as n').length;
     expect(counts()).toBe(1);
-    ([...list.querySelectorAll('.vk-pager button')][1] as HTMLButtonElement).click();
+    (list.querySelector('[data-page-turn="next"]') as HTMLButtonElement).click();
     await tick();
     expect(counts()).toBe(1);
-    expect(([...list.querySelectorAll('.vk-pager button')][1] as HTMLButtonElement).disabled).toBe(true);
+    expect((list.querySelector('[data-page-turn="next"]') as HTMLButtonElement).disabled).toBe(true);
+    expect((list.querySelector('[data-page-turn="last"]') as HTMLButtonElement).disabled).toBe(true);
     list.filters = [{ field: 'price', operator: 'gt', value: 0 }];
     await tick();
     expect(counts()).toBe(2);
+    list.remove();
+  });
+
+  test('given rows searched without accents, faceted with counts, then cleared', async () => {
+    const rows = [...new Memory().rows, { id: 4, name: 'Étagère', price: 45, status: 'draft' }];
+    const list = mount('vk-list', {
+      meta,
+      rows,
+      spec: { model: 'shop.product', columns: [{ field: 'name' }, { field: 'status' }] },
+      searchable: ['name'],
+      facets: [{ field: 'status', label: 'Statut' }],
+      locale: 'fr',
+    });
+    await tick();
+    const names = () => [...list.querySelectorAll('tbody tr td:first-child')].map((td) => td.textContent);
+    const filters: unknown[] = [];
+    list.addEventListener('vkFilter', (e) => filters.push((e as CustomEvent).detail));
+    const options = () => [...list.querySelectorAll('[data-facet="status"] option')].map((o) => o.textContent);
+    expect(options()).toEqual(['Statut · Tous', 'draft (2)', 'live (2)']);
+
+    const search = list.querySelector('[data-search]') as HTMLInputElement;
+    search.value = 'etag';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    await tick(10);
+    expect(names()).toEqual(['Étagère']);
+    expect(options()).toEqual(['Statut · Tous', 'draft (1)', 'live (0)']);
+
+    search.value = '';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    const facet = list.querySelector('[data-facet="status"]') as HTMLSelectElement;
+    facet.value = 'live';
+    facet.dispatchEvent(new Event('change', { bubbles: true }));
+    await tick(10);
+    expect(names()).toEqual(['Lampe', 'Chaise']);
+    expect(filters.at(-1)).toEqual({ search: '', facets: { status: 'live' } });
+
+    search.value = 'table';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    await tick(10);
+    expect(list.querySelector('[data-empty="filtered"] p')?.textContent).toBe('Aucun résultat pour cette recherche ou ces filtres.');
+    (list.querySelector('.vk-empty [data-clear-filters]') as HTMLButtonElement).click();
+    await tick(10);
+    expect(names()).toHaveLength(4);
+    expect(list.querySelector('[data-clear-filters]')).toBeNull();
+    list.remove();
+  });
+
+  test('the search and a facet go to the data source as filters', async () => {
+    const source = new Memory();
+    const list = mount('vk-list', {
+      source,
+      spec: { model: 'shop.product', columns: [{ field: 'name' }] },
+      searchable: ['name', 'status'],
+      facets: [{ field: 'status', options: [{ value: 'live', label: 'En ligne' }] }],
+      locale: 'fr',
+    });
+    await tick();
+    const facet = list.querySelector('[data-facet="status"]') as HTMLSelectElement;
+    expect([...facet.querySelectorAll('option')].map((o) => o.textContent)).toEqual(['status · Tous', 'En ligne']);
+    facet.value = 'live';
+    facet.dispatchEvent(new Event('change', { bubbles: true }));
+    await tick();
+    expect(source.queries.at(-1)?.filters).toEqual([{ field: 'status', operator: 'eq', value: 'live' }]);
+    const search = list.querySelector('[data-search]') as HTMLInputElement;
+    search.value = 'lam';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    await tick(400);
+    expect(source.queries.at(-1)?.filters).toEqual([
+      { field: 'name', operator: 'contains', value: 'lam' },
+      { field: 'status', operator: 'eq', value: 'live' },
+    ]);
+    list.remove();
+  });
+
+  test('columns hidden from the menu, given rows paged by a chosen size, the range in words', async () => {
+    const rows = Array.from({ length: 12 }, (_, i) => ({ id: i + 1, name: `P${String(i + 1).padStart(2, '0')}`, price: i, status: 'live' }));
+    const list = mount('vk-list', {
+      meta,
+      rows,
+      spec: { model: 'shop.product', columns: [{ field: 'name' }, { field: 'price' }] },
+      columnMenu: true,
+      pageSizes: [5, 10],
+      locale: 'en',
+    });
+    await tick();
+    expect(list.querySelectorAll('tbody tr')).toHaveLength(5);
+    expect(list.querySelector('[data-range]')?.textContent).toBe('1–5 of 12');
+    (list.querySelector('[data-page-turn="last"]') as HTMLButtonElement).click();
+    await tick(10);
+    expect(list.querySelector('[data-range]')?.textContent).toBe('11–12 of 12');
+    const size = list.querySelector('[data-page-size]') as HTMLSelectElement;
+    size.value = '10';
+    size.dispatchEvent(new Event('change', { bubbles: true }));
+    await tick(10);
+    expect(list.querySelector('[data-range]')?.textContent).toBe('1–10 of 12');
+
+    (list.querySelector('[data-columns]') as HTMLButtonElement).click();
+    await tick(10);
+    (list.querySelector('[data-column="price"]') as HTMLInputElement).click();
+    await tick(10);
+    expect([...list.querySelectorAll('thead th')].map((th) => th.textContent)).toEqual(['Nom']);
+    expect((list.querySelector('[data-column="name"]') as HTMLInputElement).disabled).toBe(true);
+    list.remove();
+  });
+
+  test('rows on the way are a skeleton; a failure offers to try again', async () => {
+    let fail = true;
+    let release: () => void = () => {};
+    const source = new Memory();
+    const slow: DataSource = {
+      meta: () => source.meta(),
+      query: async (q) => {
+        await new Promise<void>((r) => (release = r));
+        if (fail) throw new Error('Hors ligne');
+        return source.query(q);
+      },
+    };
+    const list = mount('vk-list', { source: slow, spec: { model: 'shop.product', columns: [{ field: 'name' }] }, locale: 'fr' });
+    await tick(10);
+    expect(list.querySelectorAll('.vk-skeleton').length).toBeGreaterThan(0);
+    release();
+    await tick();
+    expect(list.querySelector('.vk-error p')?.textContent).toBe('Hors ligne');
+    fail = false;
+    (list.querySelector('[data-retry]') as HTMLButtonElement).click();
+    await tick(10);
+    release();
+    await tick();
+    expect(list.querySelectorAll('tbody tr')).toHaveLength(3);
     list.remove();
   });
 

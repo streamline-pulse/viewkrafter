@@ -27,6 +27,21 @@ export interface Words {
   actions: string;
   /** The buttons saving the records of a list as a file. */
   export: string;
+  /** The search box of a list. */
+  search: string;
+  /** No record under the search and the filters the person chose. */
+  emptyFiltered: string;
+  clearFilters: string;
+  /** A filter of a list left open. */
+  allValues: string;
+  /** The menu showing or hiding the columns of a list. */
+  columns: string;
+  perPage: string;
+  /** The records a page shows: `{from}`, `{to}` and `{n}`. */
+  range: string;
+  first: string;
+  last: string;
+  retry: string;
   /** The short units of a duration. */
   units: { day: string; hour: string; minute: string; second: string };
   /** The figure of the period before, under a figure: `{v}` is its value. */
@@ -59,6 +74,16 @@ const WORDS: Record<string, Words> = {
     compact: "Compact",
     actions: "Actions",
     export: "Exporter",
+    search: "Rechercher…",
+    emptyFiltered: "Aucun résultat pour cette recherche ou ces filtres.",
+    clearFilters: "Réinitialiser les filtres",
+    allValues: "Tous",
+    columns: "Colonnes",
+    perPage: "Par page",
+    range: "{from}–{to} sur {n}",
+    first: "Première page",
+    last: "Dernière page",
+    retry: "Réessayer",
     units: { day: "j", hour: "h", minute: "min", second: "s" },
     before: "période précédente : {v}",
     lastDays: "{n} derniers jours",
@@ -95,6 +120,16 @@ const WORDS: Record<string, Words> = {
     compact: "Compact",
     actions: "Actions",
     export: "Export",
+    search: "Search…",
+    emptyFiltered: "No result for this search or these filters.",
+    clearFilters: "Reset filters",
+    allValues: "All",
+    columns: "Columns",
+    perPage: "Per page",
+    range: "{from}–{to} of {n}",
+    first: "First page",
+    last: "Last page",
+    retry: "Retry",
     units: { day: "d", hour: "h", minute: "min", second: "s" },
     before: "previous period: {v}",
     lastDays: "last {n} days",

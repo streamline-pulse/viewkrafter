@@ -106,13 +106,19 @@ export const VkList: StencilVueComponent<JSX.VkList> = /*@__PURE__*/ defineConta
   'layoutToggle',
   'densityToggle',
   'exportable',
+  'searchable',
+  'facets',
+  'columnMenu',
+  'pageSizes',
+  'renderEmpty',
   'vkOpen',
   'vkSelect',
   'vkSort',
   'vkAction',
   'vkLayout',
   'vkDensity',
-  'vkExport'
+  'vkExport',
+  'vkFilter'
 ], [
   'vkOpen',
   'vkSelect',
@@ -120,7 +126,8 @@ export const VkList: StencilVueComponent<JSX.VkList> = /*@__PURE__*/ defineConta
   'vkAction',
   'vkLayout',
   'vkDensity',
-  'vkExport'
+  'vkExport',
+  'vkFilter'
 ]);
 
 
