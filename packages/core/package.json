@@ -1,6 +1,6 @@
 {
   "name": "@streamline-pulse/viewkrafter-core",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Framework-agnostic core for ViewKrafter: view specs, their validation, data queries, form composition with FormKrafter, RFC 6902 ops with undo/redo",
   "license": "MIT",
   "type": "module",

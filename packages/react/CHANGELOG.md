@@ -1,5 +1,19 @@
 # @streamline-pulse/viewkrafter-react
 
+## 0.6.0
+
+### Minor Changes
+
+- 3c276c9: `vk-list` searches, filters by facets, hides columns, lets the person pick a page size and shows
+  "11–20 of 42" with the first and last pages; it draws skeleton rows while loading, offers to try again
+  after a failure, and tells an empty list from one the filters emptied. The core gains `matchesSearch`,
+  `matchesFacets`, `facetOptions` and `rangeText`.
+
+### Patch Changes
+
+- Updated dependencies [3c276c9]
+  - @streamline-pulse/viewkrafter-wc@0.6.0
+
 ## 0.5.0
 
 ### Minor Changes
