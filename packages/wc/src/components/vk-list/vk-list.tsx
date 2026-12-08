@@ -748,7 +748,7 @@ export class VkList {
     const counted = this.showTotal && total !== undefined;
     const sizes = this.pageSizes ?? [];
     if (!paged && !counted && !sizes.length) return null;
-    const range = paged || sizes.length ? rangeText(this.page, size, count, total, this.locale) : undefined;
+    const range = (paged || sizes.length) && count > 0 ? rangeText(this.page, size, count, total, this.locale) : undefined;
     const turn = (page: number, label: string, mark: string, disabled: boolean, key: string) => (
       <button type="button" aria-label={label} title={label} disabled={disabled} data-page-turn={key} onClick={() => this.turnTo(page)}>
         {mark}
