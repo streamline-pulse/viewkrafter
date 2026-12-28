@@ -200,10 +200,10 @@ describe('file', () => {
 
   test('a dropped file shows its name and its size, one that does not fit says why, and it can be removed', async () => {
     const heard: (File | null)[] = []
-    const page = await show(`<vk-file accept="'.pdf'" t-on-change="(ev) => heard(ev.detail)"/>`, {}, { heard: (f: File | null) => heard.push(f) })
-    const drop = async (file: File) => {
+    const page = await show(`<vk-file accept="'.pdf'" disabled="state.off" t-on-change="(ev) => heard(ev.detail)"/>`, { off: false }, { heard: (f: File | null) => heard.push(f) })
+    const drop = async (...files: File[]) => {
       const event = new Event('drop', { bubbles: true, cancelable: true })
-      Object.assign(event, { dataTransfer: { files: [file] } })
+      Object.assign(event, { dataTransfer: { files } })
       find(page, '.vk-file').dispatchEvent(event)
       await settled()
       expect(event.defaultPrevented).toBe(true)
@@ -215,6 +215,15 @@ describe('file', () => {
     await drop(new File(['12345'], 'quote.pdf', { type: 'application/pdf' }))
     expect(heard[0]?.name).toBe('quote.pdf')
     expect(words(page)).toBe('quote.pdf 5 byte')
+    // A text let go on it, or a file while it cannot be used, leaves the one it has.
+    await drop()
+    page.state.off = true
+    await settled()
+    await drop(new File(['1'], 'other.pdf', { type: 'application/pdf' }))
+    expect(heard).toHaveLength(1)
+    expect(words(page)).toBe('quote.pdf 5 byte')
+    page.state.off = false
+    await settled()
     await click(find(page, 'button'))
     expect(heard).toHaveLength(2)
     expect(heard[1]).toBeNull()

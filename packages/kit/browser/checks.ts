@@ -267,3 +267,46 @@ export const checks: Record<string, Check> = {
     if (changed.length || vk.length !== pu.length) throw new Fail(`${changed.length} changed\n${changed.slice(0, 5).join('\n')}`)
   },
 }
+
+/** The example, a whole application: `run.ts` serves it beside the page of the components. */
+export const example: Record<string, (tab: Tab, address: string) => Promise<void>> = {
+  'the example: take a bike in, read it, finish it, remove it': async (tab, address) => {
+    const ready = async () => {
+      for (let n = 0; n < 100 && !(await there(tab, 'shop-page tbody tr[tabindex]')); n++) await wait(50)
+    }
+    const rows = () => tab.run<number>(`document.querySelectorAll('shop-page tbody tr[tabindex]').length`)
+    const row = (n: number) => text(tab, `shop-page tbody tr:nth-child(${n}) td`)
+    const loaded = async (done: () => Promise<boolean>, what: string) => {
+      for (let n = 0; n < 60 && !(await done()); n++) await wait(50)
+      yes(await done(), what)
+    }
+    await tab.look({})
+    await tab.send('Page.navigate', { url: address })
+    await ready()
+    same(await rows(), 6, 'rows of the first page')
+    await tab.click('[data-create-open] button')
+    await tab.type('Triporteur')
+    await tab.press('Tab')
+    await tab.type('Zoé')
+    await tab.press('Enter')
+    await loaded(async () => (await row(1)) === 'Triporteur', 'the new repair is not first')
+    yes(!(await there(tab, '[role=dialog]')), 'the window stayed')
+    // A search, then the panel of what it finds.
+    await tab.click('shop-page input[type=search]')
+    await tab.type('zoe')
+    await tab.press('Enter')
+    same(await rows(), 1, 'found without its accent')
+    await tab.click('shop-page tbody tr')
+    same(await text(tab, '[role=dialog] h2'), 'Triporteur', 'the panel')
+    await tab.click('.vk-dialog__foot vk-button:last-of-type button')
+    await loaded(async () => (await text(tab, '[role=dialog] vk-status')) === 'Ready to ride', 'it is not finished')
+    await tab.click('.vk-dialog__foot button')
+    yes(await there(tab, '[role=alertdialog]'), 'nothing was asked')
+    await tab.click('[data-confirm] button')
+    await loaded(async () => (await text(tab, 'shop-page tbody'))!.startsWith('No repair here'), 'it is still there')
+    yes(!(await there(tab, '[role=dialog]')), 'the panel stayed')
+    await tab.click('.top button')
+    same(await text(tab, 'h1'), 'Atelier vélo', 'in French')
+    same(await text(tab, '[data-create-open] button'), 'Nouvelle réparation', 'the button in French')
+  },
+}

@@ -82,7 +82,10 @@ vk-file { display: block; min-width: 0; }
     if (file) this.take(file)
   }
   dropped(event: DragEvent): void {
-    this.take(this.props.disabled ? null : (event.dataTransfer?.files?.[0] ?? null))
+    this.state.over = false
+    // A text let go here is no file, and leaves the one already taken.
+    const file = event.dataTransfer?.files?.[0]
+    if (file && !this.props.disabled) this.take(file)
   }
   clear(): void {
     this.empty()

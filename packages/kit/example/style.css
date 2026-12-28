@@ -1,0 +1,71 @@
+/* The whole look of the project: two colours and a corner. Everything else of the kit follows. */
+:root {
+  --vk-color-primary: #1d5c74;
+  --vk-color-accent: #d9822b;
+  --vk-radius: 6px;
+}
+
+[data-vk-theme='dark'] {
+  --vk-color-primary: #8cc8de;
+  --vk-color-accent: #f0a860;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-vk-theme='auto'] {
+    --vk-color-primary: #8cc8de;
+    --vk-color-accent: #f0a860;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--vk-color-page);
+  color: var(--vk-color-text);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+shop-page {
+  display: block;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px max(16px, calc(50vw - 540px));
+  background: var(--vk-color-surface);
+  border-bottom: 1px solid var(--vk-color-border);
+}
+
+.top h1 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 12px;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.tools vk-search {
+  flex: 1 1 14rem;
+}

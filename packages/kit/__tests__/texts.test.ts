@@ -30,12 +30,22 @@ test('the language of the page, a language of the host, and one word of the host
     document.documentElement.lang = lang
     return said(host, name, vars)
   }
+  // Changed in English alone, it stays ours in French.
   expect(of('fr-CA', 'next')).toBe('Suivant')
+  expect(createKitHost({ messages: { en: { 'kit.next': 'Onwards' } } }).t('kit.next')).toBe('Suivant')
   expect(of('en-GB', 'next')).toBe('Onwards')
   expect(of('pt', 'previous')).toBe('Anterior')
   expect(of('pt', 'next')).toBe('Next')
   expect(of('fr', 'count', { n: 2 })).toBe('2 éléments')
   expect(of('en', 'count', { n: 1 })).toBe('1 item')
+})
+
+test('a language given by a function is asked each time', () => {
+  let lang = 'fr'
+  const host = createKitHost({ get locale() { return lang } })
+  expect(said(host, 'next')).toBe('Suivant')
+  lang = 'en'
+  expect(said(host, 'next')).toBe('Next')
 })
 
 test('components read them', async () => {
