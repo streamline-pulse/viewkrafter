@@ -14,6 +14,7 @@ the application. The same spec is validated identically wherever it is stored or
 | TypeScript core | [`@streamline-pulse/viewkrafter-core`](packages/core) | Validation, queries, form composition, edits with undo/redo |
 | Web Components | [`@streamline-pulse/viewkrafter-wc`](packages/wc) | `vk-list`, `vk-kanban`, `vk-dashboard`, `vk-dashboard-builder`, `vk-form`, `vk-page` |
 | React, Vue | [`@streamline-pulse/viewkrafter-react`](packages/react), [`-vue`](packages/vue) | Generated from the Web Components |
+| Templates | [`@streamline-pulse/viewkrafter-templates`](packages/templates) | Screens written as XML templates, components, and changes between parts of an application |
 | Rust | [`viewkrafter`](rust) on crates.io | Spec validation |
 
 ## Usage
@@ -68,7 +69,8 @@ YALA Events, [Tilenya](https://tilenya.com) and [Streamline Pulse](https://strea
 
 [`parity/cases.json`](parity/cases.json) holds the specs every implementation is tested against, each
 with its expected verdict: `"ok"`, or the error codes it must produce. A rule changes in every
-implementation and in these cases at once.
+implementation and in these cases at once. [`parity/templates.json`](parity/templates.json) does the same for
+the templates.
 
 ## License
 
