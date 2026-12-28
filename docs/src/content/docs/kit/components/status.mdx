@@ -1,0 +1,27 @@
+---
+title: "Status"
+description: "The state of a record, read from its code."
+---
+
+import KitExample from '../../../../components/KitExample.astro'
+import KitReference from '../../../../components/KitReference.astro'
+
+`vk-status` turns a code of the data, `waiting`, into a colour, an icon and a name in the language of the person. Never the colour alone.
+
+<KitExample name="status" />
+
+The usual codes are known: `draft`, `open`, `pending`, `waiting`, `running`, `in_progress`, `active`, `done`, `completed`, `paid`, `rejected`, `failed`, `aborted`, `cancelled`, `skipped`. Add yours once, for every screen:
+
+```ts
+import { addStatuses } from '@streamline-pulse/viewkrafter-kit'
+
+addStatuses({
+  'repair:ready': { tone: 'success', icon: 'bike', label: { en: 'Ready to ride', fr: 'Prêt à rouler' } },
+})
+```
+
+`repair:ready` is read by a status whose `kind` is `repair`. `key` in place of `label` takes a text of the application. In a table, a column of type `status` does the same.
+
+## Reference
+
+<KitReference name="status" />

@@ -42,6 +42,42 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Components',
+          translations: { fr: 'Les composants' },
+          collapsed: true,
+          items: [
+            { slug: 'kit' },
+            { slug: 'kit/theme' },
+            { slug: 'kit/host' },
+            { slug: 'kit/accessibility' },
+            {
+              label: 'Act',
+              translations: { fr: 'Agir' },
+              items: [{ slug: 'kit/components/button' }, { slug: 'kit/components/create' }, { slug: 'kit/components/confirm' }, { slug: 'kit/components/copy' }],
+            },
+            {
+              label: 'Show',
+              translations: { fr: 'Montrer' },
+              items: [{ slug: 'kit/components/table' }, { slug: 'kit/components/pager' }, { slug: 'kit/components/card' }, { slug: 'kit/components/stat' }, { slug: 'kit/components/status' }, { slug: 'kit/components/badge' }, { slug: 'kit/components/timeline' }, { slug: 'kit/components/avatar' }, { slug: 'kit/components/icon' }],
+            },
+            {
+              label: 'Fill in',
+              translations: { fr: 'Remplir' },
+              items: [{ slug: 'kit/components/field' }, { slug: 'kit/components/select' }, { slug: 'kit/components/search' }, { slug: 'kit/components/texts' }, { slug: 'kit/components/file' }, { slug: 'kit/components/setting' }],
+            },
+            {
+              label: 'Arrange',
+              translations: { fr: 'Disposer' },
+              items: [{ slug: 'kit/components/dialog' }, { slug: 'kit/components/sheet' }, { slug: 'kit/components/split' }, { slug: 'kit/components/split-tools' }, { slug: 'kit/components/tabs' }, { slug: 'kit/components/breadcrumb' }],
+            },
+            {
+              label: 'Tell',
+              translations: { fr: 'Informer' },
+              items: [{ slug: 'kit/components/alert' }, { slug: 'kit/components/empty' }, { slug: 'kit/components/async' }, { slug: 'kit/components/skeleton' }, { slug: 'kit/components/help' }],
+            },
+          ],
+        },
+        {
           label: 'Going further',
           translations: { fr: 'Aller plus loin' },
           items: [{ slug: 'guides/validation' }, { slug: 'guides/theming' }, { slug: 'guides/languages' }],

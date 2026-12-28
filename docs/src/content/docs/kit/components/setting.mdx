@@ -1,0 +1,26 @@
+---
+title: "Setting"
+description: "One setting, drawn from what declares it."
+---
+
+import KitExample from '../../../../components/KitExample.astro'
+import KitReference from '../../../../components/KitReference.astro'
+
+Settings are often a list that grows. `vk-setting` draws each from its declaration, so that a new setting needs no new screen.
+
+<KitExample name="setting" />
+
+| `type` | What it draws |
+|---|---|
+| `text`, `longtext` | A field, of one line or of several |
+| `integer`, `float` | A number, with a comma or a point; what is typed stays as typed |
+| `boolean` | A box to tick |
+| `enum` | A [`vk-select`](../select/) of its `options` |
+| `secret` | A hidden field. `set` says that a value is stored; it never shows |
+| any, with `localized` | [`vk-texts`](../texts/) |
+
+The page keeps the values and saves them: `change` gives the new one.
+
+## Reference
+
+<KitReference name="setting" />

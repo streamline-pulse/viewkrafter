@@ -1,0 +1,81 @@
+---
+const say = (en: string, fr: string) => (Astro.currentLocale === 'fr' ? fr : en)
+const themes = [
+  { name: say('As it comes', 'Au départ'), css: '' },
+  { name: say('Ocean', 'Océan'), css: '--vk-color-primary: #1d5c74; --vk-color-accent: #d9822b; --vk-radius: 6px;' },
+  { name: say('Plum', 'Prune'), css: '--vk-color-primary: #6d2e6b; --vk-color-page: #faf6fa; --vk-radius: 14px;' },
+  { name: say('Lemon', 'Citron'), css: '--vk-color-primary: #f2c318; --vk-color-text: #17202a; --vk-radius: 0px;' },
+]
+---
+
+<div class="themes not-content" data-kit-themes>
+  <div class="themes__pick" role="group" aria-label={say('Theme', 'Thème')}>
+    {themes.map(({ name, css }, n) => <button type="button" aria-pressed={n === 0 ? 'true' : 'false'} data-css={css}>{name}</button>)}
+  </div>
+  <div class="live live--kit" data-vk-theme="light">
+    {['stat', 'tabs', 'button', 'status', 'select'].map((name) => <div data-kit={name} />)}
+  </div>
+  <pre class="themes__css"><code></code></pre>
+</div>
+
+<script>
+  import { setUpGallery } from '../../../packages/kit/gallery/host.ts'
+  import { defineSpecimen } from '../../../packages/kit/gallery/index.ts'
+
+  setUpGallery()
+  const lang = document.documentElement.lang === 'fr' ? 'fr' : 'en'
+  for (const all of document.querySelectorAll<HTMLElement>('[data-kit-themes]')) {
+    for (const place of all.querySelectorAll<HTMLElement>('[data-kit]')) place.replaceChildren(document.createElement(defineSpecimen(place.dataset.kit!, lang)))
+    const shown = all.querySelector<HTMLElement>('[data-vk-theme]')!
+    const written = all.querySelector('code')!
+    const buttons = [...all.querySelectorAll<HTMLButtonElement>('[data-css]')]
+    const wear = (chosen: HTMLButtonElement) => {
+      const css = chosen.dataset.css!
+      for (const button of buttons) button.setAttribute('aria-pressed', String(button === chosen))
+      shown.style.cssText = css
+      written.textContent = `:root {${css ? `\n  ${css.replaceAll('; ', ';\n  ')}\n` : ''}}`
+    }
+    for (const button of buttons) button.addEventListener('click', () => wear(button))
+    wear(buttons[0])
+  }
+</script>
+
+<style>
+  .themes {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .themes__pick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .themes__pick button {
+    min-height: 2.5rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .themes__pick button[aria-pressed='true'] {
+    background: var(--sel);
+    font-weight: 600;
+  }
+  .themes [data-vk-theme] {
+    display: grid;
+    gap: 1.25rem;
+    background: var(--vk-color-page);
+    color: var(--vk-color-text);
+  }
+  .themes__css {
+    margin: 0;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow-x: auto;
+    font: 0.85rem/1.6 var(--sl-font-mono);
+  }
+</style>

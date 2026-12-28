@@ -1,0 +1,24 @@
+---
+title: "Clavier et accessibilité"
+description: "Ce que font les composants pour le clavier, les lecteurs d’écran, les contrastes et les téléphones, et ce qui vous revient."
+---
+
+Chaque composant s’emploie sans souris, se lit avec un lecteur d’écran, et se voit en clair, en sombre et sur un téléphone. Chacun est essayé ainsi dans un navigateur, avec les règles de WCAG 2.2 AA qu’un programme sait vérifier.
+
+## Ce qui est fait pour vous
+
+- **Clavier.** Tab passe par tout ce qui agit, avec un contour visible. Les flèches vont dans les onglets, les listes et les panneaux. Échap ferme ce qui est au-dessus, et cela seul.
+- **Fenêtres.** Le clavier y entre quand elles s’ouvrent, y reste, puis revient où il était. La page derrière ne défile pas.
+- **Noms.** Les étiquettes, les aides et les erreurs sont reliées à leur champ. Un bouton en cours le dit ; une erreur est dite tout de suite.
+- **Couleurs.** Les textes gardent un contraste d’au moins 4,5 pour 1 avec les couleurs du kit. Aucun état ne se dit par la seule couleur : un statut a son icône et son nom, un élément choisi son fond et sa marque pour un lecteur d’écran.
+- **Mouvement.** Qui en a demandé moins à son système n’en voit pas.
+- **Doigts.** Les champs et les boutons font 44 pixels de haut sur un écran tactile, les petits boutons 40, et un téléphone n’agrandit pas la page quand on touche un champ.
+- **Grandes lettres.** Avec des textes à 200 %, ou sur un écran de 320 pixels, rien n’est coupé : les tableaux larges défilent dans leur propre cadre.
+
+## Ce qui vous revient
+
+- Nommez ce qui n’a pas de texte visible : `label` sur une icône seule, un tableau, des onglets, une recherche.
+- Mettez chaque champ dans un [`vk-field`](../components/field/), avec une vraie étiquette. Un `placeholder` n’en est pas une.
+- Choisissez des couleurs qui se lisent. Le texte d’un bouton principal suit votre couleur ; `--vk-color-muted` sur `--vk-color-surface` dépend de vous.
+- Mettez `lang` sur la page : un lecteur d’écran y prend sa voix, et les composants leurs mots.
+- Gardez un seul grand titre par page, et les autres dans l’ordre. Les cartes écrivent le leur en `h3` ; l’emplacement `header` en reçoit un autre.
