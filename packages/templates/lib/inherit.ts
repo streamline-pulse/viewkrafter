@@ -66,6 +66,7 @@ function changeAttributes(found: Element, operation: Element, owner: string, fai
     const name = given.getAttribute('name')
     if (given.tagName !== 'attribute' || !name) continue
     if (!ATTRIBUTE.test(name)) fail(`: ${name} is no name of an attribute`)
+    if (/^sandbox$/i.test(name)) fail(': a sandbox stays as it is written on its frame')
     const add = given.getAttribute('add')
     const remove = given.getAttribute('remove')
     if (add !== null || remove !== null) {

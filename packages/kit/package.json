@@ -24,10 +24,11 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "rm -rf dist && tsc -p . && tsc -p tsconfig.dist.json && bun scripts/css.ts",
+    "build": "rm -rf dist && tsc -p . && tsc -p tsconfig.dist.json && bun scripts/css.ts && bun scripts/reference.ts",
     "prepublishOnly": "cp ../../LICENSE . && bun run build",
     "typecheck": "tsc -p tsconfig.test.json",
     "test": "bun test --isolate __tests__ && bun run typecheck",
+    "parity": "WRITE=1 bun test --isolate __tests__/shared.test.ts",
     "test:browser": "bun browser/run.ts",
     "test:webkit": "bun browser/webkit.ts",
     "example": "bun example/server.ts",
@@ -49,7 +50,8 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./styles.css": "./dist/styles.css"
+    "./styles.css": "./dist/styles.css",
+    "./reference.json": "./dist/reference.json"
   },
   "publishConfig": {
     "access": "public"
