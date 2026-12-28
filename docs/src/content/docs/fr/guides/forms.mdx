@@ -1,0 +1,57 @@
+---
+title: "Fiches"
+description: "La fiche d’un enregistrement, construite depuis son modèle et dessinée par FormKrafter."
+---
+
+`<vk-form>` construit la fiche d’un enregistrement depuis les champs de son modèle, puis la confie à [FormKrafter](https://formkrafter.com/fr/), qui la dessine et vérifie les réponses. Chargez les deux dans la page :
+
+```sh
+npm install @streamline-pulse/formkrafter-wc
+```
+
+```ts
+import '@streamline-pulse/viewkrafter-wc/components/vk-form'
+import '@streamline-pulse/formkrafter-wc'
+import '@streamline-pulse/formkrafter-wc/styles.css'
+
+const form = document.querySelector('vk-form')
+form.source = orders
+form.spec = {
+  model: 'order',
+  layout: [
+    { group: { en: 'Client', fr: 'Client' }, fields: ['client', 'city'] },
+    { field: 'amount' },
+  ],
+}
+form.record = order // l’enregistrement à modifier, ou rien pour un nouveau
+form.addEventListener('vkSubmit', (event) => save(event.detail))
+```
+
+## La description
+
+| Clé | Ce qu’elle dit |
+|---|---|
+| `model` | Le modèle de l’enregistrement. Obligatoire. |
+| `layout` | Les champs dans l’ordre, seuls (`field`, avec un `widget` si besoin) ou dans un groupe titré (`group` et `fields`). Un champ apparaît une seule fois. |
+| `validation` | Le formulaire FormKrafter qui porte les règles, écrit `formkrafter:<nom>`. ViewKrafter garde la référence ; votre application la lit. |
+| `submit_actions` | Les actions proposées : `save`, `save_and_new`, `save_and_close`, `cancel`. Votre application les lit aussi. |
+
+Sans description, la fiche montre tous les champs modifiables. Un champ marqué `readonly` est laissé de côté.
+
+## Le champ que reçoit chaque type
+
+Un `widget` nomme une autre brique de FormKrafter quand vous en voulez une.
+
+| Type du champ | Dans la fiche |
+|---|---|
+| `text`, `email`, `url`, `time` | Un champ de texte de cette sorte |
+| `longtext`, `json` | Un grand champ de texte |
+| `integer`, `float`, `number`, `money` | Un champ de nombre |
+| `boolean` | Une case à cocher |
+| `date`, `datetime` | Un calendrier |
+| `enum` | Une liste de ses choix |
+| `sensitive: true` | Un champ de mot de passe |
+
+## Ce que vous recevez
+
+`vkSubmit` donne seulement les champs montrés, avec des valeurs typées : un nombre est un nombre. Les champs vides sont laissés de côté. Donnez `error` pour montrer un refus de votre serveur au-dessus de la fiche.

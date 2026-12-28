@@ -1,0 +1,42 @@
+---
+title: "Colours and letters"
+description: "Give the views the look of your application with a few CSS variables."
+---
+
+The views have no look of their own to fight against. Import the stylesheet, then set these variables, on the page or on a part of it:
+
+```css
+:root {
+  --vk-color-primary: #a63c1c;
+  --vk-color-surface: #ffffff;
+  --vk-color-border: #d8dde0;
+  --vk-color-text: #1b2226;
+  --vk-color-muted: #57646c;
+  --vk-color-danger: #b42318;
+  --vk-radius: 8px;
+  --vk-spacing: 8px;
+  --vk-font: 'Instrument Sans', system-ui, sans-serif;
+}
+```
+
+| Variable | Where it shows |
+|---|---|
+| `--vk-color-primary` | Charts, chosen elements, focus |
+| `--vk-color-surface` | The background of cards and tables |
+| `--vk-color-border` | Lines and borders |
+| `--vk-color-text`, `--vk-color-muted` | Texts, and secondary texts |
+| `--vk-color-danger` | Errors and actions that destroy |
+| `--vk-color-hover` | The row under the mouse; mixed from the main colour |
+| `--vk-radius`, `--vk-spacing`, `--vk-font` | Corners, spaces and letters |
+
+## Dark theme
+
+Put the class `dark`, or `data-vk-theme="dark"`, on the page or on any element around the views. Your own variables go in the same rule.
+
+## With FormKrafter
+
+The variables of FormKrafter (`--fk-color-primary`, `--fk-font`…) are used when those of ViewKrafter are not set. Set them once and both follow.
+
+## Your own rules
+
+The views are drawn in the page itself, without a shadow root. Your CSS reaches their classes, all starting with `vk-`.

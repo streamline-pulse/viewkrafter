@@ -4,6 +4,7 @@ dist/
 www/
 loader/
 .stencil/
+.astro/
 .venv/
 __pycache__/
 *.log

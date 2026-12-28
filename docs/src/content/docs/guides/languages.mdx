@@ -1,0 +1,40 @@
+---
+title: "Languages"
+description: "Labels in several languages, and the words the views write themselves."
+---
+
+Every component takes a `locale`. French is used without one.
+
+```ts
+list.locale = 'en'
+```
+
+## Your labels
+
+A label holds one text per language:
+
+```json
+{ "field": "status", "label": { "en": "Status", "fr": "État" } }
+```
+
+The view takes the text of its `locale`, then the French one, then the English one. A label left out of a description comes from the model.
+
+## The words of the views
+
+English and French are ready: buttons, empty lists, pages, search. Add a language, or change a word, before the first view is shown:
+
+```ts
+import { registerWords } from '@streamline-pulse/viewkrafter-core'
+
+registerWords('es', {
+  empty: 'Ningún registro',
+  yes: 'Sí',
+  no: 'No',
+  previous: 'Anterior',
+  next: 'Siguiente',
+  records: '{n} registros',
+  oneRecord: '1 registro',
+})
+```
+
+A word you leave out stays in English. Numbers and dates follow the `locale`.

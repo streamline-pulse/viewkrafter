@@ -1,0 +1,58 @@
+---
+title: "Vérifier une description"
+description: "Toutes les erreurs d’une description, avec leur code et leur place, dans le navigateur et sur un serveur Rust."
+---
+
+`validateView` lit une description et répond toutes les erreurs d’un coup, pas seulement la première.
+
+```ts
+import { validateView } from '@streamline-pulse/viewkrafter-core'
+
+const verdict = validateView('kanban', { model: 'order', card: {} })
+
+if (!verdict.ok) {
+  for (const { code, path, message } of verdict.errors) console.log(code, path, message)
+  // vk.missing_group_by    $.group_by    a kanban requires a non-empty `group_by`
+  // vk.missing_card_title  $.card.title  a kanban card requires a non-empty `title`
+}
+```
+
+`code` ne change pas d’une version à l’autre : servez-vous-en pour écrire votre propre message. `path` dit où est l’erreur. Tous les codes sont dans [la référence](../../reference/error-codes/).
+
+| Sorte de vue | Sa description |
+|---|---|
+| `list` | [Listes](../lists/) |
+| `kanban` | [Kanbans](../kanbans/) |
+| `dashboard` | [Tableaux de bord](../dashboards/) |
+| `form` | [Fiches](../forms/) |
+| `portal_page` | [Pages](../pages/) |
+
+## Sur un serveur Rust
+
+Installez le paquet avec `cargo add viewkrafter`, puis vérifiez une description avant de l’enregistrer :
+
+```rust
+let spec = serde_json::json!({ "columns": [] });
+let errors = viewkrafter::validate_view("list", &spec).unwrap_err();
+let codes: Vec<_> = errors.iter().map(|e| e.code).collect();
+
+assert_eq!(codes, ["vk.missing_model", "vk.empty_columns"]);
+```
+
+Les deux versions passent la même série de cas, avec les mêmes codes et les mêmes places. La réponse est la même des deux côtés.
+
+## Vérifier que les champs existent
+
+Une description se suffit à elle-même : `validateView` ne connaît pas vos modèles. `specFieldRefs` donne les champs que nomme une liste ou une fiche, pour les comparer aux vôtres :
+
+```ts
+import { specFieldRefs } from '@streamline-pulse/viewkrafter-core'
+
+specFieldRefs('list', spec) // ['number', 'client', 'amount']
+```
+
+La fonction s’appelle `spec_field_refs` en Rust.
+
+## Les versions
+
+Une description peut dire `"v": 1`. Sans cela, la version 1 est comprise. Une clé que ViewKrafter ne connaît pas est ignorée.

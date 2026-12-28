@@ -1,0 +1,92 @@
+---
+title: "Codes d’erreur"
+description: "Les codes que ViewKrafter répond quand une description est fausse, et ce que chacun veut dire."
+---
+
+Tous les codes que `validateView` peut répondre. Ils sont les mêmes en TypeScript et en Rust.
+
+## Toutes les vues
+
+| Code | Ce qui ne va pas |
+|---|---|
+| `vk.not_object` | La description n’est pas un objet JSON. |
+| `vk.unknown_view_type` | Cette sorte de vue n’existe pas. |
+| `vk.unsupported_version` | `v` vaut autre chose que 1. |
+| `vk.missing_model` | `model` manque ou est vide. |
+| `vk.invalid_label` | Un libellé n’est pas un ensemble de textes par langue. |
+
+## Les filtres
+
+| Code | Ce qui ne va pas |
+|---|---|
+| `vk.filters_not_array` | `filters` n’est pas un tableau. |
+| `vk.filter_not_object` | Un filtre n’est pas un objet. |
+| `vk.filter_missing_field` | Un filtre ne nomme pas de champ. |
+| `vk.filter_missing_operator` | Un filtre n’a pas d’opérateur. |
+| `vk.filter_unknown_operator` | Cet opérateur n’existe pas. |
+
+## Les listes
+
+| Code | Ce qui ne va pas |
+|---|---|
+| `vk.empty_columns` | La liste n’a pas de colonne. |
+| `vk.column_not_object` | Une colonne n’est pas un objet. |
+| `vk.column_missing_field` | Une colonne ne nomme pas de champ. |
+| `vk.unknown_column_format` | Ce format n’existe pas. |
+| `vk.order_not_array` | `default_order` n’est pas un tableau. |
+| `vk.order_not_object` | Un terme de l’ordre n’est pas un objet. |
+| `vk.order_missing_field` | Un terme de l’ordre ne nomme pas de champ. |
+| `vk.order_field_not_in_columns` | La liste est rangée selon un champ qui n’est pas une colonne. |
+| `vk.order_invalid_dir` | `dir` ne vaut ni `asc` ni `desc`. |
+| `vk.invalid_page_size` | La taille de page n’est pas un entier de 1 à 500. |
+
+## Les kanbans
+
+| Code | Ce qui ne va pas |
+|---|---|
+| `vk.missing_group_by` | Il manque le champ qui fait les colonnes. |
+| `vk.missing_card_title` | La carte n’a pas de titre. |
+
+## Les tableaux de bord
+
+| Code | Ce qui ne va pas |
+|---|---|
+| `vk.missing_cells` | `cells` manque. |
+| `vk.cell_not_object` | Une cellule n’est pas un objet. |
+| `vk.missing_kind` | Une cellule, ou un bloc de page, n’a pas de `kind`. |
+| `vk.cell_invalid_geometry` | `x`, `y`, `w` ou `h` n’est pas un entier à partir de 0. |
+| `vk.invalid_grid_cols` | La grille n’a pas de 1 à 24 colonnes. |
+| `vk.invalid_measure` | `measure` n’est pas un objet. |
+| `vk.unknown_measure` | `agg` n’est pas un calcul connu. |
+| `vk.measure_missing_field` | Une somme, une moyenne, un minimum ou un maximum ne nomme pas de champ. |
+| `vk.unknown_chart` | Ce graphique n’existe pas. |
+| `vk.unknown_format` | Ce format de chiffre n’existe pas. |
+| `vk.invalid_currency` | La devise n’est pas en trois lettres capitales. |
+| `vk.missing_text` | Une cellule de texte ne dit rien. |
+| `vk.invalid_period` | `period` n’est pas un objet. |
+| `vk.period_missing_field` | La période ne nomme pas de champ. |
+| `vk.invalid_period_days` | Les jours ne sont pas un entier de 1 à 3660. |
+| `vk.invalid_period_compare` | `compare` ne vaut ni `true` ni `false`. |
+
+## Les fiches
+
+| Code | Ce qui ne va pas |
+|---|---|
+| `vk.missing_layout` | `layout` manque ou est vide. |
+| `vk.layout_not_object` | Une entrée de `layout` n’est pas un objet. |
+| `vk.layout_missing_field` | Une entrée ne nomme ni champ ni groupe. |
+| `vk.group_missing_fields` | Un groupe n’a pas de champ. |
+| `vk.duplicate_field` | Un champ apparaît deux fois. |
+| `vk.invalid_widget` | `widget` est vide ou n’est pas un texte. |
+| `vk.invalid_validation_ref` | `validation` ne commence pas par `formkrafter:`. |
+| `vk.invalid_submit_actions` | `submit_actions` n’est pas un tableau, ou est vide. |
+| `vk.unknown_submit_action` | Cette action n’existe pas. |
+
+## Les pages
+
+| Code | Ce qui ne va pas |
+|---|---|
+| `vk.invalid_route` | `route` ne commence pas par `/`. |
+| `vk.missing_blocks` | La page n’a pas de bloc. |
+| `vk.invalid_element_tag` | `tag` n’est pas le nom d’un élément personnalisé. |
+| `vk.invalid_element_props` | `props` n’est pas un objet. |

@@ -1,0 +1,61 @@
+---
+title: "Pages"
+description: "Une page faite de blocs : des textes, des liens, des listes et vos propres éléments."
+---
+
+`<vk-page>` montre une page faite de blocs, décrite comme toute autre vue.
+
+```ts
+import '@streamline-pulse/viewkrafter-wc/components/vk-page'
+
+const page = document.querySelector('vk-page')
+page.source = orders
+page.spec = {
+  route: '/orders',
+  label: { en: 'Orders', fr: 'Commandes' },
+  blocks: [
+    { kind: 'text', text: { en: 'The orders of the day.', fr: 'Les commandes du jour.' } },
+    { kind: 'records', model: 'order' },
+    { kind: 'link', to: '/orders/new', label: { en: 'New order', fr: 'Nouvelle commande' } },
+  ],
+}
+```
+
+## Les blocs
+
+| `kind` | Ce qu’il montre |
+|---|---|
+| `text` | Le `text`, dans la langue de la page |
+| `link` | Un lien vers `to`, avec son `label` |
+| `records` | Les enregistrements d’un `model`, en courte liste |
+| `element` | Tout élément personnalisé de votre page, par son `tag`, avec `props` pour propriétés |
+
+Le `tag` d’un bloc `element` est un nom d’élément personnalisé : en minuscules, avec un tiret.
+
+```json
+{ "kind": "element", "tag": "order-map", "props": { "zoom": 12 } }
+```
+
+## Dessiner un bloc vous-même
+
+`renderBlock` voit chaque bloc en premier. Rendez un élément pour le montrer, `null` pour laisser le bloc de côté, ou `undefined` pour laisser faire la page.
+
+```ts
+page.renderBlock = (block) => {
+  if (block.kind !== 'banner') return undefined
+  const banner = document.createElement('div')
+  banner.className = 'banner'
+  return banner
+}
+```
+
+## Suivre un lien sans recharger
+
+Annulez `vkNavigate` et donnez l’adresse à votre routeur :
+
+```ts
+page.addEventListener('vkNavigate', (event) => {
+  event.preventDefault()
+  router.push(event.detail)
+})
+```

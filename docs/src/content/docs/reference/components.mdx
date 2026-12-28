@@ -1,0 +1,132 @@
+---
+title: "Components"
+description: "Every property, event and method of the six ViewKrafter components."
+---
+
+Every property and every event of the six components. The names are the same in a page, in React and in Vue.
+
+## In common
+
+| Property | Role |
+|---|---|
+| `source` | The [data source](../../guides/data-source/). |
+| `spec` | The description of the view. |
+| `locale` | The language, `fr` by default. |
+| `meta` | The fields of the model, when you already have them. |
+
+`vk-page` takes no `meta`, and `vk-list` works without a `spec`.
+
+## vk-list
+
+[Lists](../../guides/lists/)
+
+| Property | Role |
+|---|---|
+| `rows` | Rows shown as they are, without asking a data source. |
+| `model` | The model, when there is no description. |
+| `filters` | Filters added to those of the description. |
+| `pageSize`, `pageSizes` | Rows per page, and the sizes offered. |
+| `maxColumns` | The most columns to show. |
+| `sortable`, `order`, `presorted` | Headers that sort, the current order, and whether given rows already follow it. |
+| `searchable`, `facets` | The fields searched, and the lists of values to filter on. |
+| `selectable`, `selected`, `rowKey` | The selection: `none`, `single` or `multiple`, its keys, and the field of the key. |
+| `actions`, `openable` | The menu of a record, and whether a row opens. |
+| `layout`, `layoutToggle` | `table` or `grid`, and the button to switch. |
+| `density`, `densityToggle` | `comfortable` or `compact`, and the button to switch. |
+| `columnMenu`, `showTotal`, `exportable` | The menu of columns, the number of records, the export buttons. |
+| `renderCell`, `renderIcon`, `renderEmpty` | What you draw yourself: a cell, an icon, an empty list. |
+
+| Event | What `event.detail` holds |
+|---|---|
+| `vkOpen` | the row |
+| `vkSelect` | `{ keys, rows }` |
+| `vkAction` | `{ action, row }` |
+| `vkSort` | the order |
+| `vkFilter` | `{ search, facets }` |
+| `vkLayout`, `vkDensity` | the choice |
+| `vkExport` | `{ format, count }` |
+
+Methods: `reload()`, `clearFilters()`, `exportAs(format)`.
+
+## vk-kanban
+
+[Kanbans](../../guides/kanbans/)
+
+| Property | Role |
+|---|---|
+| `rows` | Rows shown as they are, without asking a data source. |
+| `movable` | Cards can be dragged. `true` by default. |
+| `openable` | Cards can be opened. |
+| `limit` | The most records read, 200 by default. |
+
+| Event | What `event.detail` holds |
+|---|---|
+| `vkOpen` | the row |
+| `vkMove` | `{ row, value }`; cancel it to save the move yourself |
+
+Methods: `reload()`.
+
+## vk-dashboard
+
+[Dashboards](../../guides/dashboards/)
+
+| Property | Role |
+|---|---|
+| `model` | The model, when the description names none. |
+| `days` | The days of the common period, once the person chose. |
+| `recentField` | The field that dates the latest records, `created_at` by default. |
+| `openable` | The latest records can be opened. |
+
+| Event | What `event.detail` holds |
+|---|---|
+| `vkOpen` | the row |
+| `vkPeriod` | the number of days |
+
+Methods: `reload()`.
+
+## vk-dashboard-builder
+
+[Dashboard editor](../../guides/dashboard-builder/)
+
+| Property | Role |
+|---|---|
+| `model` | The model of a new dashboard. |
+
+| Event | What `event.detail` holds |
+|---|---|
+| `vkChange` | `{ spec, patches, inverse }` |
+
+## vk-form
+
+[Record forms](../../guides/forms/)
+
+| Property | Role |
+|---|---|
+| `record` | The record to change; none for a new one. |
+| `model` | The model, when there is no description. |
+| `submitLabel`, `cancelable` | The text of the button, and whether a second one cancels. |
+| `readOnly` | The form is only read. |
+| `error` | A message shown above the form. |
+| `renderer` | The element that draws the form, `fk-form-render` by default. |
+
+| Event | What `event.detail` holds |
+|---|---|
+| `vkSubmit` | the record to save |
+| `vkCancel` | nothing |
+
+## vk-page
+
+[Pages](../../guides/pages/)
+
+| Property | Role |
+|---|---|
+| `titled` | The title of the page is shown. `true` by default. |
+| `renderBlock` | A function that draws the blocks you choose. |
+
+| Event | What `event.detail` holds |
+|---|---|
+| `vkNavigate` | the address; cancel it to follow the link yourself |
+
+## React and Vue
+
+In React, `vkOpen` is written `onVkOpen`; in Vue, `@vk-open`. The components are called `VkList`, `VkKanban`, `VkDashboard`, `VkDashboardBuilder`, `VkForm` and `VkPage`.

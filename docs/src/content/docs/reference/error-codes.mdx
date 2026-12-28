@@ -1,0 +1,92 @@
+---
+title: "Error codes"
+description: "The codes ViewKrafter answers when a description is wrong, and what each one means."
+---
+
+Every code `validateView` can answer. They are the same in TypeScript and in Rust.
+
+## Every view
+
+| Code | What is wrong |
+|---|---|
+| `vk.not_object` | The description is not a JSON object. |
+| `vk.unknown_view_type` | This kind of view does not exist. |
+| `vk.unsupported_version` | `v` is something else than 1. |
+| `vk.missing_model` | `model` is missing or empty. |
+| `vk.invalid_label` | A label is not a set of texts by language. |
+
+## Filters
+
+| Code | What is wrong |
+|---|---|
+| `vk.filters_not_array` | `filters` is not an array. |
+| `vk.filter_not_object` | A filter is not an object. |
+| `vk.filter_missing_field` | A filter names no field. |
+| `vk.filter_missing_operator` | A filter has no operator. |
+| `vk.filter_unknown_operator` | This operator does not exist. |
+
+## Lists
+
+| Code | What is wrong |
+|---|---|
+| `vk.empty_columns` | The list has no column. |
+| `vk.column_not_object` | A column is not an object. |
+| `vk.column_missing_field` | A column names no field. |
+| `vk.unknown_column_format` | This format does not exist. |
+| `vk.order_not_array` | `default_order` is not an array. |
+| `vk.order_not_object` | An order term is not an object. |
+| `vk.order_missing_field` | An order term names no field. |
+| `vk.order_field_not_in_columns` | The list is ordered on a field that is not a column. |
+| `vk.order_invalid_dir` | `dir` is neither `asc` nor `desc`. |
+| `vk.invalid_page_size` | The page size is not a whole number from 1 to 500. |
+
+## Kanbans
+
+| Code | What is wrong |
+|---|---|
+| `vk.missing_group_by` | The field that makes the columns is missing. |
+| `vk.missing_card_title` | The card has no title. |
+
+## Dashboards
+
+| Code | What is wrong |
+|---|---|
+| `vk.missing_cells` | `cells` is missing. |
+| `vk.cell_not_object` | A cell is not an object. |
+| `vk.missing_kind` | A cell, or a block of a page, has no `kind`. |
+| `vk.cell_invalid_geometry` | `x`, `y`, `w` or `h` is not a whole number from 0. |
+| `vk.invalid_grid_cols` | The grid does not have 1 to 24 columns. |
+| `vk.invalid_measure` | `measure` is not an object. |
+| `vk.unknown_measure` | `agg` is not a known computation. |
+| `vk.measure_missing_field` | A sum, an average, a minimum or a maximum names no field. |
+| `vk.unknown_chart` | This chart does not exist. |
+| `vk.unknown_format` | This format of figure does not exist. |
+| `vk.invalid_currency` | The currency is not three capital letters. |
+| `vk.missing_text` | A text cell says nothing. |
+| `vk.invalid_period` | `period` is not an object. |
+| `vk.period_missing_field` | The period names no field. |
+| `vk.invalid_period_days` | The days are not a whole number from 1 to 3660. |
+| `vk.invalid_period_compare` | `compare` is neither `true` nor `false`. |
+
+## Record forms
+
+| Code | What is wrong |
+|---|---|
+| `vk.missing_layout` | `layout` is missing or empty. |
+| `vk.layout_not_object` | An entry of the layout is not an object. |
+| `vk.layout_missing_field` | An entry names neither a field nor a group. |
+| `vk.group_missing_fields` | A group has no field. |
+| `vk.duplicate_field` | A field appears twice. |
+| `vk.invalid_widget` | `widget` is empty or is not a text. |
+| `vk.invalid_validation_ref` | `validation` does not start with `formkrafter:`. |
+| `vk.invalid_submit_actions` | `submit_actions` is not an array, or is empty. |
+| `vk.unknown_submit_action` | This action does not exist. |
+
+## Pages
+
+| Code | What is wrong |
+|---|---|
+| `vk.invalid_route` | `route` does not start with `/`. |
+| `vk.missing_blocks` | The page has no block. |
+| `vk.invalid_element_tag` | `tag` is not the name of a custom element. |
+| `vk.invalid_element_props` | `props` is not an object. |

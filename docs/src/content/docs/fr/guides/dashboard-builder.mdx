@@ -1,0 +1,50 @@
+---
+title: "Éditeur de tableaux de bord"
+description: "Laissez vos utilisateurs composer leurs tableaux de bord : ajouter des cellules, les glisser, choisir ce qu’elles calculent."
+---
+
+import LiveView from '../../../../components/LiveView.astro'
+
+`<vk-dashboard-builder>` modifie la description d’un tableau de bord. Ajoutez une cellule, glissez-la sur la grille, puis choisissez son champ, son graphique et ses filtres. Chaque changement s’annule.
+
+<LiveView view="dashboard-builder" spec={{ model: 'order', grid: { cols: 12 }, cells: [{ kind: 'count', label: { en: 'Orders', fr: 'Commandes' }, x: 0, y: 0, w: 4, h: 2 }, { kind: 'breakdown', field: 'status', chart: 'donut', label: { en: 'By status', fr: 'Par état' }, x: 4, y: 0, w: 8, h: 4 }] }} />
+
+## Le mettre dans votre page
+
+```ts
+import '@streamline-pulse/viewkrafter-wc/components/vk-dashboard-builder'
+
+const builder = document.querySelector('vk-dashboard-builder')
+builder.source = orders
+builder.model = 'order'
+builder.spec = saved ?? undefined
+
+builder.addEventListener('vkChange', (event) => {
+  store(event.detail.spec)
+})
+```
+
+`source` ou `meta` donne les champs que la personne peut choisir. Sans `spec`, l’éditeur part d’un tableau vide.
+
+## Suivre les changements
+
+`vkChange` donne la nouvelle description, et les modifications qui y mènent et en reviennent, au format RFC 6902 :
+
+```json
+[{ "op": "replace", "path": "/cells/0/w", "value": 6 }]
+```
+
+`event.detail.patches` et `event.detail.inverse` suffisent pour garder un historique ou partager un changement.
+
+## Lui donner votre style
+
+Les boutons et les champs sont en HTML simple, sans style à eux, pour prendre l’allure de votre application :
+
+```css
+vk-dashboard-builder button:not(.vk-builder-cell) {
+  min-height: 2.4rem;
+  padding: 0 0.8rem;
+  border: 1px solid #d8dde0;
+  border-radius: 7px;
+}
+```

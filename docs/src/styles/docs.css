@@ -1,0 +1,84 @@
+/* The documentation, in the colours and letters of the home page. */
+@import '@fontsource-variable/instrument-sans/index.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
+@import './theme.css';
+
+:root {
+  --sl-font: 'Instrument Sans Variable', system-ui, sans-serif;
+  --sl-font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --sl-color-accent-low: #f3ddd3;
+  --sl-color-accent: #a63c1c;
+  --sl-color-accent-high: #7d2d15;
+  --sl-color-white: #1b2226;
+  --sl-color-gray-1: #252e33;
+  --sl-color-gray-2: #37434a;
+  --sl-color-gray-3: #57646c;
+  --sl-color-gray-4: #7d8a92;
+  --sl-color-gray-5: #d8dde0;
+  --sl-color-gray-6: #edf0f1;
+  --sl-color-gray-7: #f7f8f8;
+  --sl-color-black: #fff;
+  --sl-color-bg: #fff;
+  --sl-color-bg-nav: #f7f8f8;
+  --sl-color-bg-sidebar: #f7f8f8;
+  --sl-color-hairline: #d8dde0;
+  --sl-color-hairline-light: #d8dde0;
+  --sl-color-text-accent: #a63c1c;
+}
+:root[data-theme='dark'] {
+  --sl-color-accent-low: #41271d;
+  --sl-color-accent: #c8593a;
+  --sl-color-accent-high: #f6c9b8;
+  --sl-color-white: #e8ecee;
+  --sl-color-gray-1: #dce2e5;
+  --sl-color-gray-2: #c3ccd1;
+  --sl-color-gray-3: #a2afb6;
+  --sl-color-gray-4: #6b7981;
+  --sl-color-gray-5: #2e383e;
+  --sl-color-gray-6: #1b2226;
+  --sl-color-gray-7: #181e22;
+  --sl-color-black: #14191c;
+  --sl-color-bg: #14191c;
+  --sl-color-bg-nav: #1b2226;
+  --sl-color-bg-sidebar: #181e22;
+  --sl-color-hairline: #2e383e;
+  --sl-color-hairline-light: #2e383e;
+  --sl-color-text-accent: #ee9474;
+}
+
+.site-title {
+  color: var(--sl-color-white);
+  font-weight: 680;
+  letter-spacing: -0.025em;
+}
+.content-panel h1,
+.sl-markdown-content :is(h2, h3) {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover {
+  background: var(--sel);
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+.sl-markdown-content table {
+  display: table;
+  width: 100%;
+}
+.sl-markdown-content td code {
+  overflow-wrap: anywhere;
+}
+.live {
+  padding: 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+@media (max-width: 50rem) {
+  .sl-markdown-content table {
+    display: block;
+    overflow-x: auto;
+  }
+}

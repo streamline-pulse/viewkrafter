@@ -1,0 +1,54 @@
+---
+title: "Vue d’ensemble"
+description: "Ce que fait ViewKrafter, ce qu’il laisse à votre application, et le paquet à installer."
+---
+
+ViewKrafter affiche des listes, des kanbans, des tableaux de bord, des fiches et des pages à partir d’une
+description en JSON. La description dit quel modèle lire, quels champs montrer et dans quel ordre. Elle ne
+contient jamais les données.
+
+import LiveView from '../../../components/LiveView.astro'
+
+<LiveView view="list" spec={{ model: 'order', columns: [{ field: 'number' }, { field: 'client' }, { field: 'status' }, { field: 'amount', format: 'number' }], pagination: { size: 5 } }} props={{ sortable: true }} />
+
+Cette liste est réelle. Voici toute sa description :
+
+```json
+{
+  "model": "order",
+  "columns": [
+    { "field": "number" },
+    { "field": "client" },
+    { "field": "status" },
+    { "field": "amount", "format": "number" }
+  ],
+  "pagination": { "size": 5 }
+}
+```
+
+## Qui fait quoi
+
+| ViewKrafter | Votre application |
+|---|---|
+| Vérifie la description et nomme chaque erreur | Garde la description où elle veut |
+| Demande les lignes dont la vue a besoin | Répond, avec ses propres droits d’accès |
+| Dessine la vue dans le navigateur | Choisit les couleurs et les lettres |
+| Dit ce que la personne a fait : ouvrir, déplacer, choisir, trier | Décide de la suite |
+
+## Les paquets
+
+| Paquet | Ce qu’il contient |
+|---|---|
+| `@streamline-pulse/viewkrafter-wc` | Les vues, en Web Components, pour toute page |
+| `@streamline-pulse/viewkrafter-react` | Les mêmes vues pour React |
+| `@streamline-pulse/viewkrafter-vue` | Les mêmes vues pour Vue 3 |
+| `@streamline-pulse/viewkrafter-core` | La vérification, les questions et les types, sans écran |
+| `viewkrafter` sur crates.io | La vérification pour un serveur Rust |
+
+Les paquets React et Vue amènent les deux autres avec eux. Tous sont libres, sous licence MIT.
+
+## Pour continuer
+
+- [Premiers pas](../getting-started/) : une première liste dans votre page.
+- [Brancher vos données](../guides/data-source/) : les deux fonctions à écrire.
+- [Listes](../guides/lists/), [kanbans](../guides/kanbans/) et [tableaux de bord](../guides/dashboards/) : tout ce qu’une description peut dire.

@@ -1,0 +1,58 @@
+---
+title: "Check a description"
+description: "Every error of a description, with its code and its place, in the browser and on a Rust server."
+---
+
+`validateView` reads a description and answers every error at once, not only the first one.
+
+```ts
+import { validateView } from '@streamline-pulse/viewkrafter-core'
+
+const verdict = validateView('kanban', { model: 'order', card: {} })
+
+if (!verdict.ok) {
+  for (const { code, path, message } of verdict.errors) console.log(code, path, message)
+  // vk.missing_group_by    $.group_by    a kanban requires a non-empty `group_by`
+  // vk.missing_card_title  $.card.title  a kanban card requires a non-empty `title`
+}
+```
+
+`code` never changes from one version to the next: use it to write your own message. `path` says where the error is. All the codes are in [the reference](../../reference/error-codes/).
+
+| Kind of view | Its description |
+|---|---|
+| `list` | [Lists](../lists/) |
+| `kanban` | [Kanbans](../kanbans/) |
+| `dashboard` | [Dashboards](../dashboards/) |
+| `form` | [Record forms](../forms/) |
+| `portal_page` | [Pages](../pages/) |
+
+## On a Rust server
+
+Install the crate with `cargo add viewkrafter`, then check a description before you store it:
+
+```rust
+let spec = serde_json::json!({ "columns": [] });
+let errors = viewkrafter::validate_view("list", &spec).unwrap_err();
+let codes: Vec<_> = errors.iter().map(|e| e.code).collect();
+
+assert_eq!(codes, ["vk.missing_model", "vk.empty_columns"]);
+```
+
+Both versions run the same set of cases, with the same codes and the same places. The answer is the same on both sides.
+
+## Check that the fields exist
+
+A description stands on its own: `validateView` does not know your models. `specFieldRefs` lists the fields a list or a form names, so that you can compare them with yours:
+
+```ts
+import { specFieldRefs } from '@streamline-pulse/viewkrafter-core'
+
+specFieldRefs('list', spec) // ['number', 'client', 'amount']
+```
+
+The function is called `spec_field_refs` in Rust.
+
+## Versions
+
+A description may say `"v": 1`. Without it, version 1 is understood. A key ViewKrafter does not know is ignored.

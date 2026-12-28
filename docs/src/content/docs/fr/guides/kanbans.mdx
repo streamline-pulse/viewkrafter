@@ -1,0 +1,43 @@
+---
+title: "Kanbans"
+description: "Des enregistrements en colonnes, une par valeur d’un champ, avec des cartes à glisser de l’une à l’autre."
+---
+
+import LiveView from '../../../../components/LiveView.astro'
+
+`<vk-kanban>` montre des enregistrements en colonnes. Glissez une carte dans une autre colonne : son champ prend la valeur de cette colonne.
+
+<LiveView view="kanban" spec={{ model: 'order', group_by: 'status', card: { title: 'client', subtitle: 'number' } }} props={{ limit: 12 }} />
+
+## La description
+
+```json
+{
+  "model": "order",
+  "group_by": "status",
+  "card": { "title": "client", "subtitle": "number" }
+}
+```
+
+| Clé | Ce qu’elle dit |
+|---|---|
+| `model` | Le modèle à lire. Obligatoire. |
+| `group_by` | Le champ qui fait les colonnes. Obligatoire. |
+| `card.title` | Le champ écrit sur la carte. Obligatoire. |
+| `card.subtitle` | Un second champ, sous le titre. |
+
+Les colonnes suivent l’ordre des choix du champ, même quand elles sont vides. Les enregistrements sans valeur viennent en dernier. Le kanban lit jusqu’à 200 enregistrements ; `limit` change ce nombre.
+
+## Quand une carte bouge
+
+Le kanban appelle `update` sur la [source de données](../data-source/#enregistrer-un-changement--update), puis relit ses lignes. Pour enregistrer vous-même, annulez l’événement :
+
+```ts
+board.addEventListener('vkMove', (event) => {
+  event.preventDefault()
+  const { row, value } = event.detail
+  saveMyself(row.id, value)
+})
+```
+
+Les cartes restent en place quand `movable` vaut `false`, ou quand le modèle répond `permissions: { update: false }`.
