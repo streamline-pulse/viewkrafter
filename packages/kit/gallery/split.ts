@@ -8,7 +8,7 @@ export default ((l) => ({
         <t t-set-slot="default"><p style="margin: 0; padding: 12px">${l('Drag the edges of the panes, or reach them with Tab and use the arrows.', 'Tirez les bords des panneaux, ou atteignez-les avec Tab et prenez les flèches.')}</p></t>
         <t t-set-slot="right">
           <div class="vk-row" style="padding: 8px 12px"><strong>${l('Customer', 'Client')}</strong><vk-split-tools/></div>
-          <p style="margin: 0; padding: 0 12px">${l('Comes on Friday, late in the day.', 'Passe vendredi, en fin de journée.')}</p>
+          <p style="margin: 0; padding: 0 12px 12px">${l('Comes on Friday, late in the day.', 'Passe vendredi, en fin de journée.')}</p>
         </t>
       </vk-split>
     </div>`,

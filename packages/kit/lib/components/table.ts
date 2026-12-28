@@ -74,7 +74,7 @@ export class Table extends KitComponent {
         </tbody>
       </table>
     </div>
-    <vk-pager t-if="pages() &gt; 1" page="page()" pages="pages()" total="total()" t-on-page="(ev) => goTo(ev.detail)"/>
+    <vk-pager t-if="pages() &gt; 1" label="props.label ? said('pages') + ' · ' + props.label : null" page="page()" pages="pages()" total="total()" t-on-page="(ev) => goTo(ev.detail)"/>
   </t>`
   static override css = `
 /* In a grid or a flex of a page, it takes its width and scrolls inside, instead of widening the page. */
@@ -82,6 +82,7 @@ vk-table { display: block; min-width: 0; max-width: 100%; }
 .vk-table-wrap { position: relative; overflow-x: auto; border: 1px solid var(--vk-color-border); border-radius: var(--vk-radius); background: var(--vk-color-surface); color: var(--vk-color-text); }
 .vk-table-wrap:focus-visible { outline: 2px solid var(--vk-color-ring); outline-offset: 2px; }
 .vk-table${mine} { width: 100%; border-collapse: collapse; font-size: var(--vk-font-size); }
+.vk-table${mine} :is(th, td) { box-sizing: border-box; }
 .vk-table${mine} th { text-align: left; font-weight: 600; font-size: var(--vk-font-size-sm); color: var(--vk-color-muted); height: 2.5rem; padding: 0 12px; border-bottom: 1px solid var(--vk-color-border); background: var(--vk-color-faint); white-space: nowrap; }
 .vk-table${mine} th button { font: inherit; color: inherit; background: none; border: 0; border-radius: var(--vk-radius-sm); min-height: 1.75rem; padding: 0 6px; margin: 0 -6px; cursor: pointer; display: inline-flex; gap: 5px; align-items: center; --vk-icon-size: 13px; }
 .vk-table${mine} th button:hover { color: var(--vk-color-text); background: var(--vk-color-subtle); }
