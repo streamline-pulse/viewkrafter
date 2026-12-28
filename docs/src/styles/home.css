@@ -2,7 +2,7 @@
   background: var(--band);
   color: #fff;
 }
-.hero .ic:hover {
+.top .ic:hover {
   background: rgb(255 255 255 / 0.13);
 }
 .hero h1 {
