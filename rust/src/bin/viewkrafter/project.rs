@@ -190,6 +190,12 @@ pub fn open(config: Option<&Path>, asked: &[PathBuf]) -> Result<Project, String>
     for file in described {
         let path = base.join(file);
         let read = components(&text(&path)?).map_err(|e| format!("{}: {e}", path.display()))?;
+        // The description that comes with the kit is written with its own prefix.
+        let own = |tag: String| match tag.strip_prefix("vk-") {
+            Some(name) => format!("{}-{name}", settings.prefix),
+            None => tag,
+        };
+        let read = read.into_iter().map(|(tag, of)| (own(tag), of));
         settings.components.extend(read);
     }
 
@@ -257,32 +263,31 @@ fn templates_in(path: &Path) -> Result<Vec<PathBuf>, String> {
     Ok(out)
 }
 
-/// Whose file it is, when nothing says so: the owner in the names of its templates; in those of
-/// the other files of its folder, when it only changes some; else the folder is named after them.
+/// Whose file it is, when nothing says so: the owner in the names of its templates. A file that only
+/// changes some belongs to who names those beside it; beside what it changes, it is its own owner;
+/// else the folder is named after its owner.
 fn owner(file: &File, all: &[File]) -> String {
-    if let Some(owner) = &file.owner {
-        return owner.clone();
+    let said = |f: &File| f.owner.clone().or_else(|| named(&f.xml, "t-name="));
+    if let Some(owner) = said(file) {
+        return owner;
     }
     let folder = file.path.parent();
-    let beside = || {
-        let near = all.iter().filter(|f| f.path.parent() == folder);
-        let mut owners: Vec<String> = near
-            .filter_map(|f| f.owner.clone().or_else(|| named(&f.xml)))
-            .collect();
-        owners.dedup();
-        (owners.len() == 1).then(|| owners.remove(0))
-    };
+    let near = all.iter().filter(|f| f.path.parent() == folder);
+    let beside: BTreeSet<String> = near.filter_map(said).collect();
     let name = |p: Option<&std::ffi::OsStr>| p.map(|n| n.to_string_lossy().into_owned());
-    named(&file.xml)
-        .or_else(beside)
-        .or_else(|| name(folder.and_then(Path::file_name)))
-        .or_else(|| name(file.path.file_stem()))
-        .unwrap_or_default()
+    let itself = || name(file.path.file_stem());
+    let changed = named(&file.xml, "t-inherit=");
+    let found = match beside.len() {
+        0 => name(folder.and_then(Path::file_name)).or_else(itself),
+        1 if beside.first() != changed.as_ref() => beside.first().cloned(),
+        _ => itself(),
+    };
+    found.unwrap_or_default()
 }
 
-/// The owner of the first template the text names.
-fn named(xml: &str) -> Option<String> {
-    xml.split("t-name=").skip(1).find_map(|rest| {
+/// The owner in the first name the text gives to `attribute`.
+fn named(xml: &str, attribute: &str) -> Option<String> {
+    xml.split(attribute).skip(1).find_map(|rest| {
         let quote = rest.chars().next().filter(|c| matches!(c, '"' | '\''))?;
         let name = rest[1..].split(quote).next()?;
         let (owner, _) = name.split_once('.')?;

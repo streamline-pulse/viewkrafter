@@ -1,0 +1,96 @@
+---
+title: "Write a screen"
+description: "Screens written as XML templates: what is shown, repeated, computed and listened to, and the class behind them."
+---
+
+import Screen from '../../../components/Screen.astro'
+
+`viewkrafter-templates` draws your own screens, around the views or without them. A screen is a **template**, which says what is shown, and a **class**, which holds what it shows and what it does.
+
+```sh
+npm install @streamline-pulse/viewkrafter-templates
+```
+
+## A first screen
+
+<Screen owner="shop" />
+
+`<shop-basket></shop-basket>` in any page shows it. It is an ordinary custom element: no framework is needed, and the styles of the page apply.
+
+A template is named `<owner>.<name>`. The owner is the part of your application it belongs to: a feature, a plug-in, a library.
+
+## What a template says
+
+| Written | Does |
+|---|---|
+| `t-esc="expr"` | Draws the value as text |
+| `t-out="expr"` | The same, and draws as HTML what your code made with `markup(html)` |
+| `t-if`, `t-elif`, `t-else` | Draws one branch |
+| `t-foreach="list" t-as="item" t-key="item.id"` | Repeats, with `item_index`, `item_first` and `item_last` |
+| `t-att-title="expr"` | Computes an attribute; `class` and `style` add to the written ones |
+| `t-attf-title="Order {{ number }}"` | The same, inside a text |
+| `t-prop-value="expr"` | Gives a property as it is: a list, a record |
+| `t-on-click="handler"` | Hears an event; add `.prevent`, `.stop` or `.self` |
+| `t-model="state.name"` | Ties a field to the state |
+| `t-ref="field"` | Gives the element to the class, in `this.refs` |
+| `t-set="total" t-value="expr"` | Names a value for what follows |
+| `t-call="shop.Line"` | Draws another template here |
+| `t-slot="footer"` | A place the parent fills with `<t t-set-slot="footer">` |
+
+`<t>` draws nothing itself: use it to carry a condition or a loop without adding an element.
+
+A template is XML. Every tag closes, every attribute has a value, and `&` and `<` in an expression are written `&amp;` and `&lt;`.
+
+## Expressions
+
+An expression reads the names of the template first, `item` in a loop, then those of the class. It has paths, calls, `?.`, `??`, comparisons, sums, arrows, lists, records, `` `text ${value}` `` and assignments, with `Math`, `JSON`, `Number`, `String`, `Array`, `Date` and `Object.keys`.
+
+```xml
+<p t-if="order.lines.length &gt; 10" t-esc="`${order.lines.length} lines`"/>
+<button t-on-click="() => state.open = !state.open">Details</button>
+```
+
+Nothing is run with `eval`: an expression reaches neither the window nor the page, and what your data holds is always drawn as text. Screens work under a strict security policy.
+
+## One screen in another
+
+On the tag of a component, attributes are expressions, and become its `props`:
+
+```xml
+<shop-row t-foreach="rows" t-as="row" t-key="row.id" item="row" compact="true" t-on-removed="reload"/>
+```
+
+`class`, `style`, `id`, `slot`, `aria-*` and `data-*` stay plain attributes. The class reads `this.props.item`, and tells its parent something with `this.trigger('removed', detail)`.
+
+[The components of the kit](../../kit/) are used in the same way.
+
+## Load and act
+
+```ts
+class Orders extends Component {
+  static override template = 'shop.Orders'
+  // Loaded at the start, and again on `reload()`.
+  orders = this.useResource(() => this.env.rpc('GET', '/orders'))
+  // One run at a time, confirmed first, its failure told to the person.
+  cancel = this.useAction((order) => this.env.rpc('DELETE', `/orders/${order.id}`), {
+    confirm: (order) => `Cancel order ${order.number}?`,
+    done: 'Cancelled',
+    reload: [this.orders],
+  })
+}
+```
+
+```xml
+<p t-if="orders.loading">Loading…</p>
+<p t-elif="orders.error" t-esc="orders.error"/>
+<button t-on-click="cancel.run(order)" t-att-disabled="cancel.busy">Cancel the order</button>
+```
+
+`this.env` is the host: the services your application gives its screens, calls to the server, pages, messages, languages. [Host and texts](../../kit/host/) lists them.
+
+A component also has `setup`, `willStart`, which is awaited before the first drawing, `mounted`, `patched`, `willUpdateProps` and `willUnmount`.
+
+## Next
+
+- [Change the screens of another](../changes/): a plug-in adds to a screen without touching its file.
+- [Check your screens](../check/): the mistakes, with the file and the line, before the page opens.

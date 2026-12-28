@@ -400,7 +400,9 @@ impl Reader<'_> {
     /// A tag that starts as those of the kit do, and that nothing defines.
     fn unknown(&mut self, el: &Element) {
         let kit = format!("{}-", self.around.prefix());
-        if !el.tag.starts_with(&kit) {
+        let known = self.around.components();
+        // Without the kit, nothing is known of what starts as it does.
+        if !el.tag.starts_with(&kit) || !known.keys().any(|tag| tag.starts_with(&kit)) {
             return;
         }
         let near = closest(&el.tag, self.around.components().keys().map(String::as_str));
@@ -453,7 +455,8 @@ impl Reader<'_> {
         let Some(props) = known.props.as_ref().filter(|_| a.name != "t-props") else {
             return;
         };
-        if props.contains(&a.name) {
+        // `name` is what the changes of others find an element by.
+        if a.name == "name" || props.contains(&a.name) {
             return;
         }
         // `pageSize` is written `page-size`: XML keeps the case, the component reads both.

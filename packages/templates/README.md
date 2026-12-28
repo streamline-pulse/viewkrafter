@@ -187,6 +187,19 @@ withPrefix('<vk-card class="vk-card"/>')   // <acme-card class="acme-card"/>
 Templates and styles of a library are written once with `vk-` and go through `withPrefix`; `--vk-color-text`
 becomes `--acme-color-text` the same way.
 
+## Check
+
+`viewkrafter check` reads the templates of a project without a browser and tells each mistake with its file and its line:
+an expression that does not read, a change that finds nothing, a property no component has.
+
+```sh
+cargo install viewkrafter --features cli
+viewkrafter check
+```
+
+[Check your screens](https://viewkrafter.com/guides/check/) says more. In the page, an expression that does not read is
+told as soon as its template is, whether the branch it stands in is drawn or not.
+
 ## Security
 
 - Expressions are read and evaluated by the package: no `eval`, no `Function`. They have no way to the window,
@@ -207,16 +220,17 @@ is imported (`bun run size`):
 
 | Import | With lit-html | Without |
 | --- | --- | --- |
-| Everything | 21.8 kB | 17.4 kB |
-| A component | 20.5 kB | 16.1 kB |
+| Everything | 22.2 kB | 17.7 kB |
+| A component | 20.8 kB | 16.5 kB |
 | Templates only | 3.5 kB | 3.5 kB |
-| Expressions only | 3.6 kB | 3.6 kB |
+| Expressions only | 3.8 kB | 3.8 kB |
 | State only | 0.6 kB | 0.6 kB |
 
 ## Parity
 
 [`parity/templates.json`](../../parity/templates.json) holds what every implementation answers alike: how changes apply, what
-each XPath finds, what expressions give and refuse.
+each XPath finds, what expressions give and refuse, what a template may write. [`parity/kit.json`](../../parity/kit.json)
+holds real templates, whole and spoiled. This package, the Rust crate, Chrome and the engine of Safari pass them all.
 
 ## License
 

@@ -1,0 +1,83 @@
+---
+title: "Change the screens of another"
+description: "One part of an application adds to the screens of another without touching its files, and without ever breaking the page."
+---
+
+import Screen from '../../../components/Screen.astro'
+
+A shop has a basket. A second feature, gifts, wants to add a box to it. It does not copy the screen and does not edit its file: it writes only its **change**.
+
+<Screen owner="gifts" />
+
+Put something in the basket: the box appears, drawn by `gifts` in the screen of `shop`. The next version of the basket keeps it.
+
+## Say where, then what
+
+`t-inherit` names the template to change. Each `<xpath>` finds an element with `expr`, and `position` says what to do there.
+
+| `position` | What happens |
+|---|---|
+| `inside` | Adds at the end of the element; it is the default |
+| `before`, `after` | Adds next to it |
+| `replace` | Takes its place |
+| `attributes` | Changes its attributes |
+
+```xml
+<t t-inherit="shop.Basket">
+  <xpath expr="//form/button" position="attributes">
+    <attribute name="class" add="wide"/>
+    <attribute name="title">Add to the basket</attribute>
+  </xpath>
+  <xpath expr="//form" position="before">
+    <xpath expr="//ul" position="move"/>
+  </xpath>
+</t>
+```
+
+Give a `name` to the elements that others will look for, `<vk-card name="payment">`: `//vk-card[@name='payment']` finds it even when the screen moves around it.
+
+`add` and `remove` change some words of an attribute and leave the others. `position="move"`, inside another `<xpath>`, takes an element elsewhere.
+
+With `t-inherit-mode="primary"` and a `t-name` of your own, the result is a new template: the original stays as it is.
+
+## Change what it does
+
+`patch` changes the class of a component, with `super` for what was there. In the example, taking out the last item also unticks the box.
+
+## Who may change what
+
+Nobody may change the screens of another until you say so:
+
+```ts
+configure({ rights: { gifts: ['shop'] } })
+```
+
+## A change never breaks a page
+
+What one owner changes of a component applies whole or not at all. The day it no longer fits, or makes the component fail, it is **set aside**: the original screen comes back, the changes of the others stay, and your application is told.
+
+```ts
+onSetAside(({ owner, template, reason }) => {
+  report(`${owner} on ${template}: ${reason}`)
+})
+```
+
+Some elements must stay whatever happens: the way out, the total, the consent. Protect them, and a change that removes or hides one is set aside too.
+
+```ts
+protect('shop', { roots: ['shop.Page'], keep: ['shop-total', 'shop-exit'] })
+```
+
+## Lists that grow
+
+Tabs, menus and panels often need no change of a screen. The owner opens a list by name, and each part adds to it:
+
+```ts
+gifts.add('shop.tabs', 'gifts', { label: 'Gifts' }, { order: 20 })
+
+registry('shop.tabs').values() // in order
+```
+
+## Before the page opens
+
+[`viewkrafter check`](../check/) tells a change that finds nothing, two parts that change the same thing, or a protected element that would go, with the file and the line.

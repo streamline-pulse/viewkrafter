@@ -5,7 +5,7 @@ description: "Trente composants pour les écrans de travail, seuls ou à côté 
 
 import KitExample from '../../../../components/KitExample.astro'
 
-`viewkrafter-kit` contient les pièces d’un écran de travail, à côté des vues : boutons, tableaux, fenêtres, panneaux de côté, choix, champs, statuts, messages. Ce sont des Web Components dessinés depuis des modèles, avec un seul thème, le clavier et les lecteurs d’écran pris en compte, et leurs textes en français et en anglais.
+`viewkrafter-kit` contient les pièces d’un écran de travail, à côté des vues : boutons, tableaux, fenêtres, panneaux de côté, choix, champs, statuts, messages. Ce sont des Web Components dessinés depuis des gabarits, avec un seul thème, le clavier et les lecteurs d’écran pris en compte, et leurs textes en français et en anglais.
 
 <KitExample name="table" />
 
@@ -17,7 +17,7 @@ npm install @streamline-pulse/viewkrafter-kit @streamline-pulse/viewkrafter-temp
 
 ## Un premier écran
 
-Un écran est un modèle et une classe. Le modèle emploie les composants par leur nom ; la classe tient ce qu’ils montrent et ce qu’ils font.
+Un écran est un gabarit et une classe. Le gabarit emploie les composants par leur nom ; la classe tient ce qu’ils montrent et ce qu’ils font.
 
 ```ts title="app.ts"
 import { addTemplates, Component, configure, define } from '@streamline-pulse/viewkrafter-templates'
@@ -49,7 +49,7 @@ define('shop-repairs', Repairs)
 <shop-repairs></shop-repairs>
 ```
 
-Sur la balise d’un composant, ce qui est écrit est une expression : `text="'Enregistrer'"` donne le mot, `text="label"` donne ce que la classe tient sous ce nom. `class`, `style`, `id`, `aria-*` et `data-*` restent de simples attributs. Le [guide des modèles](https://github.com/streamline-pulse/viewkrafter/tree/main/packages/templates), en anglais, dit tout ce qu’ils savent faire.
+Sur la balise d’un composant, ce qui est écrit est une expression : `text="'Enregistrer'"` donne le mot, `text="label"` donne ce que la classe tient sous ce nom. `class`, `style`, `id`, `aria-*` et `data-*` restent de simples attributs. Le [guide des gabarits](../guides/templates/) dit tout ce qu’ils savent faire.
 
 ## Seulement quelques-uns
 
@@ -63,7 +63,7 @@ definePieces([Button, Table])
 
 ## Depuis votre propre code
 
-Les composants sont des éléments ordinaires. Sans modèle, donnez leurs `props` et écoutez leurs événements :
+Les composants sont des éléments ordinaires. Sans gabarit, donnez leurs `props` et écoutez leurs événements :
 
 ```ts
 const table = document.createElement('vk-table')

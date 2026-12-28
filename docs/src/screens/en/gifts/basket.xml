@@ -1,0 +1,10 @@
+<t t-inherit="shop.Basket">
+  <xpath expr="//ul" position="after">
+    <label t-if="state.items.length">
+      <input type="checkbox" t-model="state.gift"/> Wrap it as a gift
+    </label>
+    <p t-if="state.items.length &amp;&amp; state.gift">
+      A card to add? We write it for you.
+    </p>
+  </xpath>
+</t>

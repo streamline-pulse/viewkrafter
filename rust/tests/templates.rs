@@ -408,7 +408,7 @@ fn what_is_drawn_without_what_was_meant_is_a_warning() {
   <vk-buton/>
   <vk-button t-on-clik="go"><b t-set-slot="icn"/></vk-button>
   <p t-iff="a" t-on-anything="b"/>
-  <x-unknown any="a"/>
+  <x-unknown any="a"/><vk-card name="here"/>
 </t>"#;
     let said = told(&[("shop", body)]);
     let starts = [
