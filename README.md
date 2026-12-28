@@ -62,7 +62,7 @@ code, only specs.
 
 ## Used by
 
-[YALA Events](https://yala.events), [Tilenya](https://tilenya.com) and [Streamline Pulse](https://streamline-pulse.com).
+YALA Events, [Tilenya](https://tilenya.com) and [Streamline Pulse](https://streamline-pulse.com).
 
 ## Parity
 
