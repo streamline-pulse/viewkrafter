@@ -108,12 +108,11 @@ export const THEME = `
  * The views of `viewkrafter-wc` draw some elements under the same class names. `kitOnly` limits
  * a rule to what the kit draws, or the page itself writes, and leaves theirs alone.
  */
-const VIEWS = ['vk-list', 'vk-kanban', 'vk-dashboard', 'vk-dashboard-builder', 'vk-form', 'vk-page'].map((view) => `${view} *`).join(', ')
-export const kitOnly = (within: string): string => `:where(${within}, :not(${VIEWS}))`
+const VIEWS = ['vk-list', 'vk-kanban', 'vk-dashboard', 'vk-dashboard-builder', 'vk-form', 'vk-page']
+export const kitOnly = (within: string): string => `:where(${within}, :not(${VIEWS.map((view) => `${view} *`).join(', ')}))`
 
 /** What screens write by themselves with the kit: rows, stacks, fields, long texts. */
 export const BASE = `
-[class^='vk-'], [class*=' vk-'] { box-sizing: border-box; }
 .vk-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .vk-muted { color: var(--vk-color-muted); }
 .vk-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -199,8 +198,13 @@ const made = (css: string) => {
 }
 
 /** The rules of the kit for these components, by tag. */
-export const rulesOf = (pieces: ReadonlyMap<string, string>): string =>
-  [BASE, `:where(${[...pieces.keys()].join(', ')}) { font-family: var(--vk-font, inherit); }\n`, ...pieces.values(), CARE].join('')
+export function rulesOf(pieces: ReadonlyMap<string, string>): string {
+  const tags = `:where(${[...pieces.keys()].join(', ')})`
+  const every = `
+:where([class^='vk-'], [class*=' vk-'])${kitOnly(`:where(${VIEWS.join(', ')}) ${tags} *`)} { box-sizing: border-box; }
+${tags} { font-family: var(--vk-font, inherit); }`
+  return [every, BASE, ...pieces.values(), CARE].join('')
+}
 
 let waiting = false
 

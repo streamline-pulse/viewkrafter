@@ -22,6 +22,7 @@ export class Field extends KitComponent {
   static override css = `
 vk-field { display: block; min-width: 0; }
 .vk-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.vk-field :is([type=checkbox], [type=radio]) { accent-color: var(--vk-color-primary); }
 .vk-field__label { font-size: var(--vk-font-size); font-weight: 600; color: var(--vk-color-text); }
 .vk-field__required { color: var(--vk-color-danger-ink); }
 .vk-field__hint { font-size: var(--vk-font-size-sm); line-height: 1.45; color: var(--vk-color-muted); }
