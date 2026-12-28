@@ -14,6 +14,7 @@ test('the names of the library start with what the project chooses, templates un
   const xml = `<vk-card class="vk-card my-vk-card" t-attf-class="vk-card--{{ tone }}"><vk-icon name="'vk'"/></vk-card>`
   expect(withPrefix(xml)).toBe(`<acme-card class="acme-card my-vk-card" t-attf-class="acme-card--{{ tone }}"><acme-icon name="'vk'"/></acme-card>`)
   expect(withPrefix('.vk-card { color: var(--vk-color-text); --my--vk-x: 1 } .a-vk-b { }')).toBe('.acme-card { color: var(--acme-color-text); --my--vk-x: 1 } .a-vk-b { }')
+  expect(withPrefix(`[class^='vk-'], [class*=" vk-"] { }`)).toBe(`[class^='acme-'], [class*=" acme-"] { }`)
 
   const quiet = spyOn(console, 'error').mockImplementation(() => undefined)
   const failed: unknown[] = []

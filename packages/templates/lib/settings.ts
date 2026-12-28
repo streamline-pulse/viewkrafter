@@ -14,8 +14,9 @@ export function prefixed(name: string): string {
   return `${settings.prefix}-${name}`
 }
 
-// An element, a class or a theme variable: a name that starts there, not one that holds it.
-const OWN = /(^|[^\w-]|(?<![\w-])--)vk-(?=[a-z])/g
+// An element, a class or a theme variable: a name that starts there, not one that holds it; or its
+// start alone between quotes, as in `[class^='vk-']`.
+const OWN = /(^|[^\w-]|(?<![\w-])--)vk-(?=[a-z'"])/g
 
 /**
  * Templates or styles written with `vk-`, under the prefix in place: `<vk-button>`, `.vk-card`
