@@ -63,7 +63,7 @@
 .try-spec textarea {
   flex: 1;
   width: 100%;
-  min-height: 27rem;
+  min-height: 0;
   padding: 0.6rem 1.4rem 1.1rem;
   overflow: auto;
   border: 0;
@@ -72,7 +72,7 @@
   font-size: 0.84rem;
   line-height: 1.65;
   resize: none;
-  white-space: pre;
+  white-space: pre-wrap;
 }
 .try-spec textarea:focus {
   outline: 2px solid #f2a283;
@@ -88,14 +88,40 @@
 .state.wrong {
   color: #ffb8a0;
 }
+/* The example keeps its size from one view to the next: what is long scrolls inside. */
 .try-view {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  height: 38.5rem;
   padding: 0.9rem 1.25rem 1.25rem;
 }
+.try-view .seg {
+  flex: none;
+}
 .try-view [data-view] {
-  min-height: 27.5rem;
+  flex: 1;
+  min-height: 0;
   margin-top: 0.75rem;
-  overflow-x: auto;
+  overflow: auto;
+}
+.try-view .vk-kanban,
+.try-view vk-kanban {
+  height: 100%;
+}
+.try-view .vk-kanban-column {
+  flex: 1 0 10.5rem;
+  max-height: 100%;
+  padding-top: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.try-view .vk-kanban-column h3 {
+  position: sticky;
+  top: 0;
+  padding-block: var(--vk-spacing);
+  margin: 0;
+  background: linear-gradient(var(--vk-color-hover), var(--vk-color-hover)) var(--card);
 }
 .after-try {
   padding-top: 13.75rem;
@@ -153,9 +179,6 @@
   }
   .try-spec textarea {
     min-height: 19rem;
-  }
-  .try-view [data-view] {
-    min-height: 24rem;
   }
 }
 @media (max-width: 720px) {
