@@ -1,0 +1,29 @@
+---
+import { Code } from '@astrojs/starlight/components'
+import { codeOf, xmlOf, type Lang } from '../../../packages/kit/gallery/index.ts'
+
+interface Props {
+  /** A component of the kit, without its prefix. */
+  name: string
+}
+
+const { name } = Astro.props
+const lang: Lang = Astro.currentLocale === 'fr' ? 'fr' : 'en'
+const sources = import.meta.glob<string>('../../../packages/kit/gallery/*.ts', { query: '?raw', import: 'default', eager: true })
+// The buttons of a pane are shown in the example of the panes.
+const code = codeOf(sources[`../../../packages/kit/gallery/${name === 'split-tools' ? 'split' : name}.ts`], lang)
+---
+
+<div class="live live--kit not-content" data-kit={name}></div>
+<Code code={xmlOf(name, lang)} lang="xml" />
+{code && <Code code={code} lang="ts" />}
+
+<script>
+  import { setUpGallery } from '../../../packages/kit/gallery/host.ts'
+  import { defineSpecimen } from '../../../packages/kit/gallery/index.ts'
+  import '../lib/kit-theme'
+
+  setUpGallery()
+  const lang = document.documentElement.lang === 'fr' ? 'fr' : 'en'
+  for (const place of document.querySelectorAll<HTMLElement>('[data-kit]')) place.replaceChildren(document.createElement(defineSpecimen(place.dataset.kit!, lang)))
+</script>

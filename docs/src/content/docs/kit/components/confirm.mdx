@@ -1,0 +1,24 @@
+---
+title: "Confirm"
+description: "A question before something that cannot be taken back."
+---
+
+import KitExample from '../../../../components/KitExample.astro'
+import KitReference from '../../../../components/KitReference.astro'
+
+Most screens never write `vk-confirm`: an action declares its question with `confirm`, and `createKitHost` asks it in this window. Elsewhere, code asks with `ask`:
+
+<KitExample name="confirm" />
+
+```ts
+import { ask } from '@streamline-pulse/viewkrafter-kit'
+
+if (await ask({ title: 'Remove this photo?', confirm: 'Remove' })) remove()
+```
+
+- Name the action on the button, « Remove », rather than « Yes ».
+- Escape, the cross and a click beside all answer no.
+
+## Reference
+
+<KitReference name="confirm" />

@@ -1,0 +1,19 @@
+---
+title: "Bouton"
+description: "Un bouton qui lance une action, ou un lien qui en a l’air."
+---
+
+import KitExample from '../../../../../components/KitExample.astro'
+import KitReference from '../../../../../components/KitReference.astro'
+
+`vk-button` lance ce que `action` lui donne. Pendant ce temps, le bouton tourne, s’annonce occupé et ne prend pas de second clic. L’hôte dit à la personne ce qui n’a pas marché.
+
+<KitExample name="button" />
+
+- Un seul bouton **principal** par écran ou par fenêtre : ce que la personne est venue faire. Les autres sont `outline` ou `ghost`.
+- Une icône seule a besoin d’un `label` : un lecteur d’écran le dit, la souris le montre.
+- Avec `href`, c’est un vrai lien : il s’ouvre dans un autre onglet avec Ctrl ou ⌘, et une page de l’application s’ouvre par l’hôte.
+
+## Référence
+
+<KitReference name="button" />

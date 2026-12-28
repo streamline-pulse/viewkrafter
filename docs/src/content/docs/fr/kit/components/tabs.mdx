@@ -1,0 +1,20 @@
+---
+title: "Onglets"
+description: "Des parties d’une page, une à la fois."
+---
+
+import KitExample from '../../../../../components/KitExample.astro'
+import KitReference from '../../../../../components/KitReference.astro'
+
+`vk-tabs` dessine la rangée d’onglets ; la page dessine ce que montre celui qui est choisi. L’onglet choisi se voit à son fond.
+
+<KitExample name="tabs" />
+
+- Les flèches vont d’un onglet à l’autre, Début et Fin au premier et au dernier.
+- Donnez à chaque onglet, dans `panel`, l’identifiant de ce qu’il montre, et à cette partie `role="tabpanel"` : un lecteur d’écran les relie alors.
+- `variant="'pill'"` fait un petit choix entre deux ou trois.
+- Trop nombreux pour la largeur, ils défilent.
+
+## Référence
+
+<KitReference name="tabs" />

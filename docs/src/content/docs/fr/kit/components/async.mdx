@@ -1,0 +1,17 @@
+---
+title: "Données chargées"
+description: "Ce qui entoure des données venues du serveur."
+---
+
+import KitExample from '../../../../../components/KitExample.astro'
+import KitReference from '../../../../../components/KitReference.astro'
+
+`vk-async` prend une ressource, faite avec `useResource`, et dessine ce qu’il faut : des barres pendant l’attente, une panne avec « Réessayer », l’absence de résultat, ou ce que vous mettez dedans. Un nouveau chargement garde ce qui est à l’écran.
+
+<KitExample name="async" />
+
+Son contenu ne se dessine qu’une fois les données arrivées : il peut lire `parts.value` sans vérifier.
+
+## Référence
+
+<KitReference name="async" />

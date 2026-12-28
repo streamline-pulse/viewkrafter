@@ -1,0 +1,21 @@
+---
+title: "Aide"
+description: "Une phrase, et la page qui dit le reste."
+---
+
+import KitExample from '../../../../../components/KitExample.astro'
+import KitReference from '../../../../../components/KitReference.astro'
+
+`vk-help` se place sous le titre d’une page. L’hôte donne l’adresse des pages d’aide, une fois :
+
+<KitExample name="help" />
+
+```ts
+createKitHost({ help: (page) => `https://help.example.com/${page}` })
+```
+
+La page s’ouvre dans un autre onglet : le travail reste où il est. Quand l’hôte n’a pas de page pour cette personne, la phrase reste seule.
+
+## Référence
+
+<KitReference name="help" />

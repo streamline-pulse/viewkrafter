@@ -1,0 +1,22 @@
+---
+title: "Fenêtre"
+description: "Une fenêtre, pour ce qu’il faut finir ou quitter avant de continuer."
+---
+
+import KitExample from '../../../../../components/KitExample.astro'
+import KitReference from '../../../../../components/KitReference.astro'
+
+`vk-dialog` se place au milieu de la page. La page dit quand elle est ouverte, avec `open`, et la ferme quand elle entend `close`.
+
+<KitExample name="dialog" />
+
+- Le clavier entre dans la fenêtre quand elle s’ouvre, y tourne avec Tab, et revient ensuite où il était.
+- `autofocus` sur un champ lui donne le clavier en premier.
+- Un contenu long défile entre le titre et les boutons, qui restent visibles.
+- Le second clic d’un double clic ne ferme pas ce que le premier a ouvert.
+
+Pour lire une fiche à côté de sa liste, prenez [`vk-sheet`](../sheet/).
+
+## Référence
+
+<KitReference name="dialog" />

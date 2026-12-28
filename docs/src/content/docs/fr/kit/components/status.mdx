@@ -1,0 +1,27 @@
+---
+title: "Statut"
+description: "L’état d’une fiche, lu dans son code."
+---
+
+import KitExample from '../../../../../components/KitExample.astro'
+import KitReference from '../../../../../components/KitReference.astro'
+
+`vk-status` change un code des données, `waiting`, en une couleur, une icône et un nom dans la langue de la personne. Jamais la couleur seule.
+
+<KitExample name="status" />
+
+Les codes courants sont connus : `draft`, `open`, `pending`, `waiting`, `running`, `in_progress`, `active`, `done`, `completed`, `paid`, `rejected`, `failed`, `aborted`, `cancelled`, `skipped`. Ajoutez les vôtres une fois, pour tous les écrans :
+
+```ts
+import { addStatuses } from '@streamline-pulse/viewkrafter-kit'
+
+addStatuses({
+  'repair:ready': { tone: 'success', icon: 'bike', label: { en: 'Ready to ride', fr: 'Prêt à rouler' } },
+})
+```
+
+`repair:ready` est lu par un statut dont le `kind` est `repair`. `key` à la place de `label` prend un texte de l’application. Dans un tableau, une colonne de type `status` fait la même chose.
+
+## Référence
+
+<KitReference name="status" />

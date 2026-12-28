@@ -1,0 +1,19 @@
+---
+title: "Créer"
+description: "Le bouton principal d’une page, et la petite fenêtre qui crée."
+---
+
+import KitExample from '../../../../../components/KitExample.astro'
+import KitReference from '../../../../../components/KitReference.astro'
+
+`vk-create` ajoute un élément à une liste : un bouton, une fenêtre avec quelques champs, et une action. La fenêtre se ferme quand l’action a réussi. Si elle échoue, la fenêtre reste, avec la raison et ce qui était écrit.
+
+<KitExample name="create" />
+
+- Entrée dans un champ d’une ligne crée, comme dans tout formulaire.
+- Pour une création longue, donnez `href` : le bouton ouvre alors une page.
+- Pour l’ouvrir d’ailleurs, d’un menu par exemple, donnez `open` et écoutez `done` et `cancel` ; `button="false"` enlève le bouton.
+
+## Référence
+
+<KitReference name="create" />

@@ -1,0 +1,89 @@
+---
+title: "The components"
+description: "Thirty components for work screens, on their own or beside the views: tables, windows, choices, fields, statuses."
+---
+
+import KitExample from '../../../components/KitExample.astro'
+
+`viewkrafter-kit` holds the pieces a work screen is made of, beside the views: buttons, tables, windows, side panels, choices, fields, statuses, messages. They are Web Components drawn from templates, with one theme, the keyboard and screen readers looked after, and their texts in English and in French.
+
+<KitExample name="table" />
+
+## Install
+
+```sh
+npm install @streamline-pulse/viewkrafter-kit @streamline-pulse/viewkrafter-templates
+```
+
+## A first screen
+
+A screen is a template and a class. The template uses the components by their names; the class holds what they show and what they do.
+
+```ts title="app.ts"
+import { addTemplates, Component, configure, define } from '@streamline-pulse/viewkrafter-templates'
+import { createKitHost, defineKit } from '@streamline-pulse/viewkrafter-kit'
+
+configure({ host: createKitHost({ baseUrl: '/api' }) })
+defineKit()
+
+addTemplates('shop', `
+  <t t-name="shop.Repairs">
+    <vk-async of="repairs">
+      <vk-table label="'Repairs'" columns="columns" rows="repairs.value" clickable="true" t-on-open="(ev) => env.navigate('/repairs/' + ev.detail.id)"/>
+    </vk-async>
+  </t>`)
+
+class Repairs extends Component {
+  static override template = 'shop.Repairs'
+  columns = [
+    { key: 'bike', label: 'Bike', sortable: true },
+    { key: 'status', label: 'Status', type: 'status' },
+  ]
+  repairs = this.useResource(() => this.env.rpc('GET', '/repairs'))
+}
+
+define('shop-repairs', Repairs)
+```
+
+```html title="index.html"
+<shop-repairs></shop-repairs>
+```
+
+On the tag of a component, what is written is an expression: `text="'Save'"` gives the word, `text="label"` gives what the class holds under that name. `class`, `style`, `id`, `aria-*` and `data-*` stay plain attributes. The [guide of the templates](https://github.com/streamline-pulse/viewkrafter/tree/main/packages/templates) says everything they can do.
+
+## Only some of them
+
+`defineKit()` brings them all. A page that needs a few downloads only those, with what they are drawn with:
+
+```ts
+import { Button, definePieces, Table } from '@streamline-pulse/viewkrafter-kit'
+
+definePieces([Button, Table])
+```
+
+## From your own code
+
+The components are ordinary elements. Without a template, give their `props` and hear their events:
+
+```ts
+const table = document.createElement('vk-table')
+table.props = { label: 'Repairs', columns, rows, clickable: true }
+table.addEventListener('open', (event) => show(event.detail))
+document.body.append(table)
+```
+
+## The styles
+
+They come with the components: nothing to import. If your page prefers to load the file itself:
+
+```ts
+import '@streamline-pulse/viewkrafter-kit/styles.css'
+
+defineKit({ styles: false })
+```
+
+## Going on
+
+- [Theme](./theme/): your colours, light and dark.
+- [Host and texts](./host/): the server, the pages, the languages.
+- [Keyboard and accessibility](./accessibility/): what is done for you, and what stays with you.

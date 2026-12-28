@@ -1,0 +1,19 @@
+---
+title: "Create"
+description: "The main button of a page, and the small window that creates."
+---
+
+import KitExample from '../../../../components/KitExample.astro'
+import KitReference from '../../../../components/KitReference.astro'
+
+`vk-create` is how a list gets a new element: a button, a window with a few fields, and an action. The window closes once the action succeeded. When it fails, the window stays, with the reason and what was typed.
+
+<KitExample name="create" />
+
+- Enter in a one-line field creates, as in any form.
+- For a long creation, give `href`: the button opens a page instead.
+- To open it from elsewhere, a menu for instance, give `open` and hear `done` and `cancel`; `button="false"` leaves the button out.
+
+## Reference
+
+<KitReference name="create" />

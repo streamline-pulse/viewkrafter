@@ -83,3 +83,10 @@
     overflow-x: auto;
   }
 }
+.live--kit {
+  overflow: visible;
+}
+/* The windows of an example cover the whole page, its header and its menu included. */
+.main-pane:has(.vk-overlay, .vk-sheet-layer) {
+  isolation: auto;
+}

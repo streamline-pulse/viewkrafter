@@ -1,0 +1,23 @@
+---
+title: "Texts in several languages"
+description: "A text of the data, in each language of the application."
+---
+
+import KitExample from '../../../../components/KitExample.astro'
+import KitReference from '../../../../components/KitReference.astro'
+
+`vk-texts` writes the name of a product or of a service in several languages at once: one field per language, that of the person first. Its value is a record, `{ en, fr }`.
+
+<KitExample name="texts" />
+
+Give the languages once, to the host, for every screen:
+
+```ts
+createKitHost({ languages: () => [{ code: 'en', native: 'English' }, { code: 'fr', native: 'Français' }] })
+```
+
+`change` follows each key; `commit` waits for the field to be left, for a page that saves at once. A text in a language no longer offered is kept.
+
+## Reference
+
+<KitReference name="texts" />

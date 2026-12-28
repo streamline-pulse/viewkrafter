@@ -1,0 +1,59 @@
+---
+title: "Thème"
+description: "Vos couleurs, vos coins et vos lettres en quelques variables CSS, en clair et en sombre, sans toucher au code."
+---
+
+import KitTheme from '../../../../components/KitTheme.astro'
+
+Les composants sont neutres au départ. Une couleur suffit pour en faire les vôtres : le survol, l’élément choisi, les fonds légers et le texte d’un bouton la suivent tous.
+
+<KitTheme />
+
+## Les variables
+
+Réglez-les sur la page, ou sur une partie. Les [vues](../../guides/theming/) lisent les mêmes.
+
+| Variable | Où elle se voit |
+|---|---|
+| `--vk-color-primary` | Les boutons principaux, ce qui est choisi, le focus |
+| `--vk-color-surface`, `--vk-color-page` | Les cartes, les tableaux et les fenêtres ; ce qui est derrière |
+| `--vk-color-text`, `--vk-color-muted` | Les textes, et les textes secondaires |
+| `--vk-color-border`, `--vk-color-control` | Les traits ; le bord des champs et des boutons |
+| `--vk-color-danger`, `-success`, `-warning`, `-info` | Les échecs, les réussites, les avertissements, les informations |
+| `--vk-color-accent` | Les petites marques ; la couleur principale sinon |
+| `--vk-color-ring` | Le contour de ce qui a le clavier |
+| `--vk-radius` | Les coins, les petits et les grands avec lui |
+| `--vk-font`, `--vk-font-size` | Les lettres et leur taille |
+| `--vk-control`, `--vk-control-sm` | La hauteur des champs et des boutons ; plus grande d’elle-même sous un doigt |
+| `--vk-shadow`, `--vk-color-veil` | L’ombre des fenêtres, et ce qui couvre la page derrière elles |
+| `--vk-layer` | La hauteur où se placent les fenêtres, `50` sinon. Une partie de la page qui a `isolation` ou `transform` garde ses fenêtres en elle |
+
+Ce qui suit d’une couleur se règle aussi : `--vk-color-hover`, `--vk-color-selected`, `--vk-color-subtle`, `--vk-color-primary-hover`, `--vk-color-danger-soft`, `--vk-color-danger-ink`…
+
+Le texte d’un bouton principal est noir ou blanc, selon ce qui se lit sur votre couleur. `--vk-color-on-primary` le remplace.
+
+## Clair et sombre
+
+| Sur la page, ou sur une partie | Ce qui se montre |
+|---|---|
+| rien | Clair |
+| `data-vk-theme="dark"`, ou la classe `dark` | Sombre |
+| `data-vk-theme="auto"` | Ce que demande le système de la personne |
+| `data-vk-theme="light"`, ou la classe `light` | Clair, même dans une page sombre |
+
+Une couleur profonde se voit mal sur une page sombre : donnez-en une plus claire.
+
+```css
+:root {
+  --vk-color-primary: #1d5c74;
+}
+[data-vk-theme='dark'] {
+  --vk-color-primary: #8cc8de;
+}
+```
+
+Avec `auto`, écrivez aussi les couleurs sombres dans `@media (prefers-color-scheme: dark)`.
+
+## Vos propres règles
+
+Rien n’est caché dans un « shadow root », et le thème ne l’emporte jamais sur vos règles : un simple sélecteur suffit pour le changer. Les classes du kit habillent aussi ce que vous écrivez vous-même : `vk-input` pour un champ, `vk-stack` et `vk-row` pour disposer, `vk-muted` pour un texte secondaire, `vk-dl` pour une liste de noms et de valeurs, `vk-prose` pour un long texte.

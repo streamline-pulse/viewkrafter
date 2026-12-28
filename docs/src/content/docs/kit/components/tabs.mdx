@@ -1,0 +1,20 @@
+---
+title: "Tabs"
+description: "Parts of a page, one shown at a time."
+---
+
+import KitExample from '../../../../components/KitExample.astro'
+import KitReference from '../../../../components/KitReference.astro'
+
+`vk-tabs` draws the row of tabs; the page draws what the chosen one shows. The chosen tab is told by its background.
+
+<KitExample name="tabs" />
+
+- The arrows go from one tab to the next, Home and End to the first and the last.
+- Give each tab the id of what it shows in `panel`, and that part `role="tabpanel"`: a screen reader then ties them.
+- `variant="'pill'"` makes a small choice between two or three.
+- Too many for the width, they scroll.
+
+## Reference
+
+<KitReference name="tabs" />
