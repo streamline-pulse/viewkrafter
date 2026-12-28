@@ -4,13 +4,17 @@ Declarative views as portable JSON specs: lists, forms, kanbans, dashboards and 
 names its model, its columns or fields, its filters, its order and its layout; the data comes from
 the application. The same spec is validated identically wherever it is stored or rendered.
 
-| Implementation | Package | Status |
+**Documentation and live examples: [viewkrafter.com](https://viewkrafter.com)**
+
+[![npm](https://img.shields.io/npm/v/@streamline-pulse/viewkrafter-wc)](https://www.npmjs.com/package/@streamline-pulse/viewkrafter-wc)
+[![crates.io](https://img.shields.io/crates/v/viewkrafter)](https://crates.io/crates/viewkrafter)
+
+| Implementation | Package | What it holds |
 |---|---|---|
-| TypeScript core | [`@streamline-pulse/viewkrafter-core`](packages/core) | 0.2 — validation, queries, form composition, edits with undo/redo |
-| Web Components | [`@streamline-pulse/viewkrafter-wc`](packages/wc) | 0.2 — `vk-list`, `vk-kanban`, `vk-dashboard`, `vk-form`, `vk-page` |
-| React, Vue | [`@streamline-pulse/viewkrafter-react`](packages/react), [`-vue`](packages/vue) | 0.2 — generated from the Web Components |
-| Rust | [`viewkrafter`](rust) on crates.io | 0.2 — spec validation |
-| Python | `viewkrafter` on PyPI | planned |
+| TypeScript core | [`@streamline-pulse/viewkrafter-core`](packages/core) | Validation, queries, form composition, edits with undo/redo |
+| Web Components | [`@streamline-pulse/viewkrafter-wc`](packages/wc) | `vk-list`, `vk-kanban`, `vk-dashboard`, `vk-dashboard-builder`, `vk-form`, `vk-page` |
+| React, Vue | [`@streamline-pulse/viewkrafter-react`](packages/react), [`-vue`](packages/vue) | Generated from the Web Components |
+| Rust | [`viewkrafter`](rust) on crates.io | Spec validation |
 
 ## Usage
 
@@ -55,6 +59,10 @@ permissions and its SQL.
 A `form` view is drawn by FormKrafter: `<vk-form>` builds the FormKrafter spec of the record and hands it to
 the `<fk-form-render>` the page loads, then emits the typed record on `vkSubmit`. The two libraries share no
 code, only specs.
+
+## Used by
+
+YALA Events, [Tilenya](https://tilenya.com) and [Streamline Pulse](https://streamline-pulse.com).
 
 ## Parity
 

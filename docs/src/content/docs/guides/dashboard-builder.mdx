@@ -1,0 +1,50 @@
+---
+title: "Dashboard editor"
+description: "Let your users compose their own dashboards: add cells, drag them, choose what they compute."
+---
+
+import LiveView from '../../../components/LiveView.astro'
+
+`<vk-dashboard-builder>` edits the description of a dashboard. Add a cell, drag it on the grid, then choose its field, its chart and its filters. Every change can be undone.
+
+<LiveView view="dashboard-builder" spec={{ model: 'order', grid: { cols: 12 }, cells: [{ kind: 'count', label: { en: 'Orders', fr: 'Commandes' }, x: 0, y: 0, w: 4, h: 2 }, { kind: 'breakdown', field: 'status', chart: 'donut', label: { en: 'By status', fr: 'Par état' }, x: 4, y: 0, w: 8, h: 4 }] }} />
+
+## Put it in your page
+
+```ts
+import '@streamline-pulse/viewkrafter-wc/components/vk-dashboard-builder'
+
+const builder = document.querySelector('vk-dashboard-builder')
+builder.source = orders
+builder.model = 'order'
+builder.spec = saved ?? undefined
+
+builder.addEventListener('vkChange', (event) => {
+  store(event.detail.spec)
+})
+```
+
+`source` or `meta` gives the fields the person can choose. Without a `spec`, the editor starts from an empty dashboard.
+
+## Follow the changes
+
+`vkChange` gives the new description, and the patches that lead to it and back, in the RFC 6902 format:
+
+```json
+[{ "op": "replace", "path": "/cells/0/w", "value": 6 }]
+```
+
+`event.detail.patches` and `event.detail.inverse` are enough to keep a history or to share a change.
+
+## Give it your style
+
+The buttons and the fields are plain HTML, without a style of their own, so that they take the look of your application:
+
+```css
+vk-dashboard-builder button:not(.vk-builder-cell) {
+  min-height: 2.4rem;
+  padding: 0 0.8rem;
+  border: 1px solid #d8dde0;
+  border-radius: 7px;
+}
+```

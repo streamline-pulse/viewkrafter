@@ -1,0 +1,74 @@
+/* The colours of ViewKrafter: laterite, on the greys both sites share. */
+:root {
+  color-scheme: light;
+  --bg: #f7f8f8;
+  --fg: #1b2226;
+  --mut: #57646c;
+  --line: #d8dde0;
+  --pri: #a63c1c;
+  --on: #fff;
+  --sel: #f3ddd3;
+  --card: #fff;
+  --ink: #1b2226;
+  --k: #f2a283;
+  --s: #c5d6a8;
+  --band: #a63c1c;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #14191c;
+  --fg: #e8ecee;
+  --mut: #a2afb6;
+  --line: #2e383e;
+  --pri: #ee9474;
+  --on: #2a0f06;
+  --sel: #41271d;
+  --card: #1b2226;
+  --ink: #0d1113;
+  --band: #7d2d15;
+}
+/* The views follow the page. */
+:root,
+:root[data-theme] {
+  --vk-color-primary: var(--pri);
+  --vk-color-surface: var(--card);
+  --vk-color-border: var(--line);
+  --vk-color-text: var(--fg);
+  --vk-color-muted: var(--mut);
+  --vk-font: 'Instrument Sans Variable', system-ui, sans-serif;
+}
+
+/* The dashboard editor leaves its buttons and fields to the application. */
+vk-dashboard-builder button:not(.vk-builder-cell) {
+  min-height: 2.4rem;
+  padding: 0 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: none;
+  color: inherit;
+  font: 600 0.93rem/1.2 var(--vk-font);
+  cursor: pointer;
+}
+vk-dashboard-builder button:not(.vk-builder-cell):hover:not(:disabled) {
+  background: var(--sel);
+}
+vk-dashboard-builder button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+vk-dashboard-builder select,
+vk-dashboard-builder input {
+  min-height: 2.4rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+vk-dashboard-builder fieldset {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}

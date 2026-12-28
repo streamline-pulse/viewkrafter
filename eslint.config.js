@@ -10,6 +10,7 @@ export default tseslint.config(
       '**/www/',
       '**/loader/',
       '**/.stencil/',
+      '**/.astro/',
       '**/*.gen.ts',
       'packages/react/lib/components/',
       'packages/vue/lib/components.ts',

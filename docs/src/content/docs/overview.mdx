@@ -1,0 +1,53 @@
+---
+title: "Overview"
+description: "What ViewKrafter does, what it leaves to your application, and which package to install."
+---
+
+ViewKrafter shows lists, kanbans, dashboards, record forms and pages from a description in JSON. The
+description says which model to read, which fields to show and in what order. It never holds the data.
+
+import LiveView from '../../components/LiveView.astro'
+
+<LiveView view="list" spec={{ model: 'order', columns: [{ field: 'number' }, { field: 'client' }, { field: 'status' }, { field: 'amount', format: 'number' }], pagination: { size: 5 } }} props={{ sortable: true }} />
+
+This list is real. Here is its whole description:
+
+```json
+{
+  "model": "order",
+  "columns": [
+    { "field": "number" },
+    { "field": "client" },
+    { "field": "status" },
+    { "field": "amount", "format": "number" }
+  ],
+  "pagination": { "size": 5 }
+}
+```
+
+## Who does what
+
+| ViewKrafter | Your application |
+|---|---|
+| Checks the description and names every error | Stores the description where it likes |
+| Asks for the rows a view needs | Answers, with its own access rights |
+| Draws the view, in the browser | Chooses the colours and the letters |
+| Reports what the person did: opened, moved, selected, sorted | Decides what happens next |
+
+## The packages
+
+| Package | What it holds |
+|---|---|
+| `@streamline-pulse/viewkrafter-wc` | The views, as Web Components for any page |
+| `@streamline-pulse/viewkrafter-react` | The same views for React |
+| `@streamline-pulse/viewkrafter-vue` | The same views for Vue 3 |
+| `@streamline-pulse/viewkrafter-core` | The checks, the questions and the types, without a screen |
+| `viewkrafter` on crates.io | The checks for a Rust server |
+
+The React and Vue packages bring the two others with them. All are free, under the MIT licence.
+
+## Where to go next
+
+- [Getting started](../getting-started/): a first list in your page.
+- [Connect your data](../guides/data-source/): the two functions to write.
+- [Lists](../guides/lists/), [kanbans](../guides/kanbans/) and [dashboards](../guides/dashboards/): everything a description can say.

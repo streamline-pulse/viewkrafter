@@ -1,0 +1,77 @@
+---
+title: "Tableaux de bord"
+description: "Des chiffres, des graphiques, les derniers enregistrements et des textes sur une grille, chacun avec sa propre question."
+---
+
+import LiveView from '../../../../components/LiveView.astro'
+
+`<vk-dashboard>` place des cellules sur une grille. Chaque cellule pose sa propre question à votre source de données.
+
+<LiveView view="dashboard" spec={{ model: 'order', grid: { cols: 12 }, period: { field: 'date', days: 30, compare: true }, cells: [{ kind: 'count', label: { en: 'Orders', fr: 'Commandes' }, x: 0, y: 0, w: 4, h: 2 }, { kind: 'sum', field: 'amount', format: 'money', currency: 'XOF', label: { en: 'Total', fr: 'Total' }, x: 4, y: 0, w: 8, h: 2 }, { kind: 'breakdown', field: 'status', chart: 'donut', label: { en: 'By status', fr: 'Par état' }, x: 0, y: 2, w: 6, h: 4 }, { kind: 'breakdown', field: 'city', chart: 'bar', measure: { agg: 'sum', field: 'amount' }, label: { en: 'Amount by city', fr: 'Montant par ville' }, x: 6, y: 2, w: 6, h: 4 }] }} />
+
+## La description
+
+```json
+{
+  "model": "order",
+  "grid": { "cols": 12 },
+  "period": { "field": "date", "days": 30, "compare": true },
+  "cells": [
+    { "kind": "count", "label": { "en": "Orders" }, "x": 0, "y": 0, "w": 4, "h": 2 },
+    { "kind": "sum", "field": "amount", "format": "money", "currency": "XOF", "x": 4, "y": 0, "w": 8, "h": 2 },
+    { "kind": "breakdown", "field": "status", "chart": "donut", "x": 0, "y": 2, "w": 6, "h": 4 },
+    {
+      "kind": "breakdown",
+      "field": "city",
+      "chart": "bar",
+      "measure": { "agg": "sum", "field": "amount" },
+      "x": 6, "y": 2, "w": 6, "h": 4
+    }
+  ]
+}
+```
+
+`x` et `y` placent une cellule, `w` et `h` donnent sa taille, en colonnes et en lignes. La grille a de 1 à 24 colonnes.
+
+## Les sortes de cellules
+
+| `kind` | Ce qu’elle montre |
+|---|---|
+| `count` | Le nombre d’enregistrements |
+| `sum`, `avg`, `min`, `max` | Un chiffre calculé sur `field` |
+| `breakdown` | Les enregistrements répartis par valeur de `field`, en graphique |
+| `records` | Les cinq derniers enregistrements, selon le champ que nomme `recentField` (`created_at` par défaut) |
+| `text` | Le `text` que vous écrivez, dans chaque langue |
+
+## Les graphiques
+
+`chart` choisit le dessin d’une répartition. `measure` dit ce qui est calculé par groupe ; sans elle, on compte les enregistrements.
+
+| `chart` | Pour |
+|---|---|
+| `bar` | Comparer des groupes. Le choix par défaut. |
+| `line`, `area` | Suivre un champ qui a un ordre |
+| `pie`, `donut` | Voir la part de chaque groupe |
+| `radar` | Comparer des groupes autour d’un cercle |
+| `table` | Lire des chiffres exacts |
+
+## Montants et durées
+
+`format` vaut `number`, `money` ou `duration`. Un montant prend une `currency` de trois lettres, comme `XOF`. Une durée est donnée en secondes et se lit `3 j 4 h`.
+
+## Une période commune
+
+`period` garde les derniers jours dans toutes les cellules, aujourd’hui compris. La personne peut choisir 7, 30, 90 ou 365 jours, et `vkPeriod` vous dit lequel. Avec `compare`, chaque chiffre montre aussi son évolution par rapport aux jours d’avant.
+
+## Les filtres
+
+Les `filters` du tableau s’appliquent à toutes les cellules. Une cellule peut ajouter les siens.
+
+```json
+{
+  "kind": "count",
+  "label": { "en": "Shipped" },
+  "filters": [{ "field": "status", "operator": "eq", "value": "shipped" }],
+  "x": 0, "y": 0, "w": 3, "h": 2
+}
+```

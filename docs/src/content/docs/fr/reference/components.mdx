@@ -1,0 +1,132 @@
+---
+title: "Composants"
+description: "Toutes les propriétés, tous les événements et toutes les méthodes des six composants de ViewKrafter."
+---
+
+Toutes les propriétés et tous les événements des six composants. Ils ont les mêmes noms dans la page, en React et en Vue.
+
+## En commun
+
+| Propriété | Rôle |
+|---|---|
+| `source` | La [source de données](../../guides/data-source/). |
+| `spec` | La description de la vue. |
+| `locale` | La langue, `fr` par défaut. |
+| `meta` | Les champs du modèle, quand vous les avez déjà. |
+
+`vk-page` ne prend pas `meta`, et `vk-list` accepte de ne pas avoir de `spec`.
+
+## vk-list
+
+[Listes](../../guides/lists/)
+
+| Propriété | Rôle |
+|---|---|
+| `rows` | Des lignes montrées telles quelles, sans source de données. |
+| `model` | Le modèle, quand il n’y a pas de description. |
+| `filters` | Des filtres ajoutés à ceux de la description. |
+| `pageSize`, `pageSizes` | Les lignes par page, et les tailles proposées. |
+| `maxColumns` | Le nombre de colonnes à ne pas dépasser. |
+| `sortable`, `order`, `presorted` | Les en-têtes qui trient, l’ordre en cours, et si les lignes données le suivent déjà. |
+| `searchable`, `facets` | Les champs où chercher, et les listes de valeurs pour filtrer. |
+| `selectable`, `selected`, `rowKey` | Le choix de lignes : `none`, `single` ou `multiple`, ses clés, et le champ de la clé. |
+| `actions`, `openable` | Le menu d’une ligne, et si elle s’ouvre. |
+| `layout`, `layoutToggle` | `table` ou `grid`, et le bouton pour changer. |
+| `density`, `densityToggle` | `comfortable` ou `compact`, et le bouton pour changer. |
+| `columnMenu`, `showTotal`, `exportable` | Le menu des colonnes, le nombre d’enregistrements, les boutons d’export. |
+| `renderCell`, `renderIcon`, `renderEmpty` | Ce que vous dessinez vous-même : une cellule, une icône, une liste vide. |
+
+| Événement | Ce qu’il donne dans `event.detail` |
+|---|---|
+| `vkOpen` | la ligne |
+| `vkSelect` | `{ keys, rows }` |
+| `vkAction` | `{ action, row }` |
+| `vkSort` | l’ordre |
+| `vkFilter` | `{ search, facets }` |
+| `vkLayout`, `vkDensity` | le choix |
+| `vkExport` | `{ format, count }` |
+
+Méthodes : `reload()`, `clearFilters()`, `exportAs(format)`.
+
+## vk-kanban
+
+[Kanbans](../../guides/kanbans/)
+
+| Propriété | Rôle |
+|---|---|
+| `rows` | Des lignes montrées telles quelles, sans source de données. |
+| `movable` | Les cartes se déplacent. `true` par défaut. |
+| `openable` | Les cartes s’ouvrent. |
+| `limit` | Le nombre d’enregistrements lus au plus, 200 par défaut. |
+
+| Événement | Ce qu’il donne dans `event.detail` |
+|---|---|
+| `vkOpen` | la ligne |
+| `vkMove` | `{ row, value }` ; annulez-le pour enregistrer vous-même |
+
+Méthodes : `reload()`.
+
+## vk-dashboard
+
+[Tableaux de bord](../../guides/dashboards/)
+
+| Propriété | Rôle |
+|---|---|
+| `model` | Le modèle, quand la description n’en nomme pas. |
+| `days` | Les jours de la période commune, une fois choisis. |
+| `recentField` | Le champ qui date les derniers enregistrements, `created_at` par défaut. |
+| `openable` | Les derniers enregistrements s’ouvrent. |
+
+| Événement | Ce qu’il donne dans `event.detail` |
+|---|---|
+| `vkOpen` | la ligne |
+| `vkPeriod` | le nombre de jours |
+
+Méthodes : `reload()`.
+
+## vk-dashboard-builder
+
+[Éditeur de tableaux de bord](../../guides/dashboard-builder/)
+
+| Propriété | Rôle |
+|---|---|
+| `model` | Le modèle d’un nouveau tableau. |
+
+| Événement | Ce qu’il donne dans `event.detail` |
+|---|---|
+| `vkChange` | `{ spec, patches, inverse }` |
+
+## vk-form
+
+[Fiches](../../guides/forms/)
+
+| Propriété | Rôle |
+|---|---|
+| `record` | L’enregistrement à modifier ; aucun pour un nouveau. |
+| `model` | Le modèle, quand il n’y a pas de description. |
+| `submitLabel`, `cancelable` | Le texte du bouton, et si un second annule. |
+| `readOnly` | La fiche se lit seulement. |
+| `error` | Un message montré au-dessus de la fiche. |
+| `renderer` | L’élément qui dessine la fiche, `fk-form-render` par défaut. |
+
+| Événement | Ce qu’il donne dans `event.detail` |
+|---|---|
+| `vkSubmit` | l’enregistrement à garder |
+| `vkCancel` | rien |
+
+## vk-page
+
+[Pages](../../guides/pages/)
+
+| Propriété | Rôle |
+|---|---|
+| `titled` | Le titre de la page est montré. `true` par défaut. |
+| `renderBlock` | Une fonction qui dessine les blocs de votre choix. |
+
+| Événement | Ce qu’il donne dans `event.detail` |
+|---|---|
+| `vkNavigate` | l’adresse ; annulez-le pour suivre le lien vous-même |
+
+## React et Vue
+
+En React, `vkOpen` s’écrit `onVkOpen` ; en Vue, `@vk-open`. Les composants s’appellent `VkList`, `VkKanban`, `VkDashboard`, `VkDashboardBuilder`, `VkForm` et `VkPage`.

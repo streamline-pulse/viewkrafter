@@ -1,0 +1,42 @@
+---
+title: "Couleurs et lettres"
+description: "Donnez aux vues l’allure de votre application avec quelques variables CSS."
+---
+
+Les vues n’imposent pas d’allure. Importez la feuille de style, puis réglez ces variables, sur la page ou sur une partie :
+
+```css
+:root {
+  --vk-color-primary: #a63c1c;
+  --vk-color-surface: #ffffff;
+  --vk-color-border: #d8dde0;
+  --vk-color-text: #1b2226;
+  --vk-color-muted: #57646c;
+  --vk-color-danger: #b42318;
+  --vk-radius: 8px;
+  --vk-spacing: 8px;
+  --vk-font: 'Instrument Sans', system-ui, sans-serif;
+}
+```
+
+| Variable | Où elle se voit |
+|---|---|
+| `--vk-color-primary` | Graphiques, éléments choisis, focus |
+| `--vk-color-surface` | Le fond des cartes et des tableaux |
+| `--vk-color-border` | Les traits et les bordures |
+| `--vk-color-text`, `--vk-color-muted` | Les textes, et les textes secondaires |
+| `--vk-color-danger` | Les erreurs et les actions qui détruisent |
+| `--vk-color-hover` | La ligne sous la souris ; mélangée depuis la couleur principale |
+| `--vk-radius`, `--vk-spacing`, `--vk-font` | Les coins, les espaces et les lettres |
+
+## Thème sombre
+
+Mettez la classe `dark`, ou `data-vk-theme="dark"`, sur la page ou sur un élément autour des vues. Vos propres variables vont dans la même règle.
+
+## Avec FormKrafter
+
+Les variables de FormKrafter (`--fk-color-primary`, `--fk-font`…) servent quand celles de ViewKrafter ne sont pas réglées. Réglez-les une fois, les deux suivent.
+
+## Vos propres règles
+
+Les vues sont dessinées dans la page elle-même, sans « shadow root ». Votre CSS atteint leurs classes, qui commencent toutes par `vk-`.

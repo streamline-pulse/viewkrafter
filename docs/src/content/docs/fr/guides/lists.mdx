@@ -1,0 +1,98 @@
+---
+title: "Listes"
+description: "Colonnes, ordre, pages, recherche, sélection, menu par ligne et export : tout ce qu’une liste sait faire."
+---
+
+import LiveView from '../../../../components/LiveView.astro'
+
+`<vk-list>` montre les enregistrements d’un modèle, en tableau ou en cartes.
+
+<LiveView view="list" spec={{ model: 'order', columns: [{ field: 'number' }, { field: 'client' }, { field: 'status' }, { field: 'amount', format: 'number' }, { field: 'date', format: 'date' }], default_order: [{ field: 'date', dir: 'desc' }], pagination: { size: 5 } }} props={{ sortable: true, showTotal: true, searchable: ['client'], selectable: 'multiple', columnMenu: true, pageSizes: [5, 10, 20] }} />
+
+## La description
+
+```json
+{
+  "model": "order",
+  "columns": [
+    { "field": "number" },
+    { "field": "client" },
+    { "field": "status" },
+    { "field": "amount", "format": "number" },
+    { "field": "date", "format": "date" }
+  ],
+  "filters": [{ "field": "status", "operator": "ne", "value": "delivered" }],
+  "default_order": [{ "field": "date", "dir": "desc" }],
+  "pagination": { "size": 20 }
+}
+```
+
+| Clé | Ce qu’elle dit |
+|---|---|
+| `model` | Le modèle à lire. Obligatoire. |
+| `columns` | Les colonnes, dans l’ordre. Chacune a un `field`, et peut avoir un `label`, un `format` (`text`, `date`, `datetime`, `number`, `boolean`) et `sortable`. |
+| `filters` | Les filtres toujours appliqués. Voir [les opérateurs](../data-source/#les-filtres). |
+| `default_order` | Le premier ordre, sur des champs qui sont des colonnes. |
+| `pagination.size` | Le nombre de lignes par page, de 1 à 500. Sans elle, 50. |
+
+Sans description, la liste montre tous les champs du modèle.
+
+## Laisser chercher et trier
+
+Ce sont des propriétés du composant : elles appartiennent à la page, pas à la description.
+
+```ts
+list.searchable = ['client']
+list.facets = [{ field: 'status' }]
+list.sortable = true
+list.columnMenu = true
+list.pageSizes = [10, 20, 50]
+```
+
+`facets` ajoute une liste de valeurs par champ. Avec une source de données, la recherche porte sur le premier champ de `searchable`. `vkFilter` et `vkSort` vous disent ce qui a été choisi.
+
+## Choisir des lignes
+
+`selectable` vaut `none`, `single` ou `multiple`. Le choix est gardé d’une page à l’autre. `rowKey` dit quel champ distingue les lignes, `id` par défaut.
+
+```ts
+list.selectable = 'multiple'
+list.addEventListener('vkSelect', (event) => {
+  console.log(event.detail.keys, event.detail.rows)
+})
+```
+
+## Ajouter un menu à chaque ligne
+
+```ts
+list.actions = [
+  { id: 'print', label: { en: 'Print', fr: 'Imprimer' } },
+  { id: 'cancel', label: { en: 'Cancel', fr: 'Annuler' }, danger: true, when: (row) => row.status === 'received' },
+]
+list.addEventListener('vkAction', (event) => run(event.detail.action, event.detail.row))
+```
+
+`when` réserve une action à certaines lignes. Avec `href`, l’action est un lien. Mettez `openable` pour recevoir `vkOpen` quand une ligne est cliquée, ou ouverte avec la touche Entrée.
+
+## Dessiner une cellule vous-même
+
+Rendez un nœud ou un texte. Rendez `undefined` pour garder la valeur habituelle.
+
+```ts
+list.renderCell = (row, column) => {
+  if (column.field !== 'status') return undefined
+  const badge = document.createElement('span')
+  badge.className = `badge badge-${row.status}`
+  badge.textContent = String(row.status)
+  return badge
+}
+```
+
+## Exporter
+
+L’export lit toutes les pages sous les mêmes filtres et dans le même ordre, jusqu’à 10 000 lignes, en CSV ou en JSON.
+
+```ts
+list.exportable = true
+await list.exportAs('csv')
+```

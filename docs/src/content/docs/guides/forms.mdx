@@ -1,0 +1,57 @@
+---
+title: "Record forms"
+description: "The form of a record, built from its model and drawn by FormKrafter."
+---
+
+`<vk-form>` builds the form of a record from the fields of its model, then hands it to [FormKrafter](https://formkrafter.com), which draws it and checks the answers. Load both in the page:
+
+```sh
+npm install @streamline-pulse/formkrafter-wc
+```
+
+```ts
+import '@streamline-pulse/viewkrafter-wc/components/vk-form'
+import '@streamline-pulse/formkrafter-wc'
+import '@streamline-pulse/formkrafter-wc/styles.css'
+
+const form = document.querySelector('vk-form')
+form.source = orders
+form.spec = {
+  model: 'order',
+  layout: [
+    { group: { en: 'Client', fr: 'Client' }, fields: ['client', 'city'] },
+    { field: 'amount' },
+  ],
+}
+form.record = order // the record to change, or nothing for a new one
+form.addEventListener('vkSubmit', (event) => save(event.detail))
+```
+
+## The description
+
+| Key | What it says |
+|---|---|
+| `model` | The model of the record. Required. |
+| `layout` | The fields in order, alone (`field`, with an optional `widget`) or in a titled group (`group` and `fields`). A field appears once. |
+| `validation` | The FormKrafter form that holds the rules, written `formkrafter:<name>`. ViewKrafter keeps the reference; your application reads it. |
+| `submit_actions` | The actions offered: `save`, `save_and_new`, `save_and_close`, `cancel`. Your application reads them too. |
+
+Without a description, the form shows every field that can be changed. A field marked `readonly` is left out.
+
+## The field each type gets
+
+A `widget` names another FormKrafter brick when you want one.
+
+| Type of the field | In the form |
+|---|---|
+| `text`, `email`, `url`, `time` | A text field of that kind |
+| `longtext`, `json` | A large text field |
+| `integer`, `float`, `number`, `money` | A number field |
+| `boolean` | A check box |
+| `date`, `datetime` | A calendar |
+| `enum` | A list of its choices |
+| `sensitive: true` | A password field |
+
+## What you receive
+
+`vkSubmit` gives the shown fields only, with their values typed: a number is a number. Empty fields are left out. Set `error` to show a refusal of your server above the form.

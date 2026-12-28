@@ -1,0 +1,129 @@
+---
+title: "Getting started"
+description: "Install ViewKrafter, connect your data and show a first list, in a plain page, React or Vue."
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components'
+
+## Install
+
+<Tabs syncKey="framework">
+  <TabItem label="Plain page">
+    ```sh
+    npm install @streamline-pulse/viewkrafter-wc
+    ```
+  </TabItem>
+  <TabItem label="React">
+    ```sh
+    npm install @streamline-pulse/viewkrafter-react
+    ```
+  </TabItem>
+  <TabItem label="Vue">
+    ```sh
+    npm install @streamline-pulse/viewkrafter-vue
+    ```
+  </TabItem>
+</Tabs>
+
+## Connect your data
+
+A view asks its questions to a data source: an object with two functions, `meta` for the fields of a model and `query` for its rows.
+
+```ts title="orders.ts"
+import type { DataSource } from '@streamline-pulse/viewkrafter-core'
+
+export const orders: DataSource = {
+  async meta(model) {
+    const answer = await fetch(`/api/models/${model}`)
+    return answer.json()
+  },
+  async query(question) {
+    const answer = await fetch('/api/query', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(question),
+    })
+    return answer.json() // { items: [...], total: 48 }
+  },
+}
+```
+
+[Connect your data](../guides/data-source/) says exactly what these functions receive and answer.
+
+## Show the list
+
+Give the component the source and the description.
+
+<Tabs syncKey="framework">
+  <TabItem label="Plain page">
+    ```html title="index.html"
+    <vk-list></vk-list>
+
+    <script type="module">
+      import '@streamline-pulse/viewkrafter-wc/styles.css'
+      import '@streamline-pulse/viewkrafter-wc/components/vk-list'
+      import { orders } from './orders'
+
+      const list = document.querySelector('vk-list')
+      list.locale = 'en'
+      list.source = orders
+      list.spec = {
+        model: 'order',
+        columns: [{ field: 'client' }, { field: 'amount', format: 'number' }],
+      }
+    </script>
+    ```
+  </TabItem>
+  <TabItem label="React">
+    ```tsx title="Orders.tsx"
+    import { VkList } from '@streamline-pulse/viewkrafter-react'
+    import '@streamline-pulse/viewkrafter-wc/styles.css'
+    import { orders } from './orders'
+
+    const spec = {
+      model: 'order',
+      columns: [{ field: 'client' }, { field: 'amount', format: 'number' as const }],
+    }
+
+    export function Orders() {
+      return <VkList locale="en" source={orders} spec={spec} />
+    }
+    ```
+  </TabItem>
+  <TabItem label="Vue">
+    ```vue title="Orders.vue"
+    <script setup lang="ts">
+    import { VkList } from '@streamline-pulse/viewkrafter-vue'
+    import '@streamline-pulse/viewkrafter-wc/styles.css'
+    import { orders } from './orders'
+
+    const spec = {
+      model: 'order',
+      columns: [{ field: 'client' }, { field: 'amount', format: 'number' as const }],
+    }
+    </script>
+
+    <template>
+      <VkList locale="en" :source="orders" :spec="spec" />
+    </template>
+    ```
+  </TabItem>
+</Tabs>
+
+:::tip
+Keep the description outside your component, or memoize it: a new object makes the view read its data again.
+:::
+
+## Check a description
+
+A component does not judge what it is given. Check a description before you store it, or when someone wrote it by hand:
+
+```ts
+import { validateView } from '@streamline-pulse/viewkrafter-core'
+
+const verdict = validateView('list', spec)
+if (!verdict.ok) console.log(verdict.errors)
+// [{ code: 'vk.empty_columns', path: '$.columns', message: 'a list requires at least one column' }]
+```
+
+The same checks exist [on a Rust server](../guides/validation/#on-a-rust-server).

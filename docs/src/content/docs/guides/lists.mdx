@@ -1,0 +1,98 @@
+---
+title: "Lists"
+description: "Columns, order, pages, search, selection, record menus and export: everything a list can do."
+---
+
+import LiveView from '../../../components/LiveView.astro'
+
+`<vk-list>` shows the records of a model as a table or as a grid of cards.
+
+<LiveView view="list" spec={{ model: 'order', columns: [{ field: 'number' }, { field: 'client' }, { field: 'status' }, { field: 'amount', format: 'number' }, { field: 'date', format: 'date' }], default_order: [{ field: 'date', dir: 'desc' }], pagination: { size: 5 } }} props={{ sortable: true, showTotal: true, searchable: ['client'], selectable: 'multiple', columnMenu: true, pageSizes: [5, 10, 20] }} />
+
+## The description
+
+```json
+{
+  "model": "order",
+  "columns": [
+    { "field": "number" },
+    { "field": "client" },
+    { "field": "status" },
+    { "field": "amount", "format": "number" },
+    { "field": "date", "format": "date" }
+  ],
+  "filters": [{ "field": "status", "operator": "ne", "value": "delivered" }],
+  "default_order": [{ "field": "date", "dir": "desc" }],
+  "pagination": { "size": 20 }
+}
+```
+
+| Key | What it says |
+|---|---|
+| `model` | The model to read. Required. |
+| `columns` | The columns, in order. Each has a `field`, and may have a `label`, a `format` (`text`, `date`, `datetime`, `number`, `boolean`) and `sortable`. |
+| `filters` | The filters that always apply. See [the operators](../data-source/#filters). |
+| `default_order` | The first order, on fields that are columns. |
+| `pagination.size` | Rows per page, from 1 to 500. Without it, 50. |
+
+Without a description, the list shows every field of the model.
+
+## Let the person search and sort
+
+These are properties of the component: they belong to the page, not to the description.
+
+```ts
+list.searchable = ['client']
+list.facets = [{ field: 'status' }]
+list.sortable = true
+list.columnMenu = true
+list.pageSizes = [10, 20, 50]
+```
+
+`facets` adds a list of values per field. Through a data source, the search looks in the first field of `searchable`. `vkFilter` and `vkSort` tell you what was chosen.
+
+## Select records
+
+`selectable` is `none`, `single` or `multiple`. The selection is kept from page to page. `rowKey` says which field tells the records apart, `id` by default.
+
+```ts
+list.selectable = 'multiple'
+list.addEventListener('vkSelect', (event) => {
+  console.log(event.detail.keys, event.detail.rows)
+})
+```
+
+## Add a menu to each record
+
+```ts
+list.actions = [
+  { id: 'print', label: { en: 'Print', fr: 'Imprimer' } },
+  { id: 'cancel', label: { en: 'Cancel', fr: 'Annuler' }, danger: true, when: (row) => row.status === 'received' },
+]
+list.addEventListener('vkAction', (event) => run(event.detail.action, event.detail.row))
+```
+
+`when` keeps an action for some records. With `href`, the action is a link. Set `openable` to receive `vkOpen` when a row is clicked, or opened with the Enter key.
+
+## Draw a cell yourself
+
+Return a node or a text. Return `undefined` to keep the usual value.
+
+```ts
+list.renderCell = (row, column) => {
+  if (column.field !== 'status') return undefined
+  const badge = document.createElement('span')
+  badge.className = `badge badge-${row.status}`
+  badge.textContent = String(row.status)
+  return badge
+}
+```
+
+## Export
+
+The export reads every page under the same filters and the same order, up to 10,000 records, as CSV or JSON.
+
+```ts
+list.exportable = true
+await list.exportAs('csv')
+```

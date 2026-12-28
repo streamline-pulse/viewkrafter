@@ -1,0 +1,35 @@
+---
+import '@streamline-pulse/viewkrafter-wc/styles.css'
+
+interface Props {
+  view: 'list' | 'kanban' | 'dashboard' | 'dashboard-builder'
+  spec: unknown
+  /** Properties set on the element, beside its source and its spec. */
+  props?: Record<string, unknown>
+}
+
+const { view, spec, props = {} } = Astro.props
+---
+
+<div class="live not-content" data-live={view} data-spec={JSON.stringify(spec)} data-props={JSON.stringify(props)}></div>
+
+<script>
+  import '@streamline-pulse/viewkrafter-wc/components/vk-list'
+  import '@streamline-pulse/viewkrafter-wc/components/vk-kanban'
+  import '@streamline-pulse/viewkrafter-wc/components/vk-dashboard'
+  import '@streamline-pulse/viewkrafter-wc/components/vk-dashboard-builder'
+  import { meta, ordersSource, statusCell } from '../lib/orders'
+
+  for (const host of document.querySelectorAll<HTMLElement>('[data-live]')) {
+    const view = document.createElement(`vk-${host.dataset.live}`)
+    Object.assign(view, {
+      locale: document.documentElement.lang,
+      source: ordersSource(),
+      ...(host.dataset.live === 'dashboard-builder' ? { meta } : {}),
+      ...(host.dataset.live === 'list' ? { renderCell: statusCell(document.documentElement.lang === 'fr' ? 'fr' : 'en') } : {}),
+      ...JSON.parse(host.dataset.props!),
+      spec: JSON.parse(host.dataset.spec!),
+    })
+    host.replaceChildren(view)
+  }
+</script>

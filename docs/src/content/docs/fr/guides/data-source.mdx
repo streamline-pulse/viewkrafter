@@ -1,0 +1,103 @@
+---
+title: "Brancher vos données"
+description: "Les deux fonctions qui relient ViewKrafter à votre application : ce qu’elles reçoivent, ce qu’elles répondent."
+---
+
+Une source de données est le seul lien entre une vue et vos données. Vous l’écrivez une fois et la donnez à tous les composants.
+
+```ts
+interface DataSource {
+  meta(model: string): Promise<ModelMeta>
+  query(question: QueryDescriptor): Promise<QueryResult>
+  update?(model: string, id: unknown, values: Row): Promise<void>
+}
+```
+
+## Décrire un modèle : `meta`
+
+`meta` répond les champs d’un modèle, avec leur type, leur libellé et leurs choix.
+
+```ts
+{
+  model: 'order',
+  label: { en: 'Order', fr: 'Commande' },
+  permissions: { read: true, update: true },
+  fields: [
+    { name: 'id', type: 'integer', readonly: true },
+    { name: 'client', type: 'text', label: { en: 'Client', fr: 'Client' }, required: true },
+    {
+      name: 'status',
+      type: 'enum',
+      label: { en: 'Status', fr: 'État' },
+      options: [
+        { value: 'received', label: { en: 'Received', fr: 'Reçue' } },
+        { value: 'shipped', label: { en: 'Shipped', fr: 'Expédiée' } },
+      ],
+    },
+    { name: 'amount', type: 'number', label: { en: 'Amount', fr: 'Montant' } },
+  ],
+}
+```
+
+Une vue connaît les types `text`, `longtext`, `integer`, `float`, `number`, `money`, `boolean`, `date`, `datetime`, `time`, `email`, `url`, `enum` et `json`. Un champ marqué `sensitive: true` n’est jamais montré.
+
+## Répondre à une question : `query`
+
+Une question nomme un modèle, jamais une table, et ne contient pas de SQL. Votre serveur la traduit en sa propre requête.
+
+```json
+{
+  "source": "order",
+  "filters": [{ "field": "status", "operator": "eq", "value": "shipped" }],
+  "order_by": [{ "field": "date", "dir": "desc" }],
+  "limit": 50,
+  "offset": 50
+}
+```
+
+```json
+{
+  "items": [{ "id": 12, "client": "Awa M.", "status": "shipped", "amount": 31000 }],
+  "total": 71
+}
+```
+
+`total` est le nombre de lignes sous les filtres, toutes pages comprises. Une liste s’en sert pour connaître sa dernière page.
+
+### Les filtres
+
+Chaque filtre nomme un champ, un opérateur et une valeur.
+
+| Opérateur | Garde les lignes dont le champ |
+|---|---|
+| `eq`, `ne` | est égal à la valeur, ou ne l’est pas |
+| `contains` | contient le texte |
+| `gt`, `gte`, `lt`, `lte` | est au-dessus ou au-dessous de la valeur |
+| `in` | est l’une des valeurs d’un tableau |
+| `is_null`, `not_null` | est vide, ou ne l’est pas |
+
+### Les chiffres
+
+Un tableau de bord demande des chiffres : `count(*)`, `sum`, `avg`, `min` ou `max`, toujours sous le nom `n`.
+
+```json
+{
+  "source": "order",
+  "select": ["status", "sum(amount) as n"],
+  "group_by": ["status"]
+}
+```
+
+```json
+{ "items": [{ "status": "received", "n": 94500 }, { "status": "shipped", "n": 187000 }] }
+```
+
+Sans `group_by`, répondez une seule ligne : `{ "items": [{ "n": 48 }] }`.
+
+## Enregistrer un changement : `update`
+
+Un kanban appelle `update` quand une carte change de colonne, puis relit ses lignes. Ne l’écrivez pas si rien ne se déplace.
+
+:::caution
+Vérifiez chaque question sur votre serveur : le modèle, les champs et les opérateurs permis à cette personne. Une question vient d’un navigateur, comme toute autre requête.
+:::

@@ -1,0 +1,40 @@
+---
+title: "Langues"
+description: "Des libellés en plusieurs langues, et les mots que les vues écrivent elles-mêmes."
+---
+
+Chaque composant prend une `locale`. Sans elle, c’est le français.
+
+```ts
+list.locale = 'fr'
+```
+
+## Vos libellés
+
+Un libellé contient un texte par langue :
+
+```json
+{ "field": "status", "label": { "en": "Status", "fr": "État" } }
+```
+
+La vue prend le texte de sa `locale`, puis le français, puis l’anglais. Un libellé absent de la description vient du modèle.
+
+## Les mots des vues
+
+L’anglais et le français sont prêts : boutons, listes vides, pages, recherche. Ajoutez une langue, ou changez un mot, avant d’afficher la première vue :
+
+```ts
+import { registerWords } from '@streamline-pulse/viewkrafter-core'
+
+registerWords('es', {
+  empty: 'Ningún registro',
+  yes: 'Sí',
+  no: 'No',
+  previous: 'Anterior',
+  next: 'Siguiente',
+  records: '{n} registros',
+  oneRecord: '1 registro',
+})
+```
+
+Un mot laissé de côté reste en anglais. Les nombres et les dates suivent la `locale`.

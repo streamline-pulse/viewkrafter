@@ -1,0 +1,103 @@
+---
+title: "Connect your data"
+description: "The two functions that link ViewKrafter to your application: what they receive, what they answer."
+---
+
+A data source is the only link between a view and your data. You write it once and give it to every component.
+
+```ts
+interface DataSource {
+  meta(model: string): Promise<ModelMeta>
+  query(question: QueryDescriptor): Promise<QueryResult>
+  update?(model: string, id: unknown, values: Row): Promise<void>
+}
+```
+
+## Describe a model: `meta`
+
+`meta` answers the fields of a model, with their type, their label and their choices.
+
+```ts
+{
+  model: 'order',
+  label: { en: 'Order', fr: 'Commande' },
+  permissions: { read: true, update: true },
+  fields: [
+    { name: 'id', type: 'integer', readonly: true },
+    { name: 'client', type: 'text', label: { en: 'Client', fr: 'Client' }, required: true },
+    {
+      name: 'status',
+      type: 'enum',
+      label: { en: 'Status', fr: 'État' },
+      options: [
+        { value: 'received', label: { en: 'Received', fr: 'Reçue' } },
+        { value: 'shipped', label: { en: 'Shipped', fr: 'Expédiée' } },
+      ],
+    },
+    { name: 'amount', type: 'number', label: { en: 'Amount', fr: 'Montant' } },
+  ],
+}
+```
+
+The types a view knows are `text`, `longtext`, `integer`, `float`, `number`, `money`, `boolean`, `date`, `datetime`, `time`, `email`, `url`, `enum` and `json`. A field marked `sensitive: true` is never shown.
+
+## Answer a question: `query`
+
+A question names a model, never a table, and holds no SQL. Your server turns it into its own query.
+
+```json
+{
+  "source": "order",
+  "filters": [{ "field": "status", "operator": "eq", "value": "shipped" }],
+  "order_by": [{ "field": "date", "dir": "desc" }],
+  "limit": 50,
+  "offset": 50
+}
+```
+
+```json
+{
+  "items": [{ "id": 12, "client": "Awa M.", "status": "shipped", "amount": 31000 }],
+  "total": 71
+}
+```
+
+`total` is the number of rows under the filters, all pages together. A list uses it to know its last page.
+
+### Filters
+
+Every filter names a field, an operator and a value.
+
+| Operator | Keeps the rows where the field |
+|---|---|
+| `eq`, `ne` | equals the value, or does not |
+| `contains` | contains the text |
+| `gt`, `gte`, `lt`, `lte` | is above or below the value |
+| `in` | is one of the values of an array |
+| `is_null`, `not_null` | is empty, or is not |
+
+### Figures
+
+A dashboard asks for figures: `count(*)`, `sum`, `avg`, `min` or `max`, always under the name `n`.
+
+```json
+{
+  "source": "order",
+  "select": ["status", "sum(amount) as n"],
+  "group_by": ["status"]
+}
+```
+
+```json
+{ "items": [{ "status": "received", "n": 94500 }, { "status": "shipped", "n": 187000 }] }
+```
+
+Without `group_by`, answer one row: `{ "items": [{ "n": 48 }] }`.
+
+## Save a change: `update`
+
+A kanban calls `update` when a card changes column, then reads its rows again. Leave it out if nothing can be moved.
+
+:::caution
+Check every question on your server: the model, the fields and the operators the person is allowed to use. A question comes from a browser, like any other request.
+:::

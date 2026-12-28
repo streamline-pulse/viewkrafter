@@ -1,0 +1,296 @@
+---
+import { validateView } from '@streamline-pulse/viewkrafter-core'
+import type { Lang } from '../lib/orders'
+import { INSTALL } from '../lib/install'
+import '../styles/krafter.css'
+import '../styles/theme.css'
+import '../styles/home.css'
+import '@streamline-pulse/viewkrafter-wc/styles.css'
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const fr = lang === 'fr'
+const base = fr ? '/fr/' : '/'
+const github = 'https://github.com/streamline-pulse/viewkrafter'
+const say = (en: string, french: string) => (fr ? french : en)
+
+// The answers come from the library itself, when the site is built.
+const wrong: [string, unknown, string][] = [
+  ['list', { model: 'order', columns: [] }, say('A list without a column has nothing to show.', 'Une liste sans colonne n’a rien à montrer.')],
+  ['kanban', { model: 'order', card: { title: 'client' } }, say('The field that makes the columns is missing.', 'Il manque le champ qui fait les colonnes.')],
+  ['list', { model: 'order', columns: [{ field: 'amount', format: 'currency' }] }, say('This format does not exist.', 'Ce format n’existe pas.')],
+  ['dashboard', { grid: { cols: 42 }, cells: [] }, say('The grid is too wide.', 'La grille est trop large.')],
+]
+const errors = wrong.map(([view, spec, why]) => {
+  const verdict = validateView(view, spec)
+  return { spec: JSON.stringify(spec), code: verdict.ok ? '' : verdict.errors[0].code, why }
+})
+const title = say('ViewKrafter: lists, kanbans and dashboards in JSON', 'ViewKrafter : listes, kanbans et tableaux de bord en JSON')
+const description = say(
+  'Describe a list, a kanban or a dashboard in JSON. ViewKrafter shows it and asks your application for the data. Free, MIT licence.',
+  'Décrivez une liste, un kanban ou un tableau de bord en JSON. ViewKrafter l’affiche et demande les données à votre application. Libre, licence MIT.',
+)
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={new URL(base, Astro.site)} />
+    <link rel="canonical" href={new URL(base, Astro.site)} />
+    <link rel="alternate" hreflang="en" href={new URL('/', Astro.site)} />
+    <link rel="alternate" hreflang="fr" href={new URL('/fr/', Astro.site)} />
+    <link rel="icon" href="/favicon.svg" />
+    <script is:inline>
+      // The same choice as the documentation, kept under the same name.
+      ;(() => {
+        const stored = typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme')
+        const theme = stored || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light'
+      })()
+    </script>
+  </head>
+  <body>
+    <div class="hero">
+      <header class="top">
+        <div class="w">
+          <a class="name" href={base}>ViewKrafter</a>
+          <nav>
+            <a href="#install">{say('Install', 'Installer')}</a>
+            <a href={`${base}overview/`}>Documentation</a>
+            <a href={github}>GitHub</a>
+          </nav>
+          <div class="tools">
+            <a
+              class="ic"
+              href={fr ? '/' : '/fr/'}
+              hreflang={fr ? 'en' : 'fr'}
+              lang={fr ? 'en' : 'fr'}
+              aria-label={fr ? 'English version' : 'Version française'}>{fr ? 'EN' : 'FR'}</a
+            >
+            <button class="ic" type="button" data-theme-toggle aria-label={say('Change theme', 'Changer de thème')}>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5"></circle>
+                <path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+      <div class="w">
+        <h1>{say('Lists, kanbans and dashboards, written in JSON.', 'Listes, kanbans et tableaux de bord, écrits en JSON.')}</h1>
+        <div class="hero-text">
+          <p>
+            {
+              say(
+                'You describe the view. ViewKrafter shows it and asks your application for the data. Free, under the MIT licence.',
+                'Vous décrivez la vue. ViewKrafter l’affiche et demande les données à votre application. Libre, sous licence MIT.',
+              )
+            }
+          </p>
+          <div>
+            <a class="btn" href="#install">{say('Install', 'Installer')}</a>
+            <a class="lk" href="#try">{say('Change the example', 'Changer l’exemple')}</a>
+          </div>
+        </div>
+        <div class="try" id="try">
+          <div class="try-spec">
+            <label for="spec">{say('The description, change it here', 'La description, à modifier ici')}</label>
+            <textarea id="spec" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+            <p class="state" id="state" role="status"></p>
+          </div>
+          <div class="try-view">
+            <div class="seg" role="tablist" aria-label={say('Kind of view', 'Type de vue')}>
+              <button type="button" role="tab" data-kind="list" aria-selected="true">{say('List', 'Liste')}</button>
+              <button type="button" role="tab" data-kind="kanban" aria-selected="false">Kanban</button>
+              <button type="button" role="tab" data-kind="dashboard" aria-selected="false">{say('Dashboard', 'Tableau de bord')}</button>
+            </div>
+            <div data-view="try"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <section class="sec after-try">
+        <div class="w">
+          <h2 style="max-width: 19ch">{say('Move an order, the chart follows.', 'Déplacez une commande, le graphique suit.')}</h2>
+          <p class="lead">
+            {
+              say(
+                'Both views read the same data. Drag a card to another column.',
+                'Les deux vues lisent les mêmes données. Glissez une carte dans une autre colonne.',
+              )
+            }
+          </p>
+          <div class="pair">
+            <div class="box" data-view="board"></div>
+            <div class="box" data-view="chart"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec tinted">
+        <div class="w two">
+          <div>
+            <h2>{say('Your data stays in your application.', 'Vos données restent dans votre application.')}</h2>
+            <p class="lead">
+              {
+                say(
+                  'ViewKrafter does not know your database. It asks a simple question, without SQL, and your code answers with its own access rights.',
+                  'ViewKrafter ne connaît pas votre base. Il pose une question simple, sans SQL, et votre code répond avec ses propres droits d’accès.',
+                )
+              }
+            </p>
+            <p>{say('Search or sort the list: the question changes.', 'Cherchez ou triez dans la liste : la question change.')}</p>
+            <p style="margin-top: 1.5rem">
+              <a class="lk" href={`${base}guides/data-source/`}>{say('Connect your data', 'Brancher vos données')}</a>
+            </p>
+          </div>
+          <div>
+            <div class="box" data-view="asking"></div>
+            <pre class="code" id="question" tabindex="0" aria-label={say('The last question asked', 'La dernière question posée')}></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="w">
+          <h2 style="max-width: 20ch">{say('Compose a dashboard with the mouse.', 'Composez un tableau de bord à la souris.')}</h2>
+          <p class="lead">
+            {
+              say(
+                'Give the editor to your users. What they draw stays a JSON description, which you keep wherever you like.',
+                'Donnez l’éditeur à vos utilisateurs. Ce qu’ils dessinent reste une description JSON, que vous gardez où vous voulez.',
+              )
+            }
+          </p>
+          <div class="box builder" data-view="builder"></div>
+        </div>
+      </section>
+
+      <section class="sec next">
+        <div class="w">
+          <h2 style="max-width: 22ch">{say('An error has the same name everywhere.', 'Une erreur porte le même nom partout.')}</h2>
+          <p class="lead">
+            {
+              say(
+                'A wrong description is refused before it is shown, in the browser and on a Rust server alike. Both pass the same tests.',
+                'Une description fausse est refusée avant l’affichage, dans le navigateur comme sur un serveur Rust. Les deux passent les mêmes essais.',
+              )
+            }
+          </p>
+          <table class="errors">
+            <thead>
+              <tr>
+                <th>{say('What is written', 'Ce qui est écrit')}</th>
+                <th>{say('What ViewKrafter answers', 'Ce que ViewKrafter répond')}</th>
+                <th>{say('Why', 'Pourquoi')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                errors.map((error) => (
+                  <tr>
+                    <td>
+                      <code>{error.spec}</code>
+                    </td>
+                    <td>
+                      <code>{error.code}</code>
+                    </td>
+                    <td>{error.why}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="sec next" id="install">
+        <div class="w two">
+          <div>
+            <h2>{say('Install', 'Installer')}</h2>
+            <p class="lead">
+              {
+                say(
+                  'The same components for a plain page, React or Vue. The checks also exist in Rust.',
+                  'Les mêmes composants pour une page simple, React ou Vue. La vérification existe aussi en Rust.',
+                )
+              }
+            </p>
+            <div class="seg" role="tablist" aria-label={say('Environment', 'Environnement')}>
+              {
+                INSTALL.map(({ id, en, fr: french }, i) => (
+                  <button type="button" role="tab" data-install={id} aria-selected={String(i === 0)}>
+                    {fr ? french : en}
+                  </button>
+                ))
+              }
+            </div>
+            <p style="margin-top: 1.5rem">
+              <a class="lk" href={`${base}getting-started/`}>{say('Read the first steps', 'Lire les premiers pas')}</a>
+            </p>
+          </div>
+          <div>
+            {INSTALL.map(({ id, html }, i) => <pre class="code" data-panel={id} tabindex="0" hidden={i > 0} set:html={html} />)}
+          </div>
+        </div>
+      </section>
+
+      <section class="sec next">
+        <div class="w users">
+          <p>{say('YALA Events, Tilenya and Streamline Pulse use it.', 'YALA Events, Tilenya et Streamline Pulse l’utilisent.')}</p>
+          <span><img src="/adopters/yala.svg" alt="" width="38" height="38" />YALA Events</span>
+          <a href="https://tilenya.com" aria-label="Tilenya">
+            <img class="on-light" src="/adopters/tilenya.svg" alt="" width="156" height="38" />
+            <img class="on-dark" src="/adopters/tilenya-blanc.svg" alt="" width="156" height="38" />
+          </a>
+          <a href="https://streamline-pulse.com">Streamline Pulse</a>
+        </div>
+      </section>
+
+      <section class="sec next">
+        <div class="w">
+          <div class="sister">
+            <div>
+              <h2>{say('And for forms?', 'Et pour les formulaires ?')}</h2>
+              <p class="lead">
+                {
+                  say(
+                    'ViewKrafter hands the form of a record to FormKrafter, its sister tool. You can also use them separately.',
+                    'ViewKrafter confie la fiche d’une commande à FormKrafter, son outil frère. Vous pouvez aussi les utiliser séparément.',
+                  )
+                }
+              </p>
+            </div>
+            <a class="lk" href={fr ? 'https://formkrafter.com/fr/' : 'https://formkrafter.com'}>{say('See FormKrafter', 'Voir FormKrafter')}</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="w">
+        <p>{say('ViewKrafter, MIT licence. Published by Streamline Pulse.', 'ViewKrafter, licence MIT. Publié par Streamline Pulse.')}</p>
+        <a href={`${base}overview/`}>Documentation</a>
+        <a href={github}>GitHub</a>
+        <a href="https://formkrafter.com">FormKrafter</a>
+        <a href="https://streamline-pulse.com">Streamline Pulse</a>
+      </div>
+    </footer>
+
+    <script>
+      import '../lib/home'
+    </script>
+  </body>
+</html>

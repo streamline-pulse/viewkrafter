@@ -1,0 +1,43 @@
+---
+title: "Kanbans"
+description: "Records in columns, one per value of a field, with cards to drag from one to the next."
+---
+
+import LiveView from '../../../components/LiveView.astro'
+
+`<vk-kanban>` shows records in columns. Drag a card to another column: its field takes the value of that column.
+
+<LiveView view="kanban" spec={{ model: 'order', group_by: 'status', card: { title: 'client', subtitle: 'number' } }} props={{ limit: 12 }} />
+
+## The description
+
+```json
+{
+  "model": "order",
+  "group_by": "status",
+  "card": { "title": "client", "subtitle": "number" }
+}
+```
+
+| Key | What it says |
+|---|---|
+| `model` | The model to read. Required. |
+| `group_by` | The field that makes the columns. Required. |
+| `card.title` | The field written on the card. Required. |
+| `card.subtitle` | A second field, below the title. |
+
+The columns follow the order of the choices of the field, even when they are empty. Records without a value come last. The board reads up to 200 records; `limit` changes that.
+
+## When a card moves
+
+The board calls `update` on the [data source](../data-source/#save-a-change-update), then reads its rows again. To save the move yourself, cancel the event:
+
+```ts
+board.addEventListener('vkMove', (event) => {
+  event.preventDefault()
+  const { row, value } = event.detail
+  saveMyself(row.id, value)
+})
+```
+
+Cards stay in place when `movable` is `false`, or when the model answers `permissions: { update: false }`.
