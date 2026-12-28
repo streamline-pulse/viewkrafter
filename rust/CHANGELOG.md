@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- `viewkrafter check` (feature `cli`) checks screens written as templates: files that do not read, expressions, changes
+  without a target or without the right to be made, properties, events and slots no component has, each with its file and
+  its line. In text or in JSON.
+- `viewkrafter::templates` (feature `templates`) does the same in a program.
+- Both are off by default: nothing changes for who only validates specs.
+
 ## 0.4.0
 
 - A cell's `chart` may also be `area`, `donut` or `radar` (`vk.unknown_chart`).

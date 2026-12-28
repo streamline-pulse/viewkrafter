@@ -1,0 +1,6 @@
+{
+  "components": {
+    "shop-row": { "template": "shop.Row", "props": ["item", "page-size"], "events": ["removed"], "slots": [] },
+    "shop-total": { "template": "shop.Total", "props": ["amount"], "events": [], "slots": [] }
+  }
+}
