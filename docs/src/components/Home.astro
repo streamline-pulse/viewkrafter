@@ -28,7 +28,7 @@ const errors = wrong.map(([view, spec, why]) => {
   const verdict = validateView(view, spec)
   return { spec: JSON.stringify(spec), code: verdict.ok ? '' : verdict.errors[0].code, why }
 })
-const title = say('ViewKrafter: lists, kanbans and dashboards in JSON', 'ViewKrafter : listes, kanbans et tableaux de bord en JSON')
+const title = say('ViewKrafter: lists, kanbans and dashboards in JSON', 'ViewKrafter : listes, kanbans et tableaux de bord en JSON')
 const description = say(
   'Describe a list, a kanban or a dashboard in JSON. ViewKrafter shows it and asks your application for the data. Free, MIT licence.',
   'Décrivez une liste, un kanban ou un tableau de bord en JSON. ViewKrafter l’affiche et demande les données à votre application. Libre, licence MIT.',
@@ -151,7 +151,7 @@ const description = say(
                 )
               }
             </p>
-            <p>{say('Search or sort the list: the question changes.', 'Cherchez ou triez dans la liste : la question change.')}</p>
+            <p>{say('Search or sort the list: the question changes.', 'Cherchez ou triez dans la liste : la question change.')}</p>
             <p style="margin-top: 1.5rem">
               <a class="lk" href={`${base}guides/data-source/`}>{say('Connect your data', 'Brancher vos données')}</a>
             </p>
@@ -263,7 +263,7 @@ const description = say(
         <div class="w">
           <div class="sister">
             <div>
-              <h2>{say('And for forms?', 'Et pour les formulaires ?')}</h2>
+              <h2>{say('And for forms?', 'Et pour les formulaires ?')}</h2>
               <p class="lead">
                 {
                   say(
