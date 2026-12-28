@@ -1,3 +1,5 @@
+<img src="./docs/public/logo.svg" width="72" alt="">
+
 # ViewKrafter
 
 Declarative views as portable JSON specs: lists, forms, kanbans, dashboards and portal pages. A spec
