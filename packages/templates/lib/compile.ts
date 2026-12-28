@@ -6,7 +6,7 @@ import { live } from 'lit-html/directives/live.js'
 import { ref } from 'lit-html/directives/ref.js'
 import { repeat } from 'lit-html/directives/repeat.js'
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js'
-import { componentOf, refusedName, run, runsCode, store, type Scope } from './expressions.ts'
+import { componentOf, evaluate, parse, parsePlace, refusedName, runsCode, store, type Scope } from './expressions.ts'
 import { hostOf } from './host.ts'
 import { styleNonce } from './settings.ts'
 import { toRaw } from './reactive.ts'
@@ -76,6 +76,12 @@ function signed(value: Value): Value {
       throw e
     }
   }
+}
+
+/** What an expression gives. It is read with the template: one that does not read is told then, drawn or not. */
+function reading(source: string): Value {
+  const node = parse(source)
+  return (scope) => evaluate(node, scope)
 }
 
 // ---- Building what lit draws ----
@@ -196,8 +202,11 @@ function plainName(name: string): string {
 /** Refuses what a template may not write on an element, whatever way it writes it. */
 function check(el: Element, cx: Context): void {
   const tag = plainName(el.tagName)
-  const refuse = (what: string): never => {
-    throw new Error(`${cx.name}: a template cannot write ${what}`)
+  const refuse = (what: string, name = ''): never => {
+    const error = new Error(`${cx.name}: a template cannot write ${what}`)
+    const by = el.getAttribute(`${BY}-${name}`)
+    if (by) blame(error, by)
+    throw error
   }
   if (REFUSED_TAGS.has(tag)) refuse(`<${el.tagName}>`)
   let page = false
@@ -207,11 +216,11 @@ function check(el: Element, cx: Context): void {
     // The props of a component are its own: they reach no element.
     if (!computed && componentTags.has(el.tagName) && !PLAIN.test(name)) continue
     const set = plainName(computed ? name.replace(/^t-(attf?|prop)-/, '') : name)
-    if (refusedName(set)) refuse(name)
-    if (!computed && runsCode(value)) refuse('a javascript: address')
+    if (refusedName(set)) refuse(name, name)
+    if (!computed && runsCode(value)) refuse('a javascript: address', name)
     // An animation sets the attribute it names, an address or a handler too.
-    if (set === 'attributename' && (computed || /href|^on/i.test(value))) refuse(`${name}="${value}"`)
-    if (set === 'sandbox' && computed) refuse(`${name}: a sandbox is written as it is`)
+    if (set === 'attributename' && (computed || /href|^on/i.test(value))) refuse(`${name}="${value}"`, name)
+    if (set === 'sandbox' && computed) refuse(`${name}: a sandbox is written as it is`, name)
     if (set === 'srcdoc' && tag === 'iframe') page = true
   }
   const sandbox = el.getAttribute('sandbox')?.toLowerCase()
@@ -263,9 +272,9 @@ function emitChildren(b: Builder, nodes: ArrayLike<Node>, cx: Context): void {
 function emitNode(b: Builder, list: Node[], at: number, cx: Context): number {
   const el = list[at] as Element
   if (el.hasAttribute('t-if') && !el.hasAttribute('t-foreach')) {
-    const branches: { test: string | null; draw: Draw }[] = []
+    const branches: { test: Value | null; draw: Draw }[] = []
     const branch = (of: Element, name: string) =>
-      writtenBy(of.getAttribute(BY), () => branches.push({ test: name === 't-else' ? null : of.getAttribute(name), draw: fragment([without(of, name)], cx) }))
+      writtenBy(of.getAttribute(BY), () => branches.push({ test: name === 't-else' ? null : reading(of.getAttribute(name)!), draw: fragment([without(of, name)], cx) }))
     branch(el, 't-if')
     let last = at
     for (let i = at + 1; i < list.length && branches[branches.length - 1].test !== null; i++) {
@@ -276,7 +285,7 @@ function emitNode(b: Builder, list: Node[], at: number, cx: Context): number {
       branch(next as Element, name)
       last = i
     }
-    b.part((scope) => branches.find(({ test }) => test === null || run(test, scope))?.draw(scope) ?? nothing)
+    b.part((scope) => branches.find(({ test }) => test === null || test(scope))?.draw(scope) ?? nothing)
     return last
   }
   if (el.hasAttribute('t-elif') || el.hasAttribute('t-else')) throw new Error(`${cx.name}: t-elif or t-else without a t-if before it`)
@@ -313,9 +322,9 @@ function emitElement(b: Builder, el: Element, cx: Context): void {
   const set = given('t-set')
   if (set !== null) {
     const expr = given('t-value')
-    const body = expr === null ? children() : null
+    const value = expr === null ? children() : reading(expr)
     b.part((scope) => {
-      scope[set] = body ? body(scope) : run(expr!, scope)
+      scope[set] = value(scope)
       return nothing
     })
     return
@@ -336,11 +345,12 @@ function emitElement(b: Builder, el: Element, cx: Context): void {
     const slot = given('t-slot')
     if (slot !== null) {
       const fallback = children()
-      const params = given('t-props')
+      const asked = given('t-props')
+      const params = asked ? reading(asked) : null
       b.part((scope) => {
         const slots = (componentOf(scope)?.props as { [SLOTS]?: Slots } | undefined)?.[SLOTS]
         const fill = slots && Object.hasOwn(slots, slot) ? slots[slot] : undefined
-        return fill ? fill(params ? run(params, scope) : undefined) : fallback(scope)
+        return fill ? fill(params?.(scope)) : fallback(scope)
       })
     } else if (!emitContent(b, el)) emitChildren(b, el.childNodes, cx)
     return
@@ -367,19 +377,23 @@ const BODY = '0'
 function emitContent(b: Builder, el: Element): boolean {
   const escaped = el.getAttribute('t-esc')
   const out = el.getAttribute('t-out')
-  if (escaped !== null) b.part((scope) => text(run(escaped, scope)))
-  else if (out === null) return false
-  else if (out.trim() === BODY) b.part((scope) => content(BODY in scope ? scope[BODY] : 0))
-  else b.part((scope) => content(run(out, scope)))
+  if (escaped === null && out === null) return false
+  if (escaped === null && out!.trim() === BODY) b.part((scope) => content(BODY in scope ? scope[BODY] : 0))
+  else {
+    const value = reading(escaped ?? out!)
+    b.part((scope) => (escaped === null ? content : text)(value(scope)))
+  }
   return true
 }
 
 function emitLoop(b: Builder, el: Element, each: string, cx: Context): void {
   const as = el.getAttribute('t-as') ?? 'item'
-  const key = el.getAttribute('t-key')
+  const named = el.getAttribute('t-key')
+  const list = reading(each)
+  const key = named ? reading(named) : null
   const draw = fragment([without(el, 't-foreach', 't-as', 't-key')], cx)
   b.part((scope) => {
-    const items = toItems(run(each, scope))
+    const items = toItems(list(scope))
     const scoped = (item: unknown, index: number) => {
       const s: Scope = Object.create(scope)
       s[as] = item
@@ -391,20 +405,22 @@ function emitLoop(b: Builder, el: Element, each: string, cx: Context): void {
     if (!key) return items.map((item, index) => draw(scoped(item, index)))
     return repeat(
       items,
-      (item, index) => run(key, scoped(item, index)),
+      (item, index) => key(scoped(item, index)),
       (item, index) => draw(scoped(item, index)),
     )
   })
 }
 
 function listener(expr: string, modifiers: string[]): Value {
+  // Nothing is written when only a modifier counts: `t-on-submit.prevent=""`.
+  const act = expr.trim() ? reading(expr) : null
   return (scope) => (event: Event) => {
     if (modifiers.includes('prevent')) event.preventDefault()
     if (modifiers.includes('stop')) event.stopPropagation()
     if (modifiers.includes('self') && event.target !== event.currentTarget) return
     const s: Scope = Object.create(scope)
     s.ev = event
-    const result = run(expr, s)
+    const result = act?.(s)
     if (typeof result === 'function') (result as (e: Event) => unknown)(event)
   }
 }
@@ -416,10 +432,10 @@ const chosen = new WeakMap<HTMLSelectElement, string>()
  * The value of a `select`. Its options are drawn after its attributes, and a value none of them
  * has yet is lost: it is set again once they are there.
  */
-function emitChoice(b: Builder, expr: string): void {
+function emitChoice(b: Builder, given: Value): void {
   b.text(' ')
   b.part((scope) => {
-    const value = text(run(expr, scope))
+    const value = text(given(scope))
     return ref((element) => {
       if (!element) return
       const select = element as HTMLSelectElement
@@ -436,8 +452,8 @@ function emitChoice(b: Builder, expr: string): void {
 const FORMAT = /(\{\{[\s\S]*?\}\})/
 
 function interpolate(format: string): (scope: Scope) => string {
-  const parts = format.split(FORMAT)
-  return (scope) => parts.map((p, i) => (i % 2 ? text(run(p.slice(2, -2), scope)) : p)).join('')
+  const parts = format.split(FORMAT).map((p, i) => (i % 2 ? reading(p.slice(2, -2)) : p))
+  return (scope) => parts.map((p) => (typeof p === 'string' ? p : text(p(scope)))).join('')
 }
 
 /** What an attribute reads once computed: `class` and `style` add to what the element has written, the others take its place. */
@@ -463,6 +479,8 @@ function emitOwnAttribute(b: Builder, el: Element, { name, value }: Attr, cx: Co
   const tag = el.tagName
   const [, way, set] = /^(t-on-|t-att-|t-attf-|t-prop-)(.+)$/.exec(name) ?? ['', '', name]
   switch (way) {
+    case 't-attf-':
+      return emitComputed(b, el, set, interpolate(value))
     case 't-on-': {
       const [event, ...modifiers] = set.split('.')
       b.text(` @${event}=`)
@@ -470,19 +488,21 @@ function emitOwnAttribute(b: Builder, el: Element, { name, value }: Attr, cx: Co
       return
     }
     // The property itself (camelCased), so that records and lists reach a custom element as they are.
-    case 't-prop-':
+    case 't-prop-': {
+      const given = reading(value)
       b.text(` .${camel(set)}=`)
-      b.part((scope) => property(run(value, scope)))
+      b.part((scope) => property(given(scope)))
       return
-    case 't-att-':
-      if (set === 'value' && tag === 'select') emitChoice(b, value)
+    }
+    case 't-att-': {
+      const given = reading(value)
+      if (set === 'value' && tag === 'select') emitChoice(b, given)
       else if (PROPERTIES[set]?.includes(tag)) {
         b.text(` .${set}=`)
-        b.part((scope) => live(set === 'value' ? text(run(value, scope)) : run(value, scope)))
-      } else emitComputed(b, el, set, (scope) => run(value, scope))
+        b.part((scope) => live(set === 'value' ? text(given(scope)) : given(scope)))
+      } else emitComputed(b, el, set, given)
       return
-    case 't-attf-':
-      return emitComputed(b, el, set, interpolate(value))
+    }
   }
   if (name === 't-model') return emitModel(b, el, value)
   if (name === 't-ref') {
@@ -523,11 +543,13 @@ function emitModel(b: Builder, el: Element, place: string): void {
   const box = type === 'checkbox'
   const radio = type === 'radio'
   const own = el.getAttribute('value') ?? ''
-  if (tag === 'select') emitChoice(b, place)
+  const node = parsePlace(place)
+  const held: Value = (scope) => evaluate(node, scope)
+  if (tag === 'select') emitChoice(b, held)
   else {
     b.text(box || radio ? ' .checked=' : ' .value=')
     b.part((scope) => {
-      const value = run(place, scope)
+      const value = held(scope)
       return live(radio ? value === own : box ? Boolean(value) : text(value))
     })
   }
@@ -550,7 +572,7 @@ function emitComponent(b: Builder, el: Element, cx: Context): void {
     const { name, value } = attr
     if (PLAIN.test(name) || name === 't-ref' || /^t-(on|attf?)-/.test(name)) emitAttribute(b, el, attr, cx)
     else if (name === 't-props' || !name.startsWith('t-'))
-      writtenBy(el.getAttribute(`${BY}-${name}`), () => props.push([name, signed((scope) => run(value, scope))]))
+      writtenBy(el.getAttribute(`${BY}-${name}`), () => props.push([name, signed(reading(value))]))
     else known(name, el, cx)
   }
   const slots: Record<string, Draw> = {}

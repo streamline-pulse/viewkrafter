@@ -65,6 +65,20 @@ export const runsCode = (address: string): boolean => /^javascript:/i.test(addre
 
 export class ExpressionError extends Error {}
 
+/** Deeper than anyone writes: what goes past it was made to exhaust who reads it. */
+const DEEPEST = 100
+let depth = 0
+
+function deeper<T>(source: string, read: () => T): T {
+  if (depth >= DEEPEST) throw new ExpressionError(`it nests too deep: ${source.slice(0, 80)}`)
+  depth++
+  try {
+    return read()
+  } finally {
+    depth--
+  }
+}
+
 const ESCAPES: Record<string, string> = { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f', v: '\v', '0': '\0' }
 
 /** The character written at `at`, after its backslash, and where the text goes on. */
@@ -100,12 +114,22 @@ function readText(source: string, at: number): [Expression[], number] {
 
 /** Where the brace opened before `at` closes. */
 function closing(source: string, at: number): number {
-  let depth = 1
+  let open = 1
   for (let i = at; i < source.length; i++) {
     const c = source[i]
-    if (c === '"' || c === "'" || c === '`') i = readText(source, i)[1] - 1
-    else if (c === '{') depth++
-    else if (c === '}' && --depth === 0) return i
+    if (c === '"' || c === "'" || c === '`') i = deeper(source, () => textEnd(source, i))
+    else if (c === '{') open++
+    else if (c === '}' && --open === 0) return i
+  }
+  throw new ExpressionError(`unterminated string in ${source}`)
+}
+
+/** Where the text that opens at `at` closes, what it holds left unread. */
+function textEnd(source: string, at: number): number {
+  for (let i = at + 1; i < source.length; i++) {
+    if (source[i] === source[at]) return i
+    if (source[i] === '\\') i++
+    else if (source[at] === '`' && source.startsWith('${', i)) i = closing(source, i + 2)
   }
   throw new ExpressionError(`unterminated string in ${source}`)
 }
@@ -192,6 +216,10 @@ class Reader {
   }
 
   assignment(): Expression {
+    return deeper(this.source, () => this.assigned())
+  }
+
+  assigned(): Expression {
     const params = this.params()
     if (params) return { k: 'arrow', params, body: this.assignment() }
     const left = this.conditional()
@@ -205,13 +233,13 @@ class Reader {
     const first = this.tokens[this.i]
     if (first?.t === 'id' && this.sees('=>', 1)) {
       this.i += 2
-      return [first.v]
+      return [String(key(first.v))]
     }
     if (!this.sees('(')) return null
     const names: string[] = []
     let ahead = 1
     for (let t = this.tokens[this.i + ahead]; t?.t === 'id'; t = this.tokens[this.i + ahead]) {
-      names.push(t.v)
+      names.push(String(key(t.v)))
       ahead++
       if (!this.sees(',', ahead)) break
       ahead++
@@ -245,7 +273,7 @@ class Reader {
     const op = (t?.t === 'op' && ['!', '-', '+'].includes(t.v)) || (t?.t === 'id' && t.v === 'typeof')
     if (!op) return this.postfix(this.primary())
     this.i++
-    return { k: 'un', op: t.v, arg: this.unary() }
+    return { k: 'un', op: t.v, arg: deeper(this.source, () => this.unary()) }
   }
 
   postfix(node: Expression): Expression {
@@ -253,13 +281,13 @@ class Reader {
       const optional = this.eat('?.')
       if (this.eat('(')) node = { k: 'call', callee: node, args: this.list(')'), optional }
       else if (this.eat('[')) {
-        const prop = this.assignment()
+        const prop = named(this.assignment())
         this.expect(']')
         node = { k: 'mem', obj: node, prop, optional }
       } else if (optional || this.eat('.')) {
         const name = this.next()
         if (name.t !== 'id') throw new ExpressionError(`expected a name in ${this.source}`)
-        node = { k: 'mem', obj: node, prop: { k: 'lit', v: name.v }, optional }
+        node = { k: 'mem', obj: node, prop: named({ k: 'lit', v: name.v }), optional }
       } else return node
     }
   }
@@ -281,7 +309,7 @@ class Reader {
     if (t.t === 'num') return { k: 'lit', v: Number(t.v) }
     if (t.t === 'str') return { k: 'lit', v: t.v }
     if (t.t === 'text') return { k: 'text', parts: t.parts }
-    if (t.t === 'id') return Object.hasOwn(WORDS, t.v) ? { k: 'lit', v: WORDS[t.v] } : { k: 'id', name: t.v }
+    if (t.t === 'id') return Object.hasOwn(WORDS, t.v) ? { k: 'lit', v: WORDS[t.v] } : { k: 'id', name: String(key(t.v)) }
     if (t.v === '(') {
       const inner = this.sequence()
       this.expect(')')
@@ -296,16 +324,16 @@ class Reader {
     const entries: [Expression, Expression][] = []
     while (!this.eat('}')) {
       if (this.eat('[')) {
-        const computed = this.assignment()
+        const computed = named(this.assignment())
         this.expect(']')
         this.expect(':')
         entries.push([computed, this.assignment()])
       } else {
-        const key = this.next()
-        if (key.t === 'op' || key.t === 'text') throw new ExpressionError(`bad key in ${this.source}`)
-        const name: Expression = { k: 'lit', v: key.v }
+        const word = this.next()
+        if (word.t === 'op' || word.t === 'text') throw new ExpressionError(`bad key in ${this.source}`)
+        const name = named({ k: 'lit', v: word.v })
         if (this.eat(':')) entries.push([name, this.assignment()])
-        else if (key.t === 'id') entries.push([name, { k: 'id', name: key.v }])
+        else if (word.t === 'id') entries.push([name, { k: 'id', name: word.v }])
         else throw new ExpressionError(`expected : in ${this.source}`)
       }
       if (this.eat(',')) continue
@@ -314,6 +342,12 @@ class Reader {
     }
     return { k: 'obj', entries }
   }
+}
+
+/** The same name of a member: one that is written and refused is told as it is read, wherever it would be used. */
+function named(name: Expression): Expression {
+  if (name.k === 'lit' && typeof name.v === 'string') key(name.v)
+  return name
 }
 
 const cache = new Map<string, Expression>()
@@ -544,12 +578,19 @@ function describe(node: Expression): string {
   return 'expression'
 }
 
+/** Reads the name of a place (`state.name`, `item.amount`), or says why nothing can be kept there. */
+export function parsePlace(source: string): Expression {
+  const node = parse(source)
+  if (node.k !== 'id' && node.k !== 'mem') throw new ExpressionError(`cannot assign in ${source}`)
+  return node
+}
+
 /** Evaluates `source` in `scope`. */
 export function run(source: string, scope: Scope): unknown {
   return evaluate(parse(source), scope)
 }
 
-/** Assigns `value` to the place `source` names (`state.name`, `item.amount`). */
+/** Assigns `value` to the place `source` names. */
 export function store(source: string, scope: Scope, value: unknown): void {
-  assign(parse(source), scope, value)
+  assign(parsePlace(source), scope, value)
 }

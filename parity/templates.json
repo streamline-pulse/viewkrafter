@@ -1,19 +1,11 @@
 {
-  "about": "What every implementation of the templates answers alike. `rights`: who may change whom. `cases`: `aside` is what is set aside, with a part of its reason; `refused` the files not read to their end; `templates` what is drawn in the end; `root` the root added once the owners are there, and `lacks` the protected elements it does not lead to. `xpath.finds`: the id of the element an expression finds, null for none, \"invalid\" when it does not read; a third word names where the answer differs. The element that stands above a template while it is searched is `vk-root`. `expressions`: `gives` what each is worth in `scope`, `invalid` those that do not read, `refused` those that read and are stopped. `written`: what a template may not write.",
-  "rights": {
-    "alpha": ["shop", "house"],
-    "beta": ["shop", "house"],
-    "gamma": [
-      "shop"
-    ]
-  },
+  "about": "What every implementation of the templates answers alike. `rights`: who may change whom. `cases`: `aside` is what is set aside, with a part of its reason; `refused` the files not read to their end; `templates` what is drawn in the end; `root` the root added once the owners are there, and `lacks` the protected elements it does not lead to. `faults`: changes that fit and cannot be drawn; `fails` holds the templates that stay wrong without any change, with a part of the reason. `xpath.finds`: the id of the element an expression finds, null for none, \"invalid\" when it does not read; a third word names where the answer differs. The element that stands above a template while it is searched is `vk-root`. `expressions`: `gives` what each is worth in `scope`, `invalid` those that do not read, `refused` those refused as they are read, `stopped` those that read and are stopped as they run. `files`: whole files, given by the owner `shop`. `read`: what stands in a template, where `components` are the tags of components; those refused come with a part of the reason. `written`: what a template may not write, and in `given` what a change may not give to `<a href=\"\"/>` nor to `<iframe sandbox=\"\" src=\"/x\"/>`.",
+  "rights": {"alpha": ["shop", "house"], "beta": ["shop", "house"], "gamma": ["shop"]},
   "house": {
     "templates": "<templates>\n<t t-name=\"house.frame\"><aside><house-side/></aside><main class=\"page\"><house-content/></main><house-top/></t>\n<t t-name=\"house.side\"><nav/><house-exit/></t>\n<t t-name=\"house.top\"><h1>top</h1><house-menu/></t>\n<t t-name=\"house.menu\"><div t-if=\"open\"><house-exit/></div></t>\n<t t-name=\"house.exit\"><button>out</button></t>\n<t t-name=\"house.content\"><section/></t>\n</templates>",
     "protection": {
       "owner": "house",
-      "roots": [
-        "house.frame"
-      ],
+      "roots": ["house.frame"],
       "keep": ["house-content", "house-exit"],
       "components": {
         "guest-body": "guest.body",
@@ -44,18 +36,10 @@
         },
         {
           "owner": "beta",
-          "files": [
-            "<t t-inherit=\"shop.X\"><xpath expr=\"//div\" position=\"inside\"><s/></xpath></t>"
-          ]
+          "files": ["<t t-inherit=\"shop.X\"><xpath expr=\"//div\" position=\"inside\"><s/></xpath></t>"]
         }
       ],
-      "aside": [
-        {
-          "owner": "alpha",
-          "template": "shop.X",
-          "reason": "nothing matches //nav"
-        }
-      ],
+      "aside": [{"owner": "alpha", "template": "shop.X", "reason": "nothing matches //nav"}],
       "templates": {
         "shop.X": "<t t-name=\"shop.X\"><div class=\"one two\" name=\"a\"><b></b>text<s t-by=\"beta\"></s></div><div name=\"b\"><i></i></div></t>"
       }
@@ -90,12 +74,7 @@
             "<t t-name=\"shop.X\"><div name=\"a\" class=\"one two\"><b/>text</div><div name=\"b\"><i/></div></t>"
           ]
         },
-        {
-          "owner": "alpha",
-          "files": [
-            "<t t-inherit=\"shop.X\"><xpath expr=\"//b\"><u/></xpath></t>"
-          ]
-        }
+        {"owner": "alpha", "files": ["<t t-inherit=\"shop.X\"><xpath expr=\"//b\"><u/></xpath></t>"]}
       ],
       "aside": [],
       "templates": {
@@ -158,21 +137,9 @@
         }
       ],
       "aside": [
-        {
-          "owner": "alpha",
-          "template": "shop.X",
-          "reason": "is moved into itself"
-        },
-        {
-          "owner": "beta",
-          "template": "shop.X",
-          "reason": "is moved into itself"
-        },
-        {
-          "owner": "gamma",
-          "template": "shop.X",
-          "reason": "is moved into itself"
-        }
+        {"owner": "alpha", "template": "shop.X", "reason": "is moved into itself"},
+        {"owner": "beta", "template": "shop.X", "reason": "is moved into itself"},
+        {"owner": "gamma", "template": "shop.X", "reason": "is moved into itself"}
       ],
       "templates": {
         "shop.X": "<t t-name=\"shop.X\"><div class=\"one two\" name=\"a\"><b></b>text</div><div name=\"b\"><i></i></div></t>"
@@ -201,16 +168,8 @@
         }
       ],
       "aside": [
-        {
-          "owner": "alpha",
-          "template": "shop.X",
-          "reason": "nothing to move matches //nav"
-        },
-        {
-          "owner": "beta",
-          "template": "shop.X",
-          "reason": "nothing to move matches /t"
-        }
+        {"owner": "alpha", "template": "shop.X", "reason": "nothing to move matches //nav"},
+        {"owner": "beta", "template": "shop.X", "reason": "nothing to move matches /t"}
       ],
       "templates": {
         "shop.X": "<t t-name=\"shop.X\"><div class=\"one two\" name=\"a\"><b></b>text</div><div name=\"b\"><i></i></div></t>"
@@ -232,13 +191,7 @@
           ]
         }
       ],
-      "aside": [
-        {
-          "owner": "alpha",
-          "template": "shop.X",
-          "reason": "moves an element"
-        }
-      ],
+      "aside": [{"owner": "alpha", "template": "shop.X", "reason": "moves an element"}],
       "templates": {
         "shop.X": "<t t-name=\"shop.X\"><div class=\"one two\" name=\"a\"><b></b>text</div><div name=\"b\"><i></i></div></t>"
       }
@@ -254,15 +207,11 @@
         },
         {
           "owner": "alpha",
-          "files": [
-            "<t t-inherit=\"shop.X\"><xpath expr=\"/t\" position=\"before\"><u/></xpath></t>"
-          ]
+          "files": ["<t t-inherit=\"shop.X\"><xpath expr=\"/t\" position=\"before\"><u/></xpath></t>"]
         },
         {
           "owner": "beta",
-          "files": [
-            "<t t-inherit=\"shop.X\"><xpath expr=\"/t\" position=\"replace\"><u/></xpath></t>"
-          ]
+          "files": ["<t t-inherit=\"shop.X\"><xpath expr=\"/t\" position=\"replace\"><u/></xpath></t>"]
         },
         {
           "owner": "gamma",
@@ -272,16 +221,8 @@
         }
       ],
       "aside": [
-        {
-          "owner": "alpha",
-          "template": "shop.X",
-          "reason": "before the root"
-        },
-        {
-          "owner": "beta",
-          "template": "shop.X",
-          "reason": "replace the root"
-        }
+        {"owner": "alpha", "template": "shop.X", "reason": "before the root"},
+        {"owner": "beta", "template": "shop.X", "reason": "replace the root"}
       ],
       "templates": {
         "shop.X": "<t t-by-t-key=\"gamma\" t-key=\"1\" t-name=\"shop.X\"><div class=\"one two\" name=\"a\"><b></b>text</div><div name=\"b\"><i></i></div><u t-by=\"gamma\"></u></t>"
@@ -298,28 +239,13 @@
         },
         {
           "owner": "alpha",
-          "files": [
-            "<t t-inherit=\"shop.X\"><xpath expr=\"//b\" position=\"under\"><u/></xpath></t>"
-          ]
+          "files": ["<t t-inherit=\"shop.X\"><xpath expr=\"//b\" position=\"under\"><u/></xpath></t>"]
         },
-        {
-          "owner": "beta",
-          "files": [
-            "<t t-inherit=\"shop.X\"><div/></t>"
-          ]
-        }
+        {"owner": "beta", "files": ["<t t-inherit=\"shop.X\"><div/></t>"]}
       ],
       "aside": [
-        {
-          "owner": "alpha",
-          "template": "shop.X",
-          "reason": "unknown position under"
-        },
-        {
-          "owner": "beta",
-          "template": "shop.X",
-          "reason": "use <xpath>"
-        }
+        {"owner": "alpha", "template": "shop.X", "reason": "unknown position under"},
+        {"owner": "beta", "template": "shop.X", "reason": "use <xpath>"}
       ],
       "templates": {
         "shop.X": "<t t-name=\"shop.X\"><div class=\"one two\" name=\"a\"><b></b>text</div><div name=\"b\"><i></i></div></t>"
@@ -375,20 +301,40 @@
         }
       ],
       "aside": [
-        {
-          "owner": "alpha",
-          "template": "shop.X",
-          "reason": "no name of an attribute"
-        },
-        {
-          "owner": "beta",
-          "template": "shop.X",
-          "reason": "no name of an attribute"
-        }
+        {"owner": "alpha", "template": "shop.X", "reason": "no name of an attribute"},
+        {"owner": "beta", "template": "shop.X", "reason": "no name of an attribute"}
       ],
       "templates": {
         "shop.X": "<t t-name=\"shop.X\"><div class=\"one two\" name=\"a\"><b></b>text</div><div name=\"b\"><i></i></div></t>"
       }
+    },
+    {
+      "name": "the sandbox of a frame is not taken away",
+      "owners": [
+        {"owner": "shop", "files": ["<t t-name=\"shop.X\"><iframe sandbox=\"\" src=\"/x\"/></t>"]},
+        {
+          "owner": "alpha",
+          "files": [
+            "<t t-inherit=\"shop.X\"><xpath expr=\"//iframe\" position=\"attributes\"><attribute name=\"sandbox\"/></xpath></t>"
+          ]
+        }
+      ],
+      "aside": [{"owner": "alpha", "template": "shop.X", "reason": "sandbox"}],
+      "templates": {"shop.X": "<t t-name=\"shop.X\"><iframe sandbox=\"\" src=\"/x\"></iframe></t>"}
+    },
+    {
+      "name": "the sandbox of a frame is not opened",
+      "owners": [
+        {"owner": "shop", "files": ["<t t-name=\"shop.X\"><iframe sandbox=\"\" src=\"/x\"/></t>"]},
+        {
+          "owner": "alpha",
+          "files": [
+            "<t t-inherit=\"shop.X\"><xpath expr=\"//iframe\" position=\"attributes\"><attribute name=\"sandbox\" add=\"allow-scripts\"/></xpath></t>"
+          ]
+        }
+      ],
+      "aside": [{"owner": "alpha", "template": "shop.X", "reason": "sandbox"}],
+      "templates": {"shop.X": "<t t-name=\"shop.X\"><iframe sandbox=\"\" src=\"/x\"></iframe></t>"}
     },
     {
       "name": "an expression that does not read",
@@ -401,39 +347,18 @@
         },
         {
           "owner": "alpha",
-          "files": [
-            "<t t-inherit=\"shop.X\"><xpath expr=\"//div[\" position=\"inside\"><u/></xpath></t>"
-          ]
+          "files": ["<t t-inherit=\"shop.X\"><xpath expr=\"//div[\" position=\"inside\"><u/></xpath></t>"]
         },
         {
           "owner": "beta",
-          "files": [
-            "<t t-inherit=\"shop.X\"><xpath expr=\"count(//div)\" position=\"inside\"><u/></xpath></t>"
-          ]
+          "files": ["<t t-inherit=\"shop.X\"><xpath expr=\"count(//div)\" position=\"inside\"><u/></xpath></t>"]
         },
-        {
-          "owner": "gamma",
-          "files": [
-            "<t t-inherit=\"shop.X\"><xpath position=\"inside\"><u/></xpath></t>"
-          ]
-        }
+        {"owner": "gamma", "files": ["<t t-inherit=\"shop.X\"><xpath position=\"inside\"><u/></xpath></t>"]}
       ],
       "aside": [
-        {
-          "owner": "alpha",
-          "template": "shop.X",
-          "reason": "invalid xpath"
-        },
-        {
-          "owner": "beta",
-          "template": "shop.X",
-          "reason": "invalid xpath"
-        },
-        {
-          "owner": "gamma",
-          "template": "shop.X",
-          "reason": "invalid xpath"
-        }
+        {"owner": "alpha", "template": "shop.X", "reason": "invalid xpath"},
+        {"owner": "beta", "template": "shop.X", "reason": "invalid xpath"},
+        {"owner": "gamma", "template": "shop.X", "reason": "invalid xpath"}
       ],
       "templates": {
         "shop.X": "<t t-name=\"shop.X\"><div class=\"one two\" name=\"a\"><b></b>text</div><div name=\"b\"><i></i></div></t>"
@@ -444,15 +369,11 @@
       "owners": [
         {
           "owner": "shop",
-          "files": [
-            "<templates><t t-name=\"shop.A\"><p/></t><t t-name=\"shop.B\"><p/></t></templates>"
-          ]
+          "files": ["<templates><t t-name=\"shop.A\"><p/></t><t t-name=\"shop.B\"><p/></t></templates>"]
         },
         {
           "owner": "beta",
-          "files": [
-            "<t t-inherit=\"shop.B\"><xpath expr=\"//p\" position=\"replace\"><b/></xpath></t>"
-          ]
+          "files": ["<t t-inherit=\"shop.B\"><xpath expr=\"//p\" position=\"replace\"><b/></xpath></t>"]
         },
         {
           "owner": "alpha",
@@ -461,13 +382,7 @@
           ]
         }
       ],
-      "aside": [
-        {
-          "owner": "alpha",
-          "template": "shop.B",
-          "reason": "nothing matches //p"
-        }
-      ],
+      "aside": [{"owner": "alpha", "template": "shop.B", "reason": "nothing matches //p"}],
       "templates": {
         "shop.A": "<t t-name=\"shop.A\"><p></p><u t-by=\"alpha\"></u></t>",
         "shop.B": "<t t-name=\"shop.B\"><b t-by=\"beta\"></b></t>"
@@ -484,16 +399,13 @@
         },
         {
           "owner": "alpha",
-          "files": ["<t t-inherit=\"shop.X\"><xpath expr=\"//b\" position=\"after\"><u/></xpath></t>", "<t t-inherit=\"shop.X\"><xpath expr=\"//nav\" position=\"after\"><u/></xpath></t>"]
+          "files": [
+            "<t t-inherit=\"shop.X\"><xpath expr=\"//b\" position=\"after\"><u/></xpath></t>",
+            "<t t-inherit=\"shop.X\"><xpath expr=\"//nav\" position=\"after\"><u/></xpath></t>"
+          ]
         }
       ],
-      "aside": [
-        {
-          "owner": "alpha",
-          "template": "shop.X",
-          "reason": "//nav"
-        }
-      ],
+      "aside": [{"owner": "alpha", "template": "shop.X", "reason": "//nav"}],
       "templates": {
         "shop.X": "<t t-name=\"shop.X\"><div class=\"one two\" name=\"a\"><b></b>text</div><div name=\"b\"><i></i></div></t>"
       }
@@ -501,23 +413,14 @@
     {
       "name": "no right, no change",
       "owners": [
-        {
-          "owner": "shop",
-          "files": [
-            "<t t-name=\"shop.X\"><div/></t>"
-          ]
-        },
+        {"owner": "shop", "files": ["<t t-name=\"shop.X\"><div/></t>"]},
         {
           "owner": "delta",
-          "files": [
-            "<t t-inherit=\"shop.X\"><xpath expr=\"//div\" position=\"inside\"><u/></xpath></t>"
-          ]
+          "files": ["<t t-inherit=\"shop.X\"><xpath expr=\"//div\" position=\"inside\"><u/></xpath></t>"]
         }
       ],
       "aside": [],
-      "templates": {
-        "shop.X": "<t t-name=\"shop.X\"><div></div></t>"
-      }
+      "templates": {"shop.X": "<t t-name=\"shop.X\"><div></div></t>"}
     },
     {
       "name": "an owner changes its own templates",
@@ -530,9 +433,7 @@
         }
       ],
       "aside": [],
-      "templates": {
-        "delta.X": "<t t-name=\"delta.X\"><div><u t-by=\"delta\"></u></div></t>"
-      }
+      "templates": {"delta.X": "<t t-name=\"delta.X\"><div><u t-by=\"delta\"></u></div></t>"}
     },
     {
       "name": "a copy follows its original and what changes it",
@@ -545,9 +446,7 @@
         },
         {
           "owner": "alpha",
-          "files": [
-            "<t t-inherit=\"shop.X\"><xpath expr=\"//b\" position=\"after\"><u/></xpath></t>"
-          ]
+          "files": ["<t t-inherit=\"shop.X\"><xpath expr=\"//b\" position=\"after\"><u/></xpath></t>"]
         },
         {
           "owner": "gamma",
@@ -578,13 +477,7 @@
           ]
         }
       ],
-      "aside": [
-        {
-          "owner": "gamma",
-          "template": "gamma.Copy",
-          "reason": "//nav"
-        }
-      ],
+      "aside": [{"owner": "gamma", "template": "gamma.Copy", "reason": "//nav"}],
       "templates": {
         "gamma.Copy": "<t t-name=\"gamma.Copy\"><div class=\"one two\" name=\"a\"><b></b>text</div><div name=\"b\"><i></i></div></t>"
       }
@@ -600,7 +493,10 @@
         },
         {
           "owner": "alpha",
-          "files": ["<t t-inherit=\"shop.X\"><xpath", "<t t-inherit=\"shop.X\"><xpath expr=\"//b\" position=\"after\"><u/></xpath></t>"]
+          "files": [
+            "<t t-inherit=\"shop.X\"><xpath",
+            "<t t-inherit=\"shop.X\"><xpath expr=\"//b\" position=\"after\"><u/></xpath></t>"
+          ]
         },
         {
           "owner": "beta",
@@ -608,27 +504,13 @@
             "<templates><t t-inherit=\"shop.X\"><xpath expr=\"//b\" position=\"before\"><s/></xpath></t><t t-name=\"shop.Y\"/><t t-inherit=\"shop.X\"><xpath expr=\"//b\" position=\"before\"><em/></xpath></t></templates>"
           ]
         },
-        {
-          "owner": "gamma",
-          "files": [
-            "<t><p/></t>"
-          ]
-        }
+        {"owner": "gamma", "files": ["<t><p/></t>"]}
       ],
       "aside": [],
       "refused": [
-        {
-          "owner": "alpha",
-          "reason": ""
-        },
-        {
-          "owner": "beta",
-          "reason": "belongs to shop"
-        },
-        {
-          "owner": "gamma",
-          "reason": "needs a t-name"
-        }
+        {"owner": "alpha", "reason": ""},
+        {"owner": "beta", "reason": "belongs to shop"},
+        {"owner": "gamma", "reason": "needs a t-name"}
       ],
       "templates": {
         "shop.X": "<t t-name=\"shop.X\"><div class=\"one two\" name=\"a\"><s t-by=\"beta\"></s><b></b><u t-by=\"alpha\"></u>text</div><div name=\"b\"><i></i></div></t>"
@@ -639,25 +521,15 @@
       "owners": [
         {
           "owner": "alpha",
-          "files": [
-            "<t t-inherit=\"house.frame\"><xpath expr=\"//house-content\" position=\"replace\"/></t>"
-          ]
+          "files": ["<t t-inherit=\"house.frame\"><xpath expr=\"//house-content\" position=\"replace\"/></t>"]
         },
         {
           "owner": "beta",
-          "files": [
-            "<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"before\"><b/></xpath></t>"
-          ]
+          "files": ["<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"before\"><b/></xpath></t>"]
         }
       ],
       "house": true,
-      "aside": [
-        {
-          "owner": "alpha",
-          "template": "house.frame",
-          "reason": "<house-content>"
-        }
-      ],
+      "aside": [{"owner": "alpha", "template": "house.frame", "reason": "<house-content>"}],
       "templates": {
         "house.frame": "<t t-name=\"house.frame\"><aside><house-side></house-side></aside><b t-by=\"beta\"></b><main class=\"page\"><house-content></house-content></main><house-top></house-top></t>"
       }
@@ -667,25 +539,15 @@
       "owners": [
         {
           "owner": "alpha",
-          "files": [
-            "<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"replace\"><main/></xpath></t>"
-          ]
+          "files": ["<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"replace\"><main/></xpath></t>"]
         },
         {
           "owner": "beta",
-          "files": [
-            "<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"before\"><b/></xpath></t>"
-          ]
+          "files": ["<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"before\"><b/></xpath></t>"]
         }
       ],
       "house": true,
-      "aside": [
-        {
-          "owner": "alpha",
-          "template": "house.frame",
-          "reason": "<house-content>"
-        }
-      ],
+      "aside": [{"owner": "alpha", "template": "house.frame", "reason": "<house-content>"}],
       "templates": {
         "house.frame": "<t t-name=\"house.frame\"><aside><house-side></house-side></aside><b t-by=\"beta\"></b><main class=\"page\"><house-content></house-content></main><house-top></house-top></t>"
       }
@@ -701,19 +563,11 @@
         },
         {
           "owner": "beta",
-          "files": [
-            "<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"before\"><b/></xpath></t>"
-          ]
+          "files": ["<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"before\"><b/></xpath></t>"]
         }
       ],
       "house": true,
-      "aside": [
-        {
-          "owner": "alpha",
-          "template": "house.frame",
-          "reason": "<house-content>"
-        }
-      ],
+      "aside": [{"owner": "alpha", "template": "house.frame", "reason": "<house-content>"}],
       "templates": {
         "house.frame": "<t t-name=\"house.frame\"><aside><house-side></house-side></aside><b t-by=\"beta\"></b><main class=\"page\"><house-content></house-content></main><house-top></house-top></t>"
       }
@@ -729,19 +583,11 @@
         },
         {
           "owner": "beta",
-          "files": [
-            "<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"before\"><b/></xpath></t>"
-          ]
+          "files": ["<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"before\"><b/></xpath></t>"]
         }
       ],
       "house": true,
-      "aside": [
-        {
-          "owner": "alpha",
-          "template": "house.frame",
-          "reason": "<house-content>"
-        }
-      ],
+      "aside": [{"owner": "alpha", "template": "house.frame", "reason": "<house-content>"}],
       "templates": {
         "house.frame": "<t t-name=\"house.frame\"><aside><house-side></house-side></aside><b t-by=\"beta\"></b><main class=\"page\"><house-content></house-content></main><house-top></house-top></t>"
       }
@@ -757,19 +603,11 @@
         },
         {
           "owner": "beta",
-          "files": [
-            "<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"before\"><b/></xpath></t>"
-          ]
+          "files": ["<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"before\"><b/></xpath></t>"]
         }
       ],
       "house": true,
-      "aside": [
-        {
-          "owner": "alpha",
-          "template": "house.frame",
-          "reason": "<house-content>"
-        }
-      ],
+      "aside": [{"owner": "alpha", "template": "house.frame", "reason": "<house-content>"}],
       "templates": {
         "house.frame": "<t t-name=\"house.frame\"><aside><house-side></house-side></aside><b t-by=\"beta\"></b><main class=\"page\"><house-content></house-content></main><house-top></house-top></t>"
       }
@@ -785,19 +623,11 @@
         },
         {
           "owner": "beta",
-          "files": [
-            "<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"before\"><b/></xpath></t>"
-          ]
+          "files": ["<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"before\"><b/></xpath></t>"]
         }
       ],
       "house": true,
-      "aside": [
-        {
-          "owner": "alpha",
-          "template": "house.frame",
-          "reason": "<house-content>"
-        }
-      ],
+      "aside": [{"owner": "alpha", "template": "house.frame", "reason": "<house-content>"}],
       "templates": {
         "house.frame": "<t t-name=\"house.frame\"><aside><house-side></house-side></aside><b t-by=\"beta\"></b><main class=\"page\"><house-content></house-content></main><house-top></house-top></t>"
       }
@@ -813,19 +643,11 @@
         },
         {
           "owner": "beta",
-          "files": [
-            "<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"before\"><b/></xpath></t>"
-          ]
+          "files": ["<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"before\"><b/></xpath></t>"]
         }
       ],
       "house": true,
-      "aside": [
-        {
-          "owner": "alpha",
-          "template": "house.frame",
-          "reason": "<house-content>"
-        }
-      ],
+      "aside": [{"owner": "alpha", "template": "house.frame", "reason": "<house-content>"}],
       "templates": {
         "house.frame": "<t t-name=\"house.frame\"><aside><house-side></house-side></aside><b t-by=\"beta\"></b><main class=\"page\"><house-content></house-content></main><house-top></house-top></t>"
       }
@@ -841,19 +663,11 @@
         },
         {
           "owner": "beta",
-          "files": [
-            "<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"before\"><b/></xpath></t>"
-          ]
+          "files": ["<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"before\"><b/></xpath></t>"]
         }
       ],
       "house": true,
-      "aside": [
-        {
-          "owner": "alpha",
-          "template": "house.frame",
-          "reason": "<house-content>"
-        }
-      ],
+      "aside": [{"owner": "alpha", "template": "house.frame", "reason": "<house-content>"}],
       "templates": {
         "house.frame": "<t t-name=\"house.frame\"><aside><house-side></house-side></aside><b t-by=\"beta\"></b><main class=\"page\"><house-content></house-content></main><house-top></house-top></t>"
       }
@@ -869,19 +683,11 @@
         },
         {
           "owner": "beta",
-          "files": [
-            "<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"before\"><b/></xpath></t>"
-          ]
+          "files": ["<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"before\"><b/></xpath></t>"]
         }
       ],
       "house": true,
-      "aside": [
-        {
-          "owner": "alpha",
-          "template": "house.frame",
-          "reason": "<house-content>"
-        }
-      ],
+      "aside": [{"owner": "alpha", "template": "house.frame", "reason": "<house-content>"}],
       "templates": {
         "house.frame": "<t t-name=\"house.frame\"><aside><house-side></house-side></aside><b t-by=\"beta\"></b><main class=\"page\"><house-content></house-content></main><house-top></house-top></t>"
       }
@@ -897,13 +703,7 @@
           ]
         }
       ],
-      "aside": [
-        {
-          "owner": "alpha",
-          "template": "house.frame",
-          "reason": "<house-content>"
-        }
-      ],
+      "aside": [{"owner": "alpha", "template": "house.frame", "reason": "<house-content>"}],
       "templates": {
         "house.frame": "<t t-name=\"house.frame\"><aside><house-side></house-side></aside><main class=\"page\"><house-content></house-content></main><house-top></house-top></t>"
       }
@@ -919,13 +719,7 @@
           ]
         }
       ],
-      "aside": [
-        {
-          "owner": "alpha",
-          "template": "house.frame",
-          "reason": "<house-content>"
-        }
-      ],
+      "aside": [{"owner": "alpha", "template": "house.frame", "reason": "<house-content>"}],
       "templates": {
         "house.frame": "<t t-name=\"house.frame\"><aside><house-side></house-side></aside><main class=\"page\"><house-content></house-content></main><house-top></house-top></t>"
       }
@@ -941,13 +735,7 @@
           ]
         }
       ],
-      "aside": [
-        {
-          "owner": "alpha",
-          "template": "house.frame",
-          "reason": "<house-content>"
-        }
-      ],
+      "aside": [{"owner": "alpha", "template": "house.frame", "reason": "<house-content>"}],
       "templates": {
         "house.frame": "<t t-name=\"house.frame\"><aside><house-side></house-side></aside><main class=\"page\"><house-content></house-content></main><house-top></house-top></t>"
       }
@@ -963,13 +751,7 @@
           ]
         }
       ],
-      "aside": [
-        {
-          "owner": "alpha",
-          "template": "house.frame",
-          "reason": "<house-content>"
-        }
-      ],
+      "aside": [{"owner": "alpha", "template": "house.frame", "reason": "<house-content>"}],
       "templates": {
         "house.frame": "<t t-name=\"house.frame\"><aside><house-side></house-side></aside><main class=\"page\"><house-content></house-content></main><house-top></house-top></t>"
       }
@@ -985,13 +767,7 @@
           ]
         }
       ],
-      "aside": [
-        {
-          "owner": "alpha",
-          "template": "house.frame",
-          "reason": "<house-content>"
-        }
-      ],
+      "aside": [{"owner": "alpha", "template": "house.frame", "reason": "<house-content>"}],
       "templates": {
         "house.frame": "<t t-name=\"house.frame\"><aside><house-side></house-side></aside><main class=\"page\"><house-content></house-content></main><house-top></house-top></t>"
       }
@@ -1017,7 +793,11 @@
       "owners": [
         {
           "owner": "alpha",
-          "files": ["<t t-inherit=\"house.side\"><xpath expr=\"//house-exit\" position=\"replace\"/></t>", "<t t-inherit=\"house.top\"><xpath expr=\"//house-menu\" position=\"before\"><house-exit/></xpath></t>", "<t t-inherit=\"house.frame\"><xpath expr=\"//aside\" position=\"before\"><div class=\"wide\"><xpath expr=\"//main\" position=\"move\"/></div></xpath></t>"]
+          "files": [
+            "<t t-inherit=\"house.side\"><xpath expr=\"//house-exit\" position=\"replace\"/></t>",
+            "<t t-inherit=\"house.top\"><xpath expr=\"//house-menu\" position=\"before\"><house-exit/></xpath></t>",
+            "<t t-inherit=\"house.frame\"><xpath expr=\"//aside\" position=\"before\"><div class=\"wide\"><xpath expr=\"//main\" position=\"move\"/></div></xpath></t>"
+          ]
         }
       ],
       "house": true,
@@ -1033,25 +813,15 @@
       "owners": [
         {
           "owner": "alpha",
-          "files": [
-            "<t t-inherit=\"house.side\"><xpath expr=\"//house-exit\" position=\"replace\"/></t>"
-          ]
+          "files": ["<t t-inherit=\"house.side\"><xpath expr=\"//house-exit\" position=\"replace\"/></t>"]
         },
         {
           "owner": "beta",
-          "files": [
-            "<t t-inherit=\"house.frame\"><xpath expr=\"//house-top\" position=\"replace\"/></t>"
-          ]
+          "files": ["<t t-inherit=\"house.frame\"><xpath expr=\"//house-top\" position=\"replace\"/></t>"]
         }
       ],
       "house": true,
-      "aside": [
-        {
-          "owner": "beta",
-          "template": "house.frame",
-          "reason": "<house-exit>"
-        }
-      ],
+      "aside": [{"owner": "beta", "template": "house.frame", "reason": "<house-exit>"}],
       "templates": {
         "house.side": "<t t-name=\"house.side\"><nav></nav></t>",
         "house.frame": "<t t-name=\"house.frame\"><aside><house-side></house-side></aside><main class=\"page\"><house-content></house-content></main><house-top></house-top></t>"
@@ -1062,17 +832,14 @@
       "owners": [
         {
           "owner": "alpha",
-          "files": ["<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"replace\"/></t>", "<t t-inherit=\"house.top\"><xpath expr=\"//h1\" position=\"replace\"><h2/></xpath></t>"]
+          "files": [
+            "<t t-inherit=\"house.frame\"><xpath expr=\"//main\" position=\"replace\"/></t>",
+            "<t t-inherit=\"house.top\"><xpath expr=\"//h1\" position=\"replace\"><h2/></xpath></t>"
+          ]
         }
       ],
       "house": true,
-      "aside": [
-        {
-          "owner": "alpha",
-          "template": "house.frame",
-          "reason": "<house-content>"
-        }
-      ],
+      "aside": [{"owner": "alpha", "template": "house.frame", "reason": "<house-content>"}],
       "templates": {
         "house.frame": "<t t-name=\"house.frame\"><aside><house-side></house-side></aside><main class=\"page\"><house-content></house-content></main><house-top></house-top></t>",
         "house.top": "<t t-name=\"house.top\"><h2 t-by=\"alpha\"></h2><house-menu></house-menu></t>"
@@ -1083,29 +850,23 @@
       "owners": [
         {
           "owner": "alpha",
-          "files": [
-            "<t t-inherit=\"house.exit\"><xpath expr=\"//button\" position=\"replace\"><i/></xpath></t>"
-          ]
+          "files": ["<t t-inherit=\"house.exit\"><xpath expr=\"//button\" position=\"replace\"><i/></xpath></t>"]
         }
       ],
       "house": true,
-      "aside": [
-        {
-          "owner": "alpha",
-          "template": "house.exit",
-          "reason": "which is protected"
-        }
-      ],
-      "templates": {
-        "house.exit": "<t t-name=\"house.exit\"><button>out</button></t>"
-      }
+      "aside": [{"owner": "alpha", "template": "house.exit", "reason": "which is protected"}],
+      "templates": {"house.exit": "<t t-name=\"house.exit\"><button>out</button></t>"}
     },
     {
       "name": "a protected element may go through a template of an owner",
       "owners": [
         {
           "owner": "alpha",
-          "files": ["<t t-name=\"alpha.out\"><p><house-exit/></p></t>", "<t t-inherit=\"house.side\"><xpath expr=\"//house-exit\" position=\"replace\"><t t-call=\"alpha.out\"/></xpath></t>", "<t t-inherit=\"house.menu\"><xpath expr=\"//div\" position=\"replace\"/></t>"]
+          "files": [
+            "<t t-name=\"alpha.out\"><p><house-exit/></p></t>",
+            "<t t-inherit=\"house.side\"><xpath expr=\"//house-exit\" position=\"replace\"><t t-call=\"alpha.out\"/></xpath></t>",
+            "<t t-inherit=\"house.menu\"><xpath expr=\"//div\" position=\"replace\"/></t>"
+          ]
         }
       ],
       "house": true,
@@ -1120,20 +881,16 @@
       "owners": [
         {
           "owner": "alpha",
-          "files": ["<t t-name=\"alpha.out\"><p t-if=\"open\"><house-exit/></p></t>", "<t t-inherit=\"house.side\"><xpath expr=\"//house-exit\" position=\"replace\"><t t-call=\"alpha.out\"/></xpath></t>", "<t t-inherit=\"house.menu\"><xpath expr=\"//div\" position=\"replace\"/></t>"]
+          "files": [
+            "<t t-name=\"alpha.out\"><p t-if=\"open\"><house-exit/></p></t>",
+            "<t t-inherit=\"house.side\"><xpath expr=\"//house-exit\" position=\"replace\"><t t-call=\"alpha.out\"/></xpath></t>",
+            "<t t-inherit=\"house.menu\"><xpath expr=\"//div\" position=\"replace\"/></t>"
+          ]
         }
       ],
       "house": true,
-      "aside": [
-        {
-          "owner": "alpha",
-          "template": "house.menu",
-          "reason": "<house-exit>"
-        }
-      ],
-      "templates": {
-        "house.menu": "<t t-name=\"house.menu\"><div t-if=\"open\"><house-exit></house-exit></div></t>"
-      }
+      "aside": [{"owner": "alpha", "template": "house.menu", "reason": "<house-exit>"}],
+      "templates": {"house.menu": "<t t-name=\"house.menu\"><div t-if=\"open\"><house-exit></house-exit></div></t>"}
     },
     {
       "name": "a layout of an owner leads to the protected elements through the house and its own components",
@@ -1149,38 +906,25 @@
       "root": "guest.frame",
       "lacks": [],
       "aside": [],
-      "templates": {
-        "guest.body": "<t t-name=\"guest.body\"><house-content></house-content></t>"
-      }
+      "templates": {"guest.body": "<t t-name=\"guest.body\"><house-content></house-content></t>"}
     },
     {
       "name": "a layout that lacks a protected element is no root",
       "owners": [
         {
           "owner": "guest",
-          "files": [
-            "<t t-name=\"guest.frame\"><house-content/><house-exit t-if=\"open\"/></t>"
-          ]
+          "files": ["<t t-name=\"guest.frame\"><house-content/><house-exit t-if=\"open\"/></t>"]
         }
       ],
       "house": true,
       "root": "guest.frame",
-      "lacks": [
-        "house-exit"
-      ],
+      "lacks": ["house-exit"],
       "aside": [],
       "templates": {}
     },
     {
       "name": "a layout without its template leads nowhere",
-      "owners": [
-        {
-          "owner": "guest",
-          "files": [
-            "<t t-name=\"guest.other\"><house-content/></t>"
-          ]
-        }
-      ],
+      "owners": [{"owner": "guest", "files": ["<t t-name=\"guest.other\"><house-content/></t>"]}],
       "house": true,
       "root": "guest.frame",
       "lacks": ["house-content", "house-exit"],
@@ -1210,9 +954,7 @@
       "owners": [
         {
           "owner": "alpha",
-          "files": [
-            "<t t-inherit=\"house.menu\"><xpath expr=\"//house-exit\" position=\"replace\"/></t>"
-          ]
+          "files": ["<t t-inherit=\"house.menu\"><xpath expr=\"//house-exit\" position=\"replace\"/></t>"]
         },
         {
           "owner": "guest",
@@ -1224,16 +966,188 @@
       "house": true,
       "root": "guest.frame",
       "lacks": [],
-      "aside": [
+      "aside": [{"owner": "alpha", "template": "house.menu", "reason": "<house-exit>"}],
+      "templates": {"house.menu": "<t t-name=\"house.menu\"><div t-if=\"open\"><house-exit></house-exit></div></t>"}
+    }
+  ],
+  "faults": [
+    {
+      "name": "an expression that does not read takes away the changes it came with, not those of the others",
+      "owners": [
+        {"owner": "shop", "files": ["<t t-name=\"shop.F1\"><div name=\"a\"><p>x</p></div></t>"]},
         {
           "owner": "alpha",
-          "template": "house.menu",
-          "reason": "<house-exit>"
+          "files": ["<t t-inherit=\"shop.F1\"><xpath expr=\"//p\" position=\"after\"><b t-esc=\"a b\"/></xpath></t>"]
+        },
+        {
+          "owner": "beta",
+          "files": ["<t t-inherit=\"shop.F1\"><xpath expr=\"//p\" position=\"after\"><i/></xpath></t>"]
         }
       ],
-      "templates": {
-        "house.menu": "<t t-name=\"house.menu\"><div t-if=\"open\"><house-exit></house-exit></div></t>"
-      }
+      "aside": [{"owner": "alpha", "template": "shop.F1", "reason": "unexpected b"}],
+      "fails": {}
+    },
+    {
+      "name": "so does one that would not be drawn",
+      "owners": [
+        {"owner": "shop", "files": ["<t t-name=\"shop.F2\"><div name=\"a\"><p>x</p></div></t>"]},
+        {
+          "owner": "alpha",
+          "files": [
+            "<t t-inherit=\"shop.F2\"><xpath expr=\"//p\" position=\"after\"><t t-if=\"false\"><b t-esc=\"a b\"/></t></xpath></t>"
+          ]
+        }
+      ],
+      "aside": [{"owner": "alpha", "template": "shop.F2", "reason": "unexpected b"}],
+      "fails": {}
+    },
+    {
+      "name": "an attribute no template writes, given by a change",
+      "owners": [
+        {"owner": "shop", "files": ["<t t-name=\"shop.F3\"><a href=\"/x\">x</a></t>"]},
+        {
+          "owner": "alpha",
+          "files": [
+            "<t t-inherit=\"shop.F3\"><xpath expr=\"//a\" position=\"attributes\"><attribute name=\"onclick\">x()</attribute></xpath></t>"
+          ]
+        }
+      ],
+      "aside": [{"owner": "alpha", "template": "shop.F3", "reason": "cannot write onclick"}],
+      "fails": {}
+    },
+    {
+      "name": "an expression given to an attribute",
+      "owners": [
+        {
+          "owner": "shop",
+          "files": ["<t t-name=\"shop.F4\"><a href=\"/x\" class=\"k\" t-att-title=\"1\">x</a></t>"]
+        },
+        {
+          "owner": "alpha",
+          "files": [
+            "<t t-inherit=\"shop.F4\"><xpath expr=\"//a\" position=\"attributes\"><attribute name=\"t-att-title\">1 +</attribute></xpath></t>"
+          ]
+        },
+        {
+          "owner": "beta",
+          "files": [
+            "<t t-inherit=\"shop.F4\"><xpath expr=\"//a\" position=\"attributes\"><attribute name=\"class\" add=\"l\"/></xpath></t>"
+          ]
+        }
+      ],
+      "aside": [{"owner": "alpha", "template": "shop.F4", "reason": "unexpected end"}],
+      "fails": {}
+    },
+    {
+      "name": "a branch left without its condition: whoever took it away is found",
+      "owners": [
+        {"owner": "shop", "files": ["<t t-name=\"shop.F5\"><p t-if=\"true\"/><b t-else=\"\"/></t>"]},
+        {
+          "owner": "alpha",
+          "files": ["<t t-inherit=\"shop.F5\"><xpath expr=\"//p\" position=\"replace\"></xpath></t>"]
+        }
+      ],
+      "aside": [{"owner": "alpha", "template": "shop.F5", "reason": "without a t-if"}],
+      "fails": {}
+    },
+    {
+      "name": "what the owner itself wrote wrong is laid on nobody else",
+      "owners": [
+        {"owner": "shop", "files": ["<t t-name=\"shop.F6\"><b t-esc=\"a b\"/><p/></t>"]},
+        {
+          "owner": "alpha",
+          "files": ["<t t-inherit=\"shop.F6\"><xpath expr=\"//p\" position=\"after\"><i/></xpath></t>"]
+        }
+      ],
+      "aside": [],
+      "fails": {"shop.F6": "unexpected b"}
+    },
+    {
+      "name": "two owners wrong at once",
+      "owners": [
+        {"owner": "shop", "files": ["<t t-name=\"shop.F7\"><div name=\"a\"><p>x</p></div></t>"]},
+        {
+          "owner": "alpha",
+          "files": ["<t t-inherit=\"shop.F7\"><xpath expr=\"//p\" position=\"after\"><b t-esc=\"1 +\"/></xpath></t>"]
+        },
+        {
+          "owner": "beta",
+          "files": ["<t t-inherit=\"shop.F7\"><xpath expr=\"//p\" position=\"after\"><i t-if=\"1 +\"/></xpath></t>"]
+        },
+        {
+          "owner": "gamma",
+          "files": ["<t t-inherit=\"shop.F7\"><xpath expr=\"//p\" position=\"after\"><u/></xpath></t>"]
+        }
+      ],
+      "aside": [
+        {"owner": "alpha", "template": "shop.F7", "reason": "unexpected end"},
+        {"owner": "beta", "template": "shop.F7", "reason": "unexpected end"}
+      ],
+      "fails": {}
+    },
+    {
+      "name": "a template called",
+      "owners": [
+        {
+          "owner": "shop",
+          "files": ["<t t-name=\"shop.F8\"><p/></t>", "<t t-name=\"shop.F8b\"><t t-call=\"shop.F8\"/></t>"]
+        },
+        {
+          "owner": "alpha",
+          "files": ["<t t-inherit=\"shop.F8\"><xpath expr=\"//p\" position=\"after\"><b t-esc=\"a b\"/></xpath></t>"]
+        }
+      ],
+      "aside": [{"owner": "alpha", "template": "shop.F8", "reason": "unexpected b"}],
+      "fails": {}
+    },
+    {
+      "name": "what a copy writes wrong",
+      "owners": [
+        {
+          "owner": "shop",
+          "files": [
+            "<t t-name=\"shop.F9\"><p/></t>",
+            "<t t-name=\"shop.F9b\" t-inherit=\"shop.F9\" t-inherit-mode=\"primary\"><xpath expr=\"//p\" position=\"after\"><b t-esc=\"a b\"/></xpath></t>"
+          ]
+        }
+      ],
+      "aside": [],
+      "fails": {"shop.F9b": "unexpected b"}
+    },
+    {
+      "name": "a change that calls a template nobody has",
+      "owners": [
+        {"owner": "shop", "files": ["<t t-name=\"shop.F10\"><div name=\"a\"><p>x</p></div></t>"]},
+        {
+          "owner": "alpha",
+          "files": [
+            "<t t-inherit=\"shop.F10\"><xpath expr=\"//p\" position=\"after\"><t t-call=\"shop.Nowhere\"/></xpath></t>"
+          ]
+        }
+      ],
+      "aside": [{"owner": "alpha", "template": "shop.F10", "reason": "no template shop.Nowhere"}],
+      "fails": {}
+    },
+    {
+      "name": "two changes that fit alone and not together: the later one goes",
+      "owners": [
+        {
+          "owner": "shop",
+          "files": ["<t t-name=\"shop.F11\"><p t-if=\"false\"/><b/><i t-foreach=\"[1]\"/></t>"]
+        },
+        {
+          "owner": "alpha",
+          "files": [
+            "<t t-inherit=\"shop.F11\"><xpath expr=\"//b\" position=\"attributes\"><attribute name=\"t-else\"> </attribute></xpath></t>"
+          ]
+        },
+        {
+          "owner": "beta",
+          "files": ["<t t-inherit=\"shop.F11\"><xpath expr=\"//b\" position=\"before\"><u/></xpath></t>"]
+        }
+      ],
+      "aside": [{"owner": "beta", "template": "shop.F11", "reason": "without a t-if"}],
+      "fails": {}
     }
   ],
   "xpath": {
@@ -1358,21 +1272,8 @@
       "name": "Awa",
       "n": 3,
       "none": null,
-      "items": [
-        {
-          "id": 1,
-          "label": "one"
-        },
-        {
-          "id": 2,
-          "label": "two"
-        }
-      ],
-      "by": {
-        "a": {
-          "b": "c"
-        }
-      },
+      "items": [{"id": 1, "label": "one"}, {"id": 2, "label": "two"}],
+      "by": {"a": {"b": "c"}},
       "flag": false
     },
     "gives": [
@@ -1406,34 +1307,12 @@
       ["none?.deep.deeper.call()", null],
       ["missing?.a ?? 'x'", "x"],
       ["none.a", null],
-      [
-        "items.map((i) => i.id * 10)",
-        [
-          10,
-          20
-        ]
-      ],
+      ["items.map((i) => i.id * 10)", [10, 20]],
       ["items.filter(i => i.id > 1)[0].label", "two"],
       ["[1, 2, 3].reduce((a, b) => a + b, 0)", 6],
       ["(() => 4)()", 4],
-      [
-        "{ a: 1, 'b c': 2, [name]: n, n }",
-        {
-          "a": 1,
-          "b c": 2,
-          "Awa": 3,
-          "n": 3
-        }
-      ],
-      [
-        "[1, [2], ]",
-        [
-          1,
-          [
-            2
-          ]
-        ]
-      ],
+      ["{ a: 1, 'b c': 2, [name]: n, n }", {"a": 1, "b c": 2, "Awa": 3, "n": 3}],
+      ["[1, [2], ]", [1, [2]]],
       ["(1, 2)", 2],
       ["Math.max(1, n)", 3],
       ["Object.keys(by).join()", "a"],
@@ -1461,16 +1340,47 @@
       "new Date",
       "a++ +",
       "function () {}",
-      "x; y z"
+      "x; y z",
+      "a.'b'",
+      "a ?",
+      "(a, ) => 1 2",
+      "[1,,2]",
+      "{ a b }",
+      "`${}`",
+      "`${a`",
+      "a[",
+      "f(1 2)",
+      "1.toFixed()",
+      "a?.1:2",
+      "'\\",
+      " ",
+      "@name",
+      "a := 1",
+      "{ `${a}`: 1 }",
+      "a & b",
+      "~1",
+      "/x/",
+      "...items"
     ],
     "refused": [
       "name.constructor",
       "by['__proto__']",
-      "by['constr' + 'uctor']",
       "[].map.constructor('x')",
       "{ constructor: 1 }",
       "{ ['__proto__']: 1 }",
       "prototype",
+      "none?.innerHTML",
+      "`${name.__proto__}`",
+      "(constructor) => 1",
+      "items.map((i) => i.ownerDocument)",
+      "{ prototype }",
+      "flag ? 1 : by['set' + 'x'].contentWindow",
+      "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!n",
+      "((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((n))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))",
+      "`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${`${1}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`}`"
+    ],
+    "stopped": [
+      "by['constr' + 'uctor']",
       "items.x.y = 1",
       "Math.max = 1",
       "JSON.parse = 1",
@@ -1479,12 +1389,131 @@
       "Object.assign({}, by)"
     ]
   },
+  "files": {
+    "refused": [
+      "",
+      "text",
+      "<t t-name=\"shop.X\">",
+      "<t t-name=\"shop.X\"><p></t>",
+      "<t t-name=\"shop.X\"/><t t-name=\"shop.Y\"/>",
+      "<t t-name=\"shop.X\">&nbsp;</t>",
+      "<t t-name=\"shop.X\">a & b</t>",
+      "<t t-name=\"shop.X\"><p class=\"a\" class=\"b\"/></t>",
+      "<t t-name=\"shop.X\"><p t-if=\"a < b\"/></t>",
+      "<t t-name=\"shop.X\"><p class=a/></t>",
+      "<t t-name=\"shop.X\"><p disabled/></t>",
+      "<t t-name=\"shop.X\"><a no:way=\"1\"/></t>",
+      "<t t-name=\"shop.X\"><no:way/></t>",
+      "<!DOCTYPE t><t t-name=\"shop.X\"/>",
+      "<t t-name=\"shop.X\">\u0001</t>",
+      "<t t-name=\"shop.X\"><p class=\"a\"id=\"b\"/></t>",
+      "<t t-name=\"shop.X\"><1/></t>",
+      "<t t-name=\"shop.X\"/>after",
+      "<t t-name=\"shop.X\">]]></t>",
+      "<t t-name=\"shop.X\"><!-- a -- b --></t>",
+      " <?xml version=\"1.0\"?><t t-name=\"shop.X\"/>",
+      "<t t-name=\"shop.X\">&#0;</t>",
+      "<t/>",
+      "<t t-name=\"\"/>",
+      "<t t-name=\"X\"/>",
+      "<t t-name=\"other.X\"/>",
+      "<t t-inherit=\"shop.Y\" t-inherit-mode=\"primary\"/>",
+      "<templates><p/></templates>"
+    ],
+    "accepted": [
+      "<t t-name=\"shop.X\"/>",
+      "<templates/>",
+      "<templates><t t-name=\"shop.X\"/><p t-name=\"shop.Y\">x</p></templates>",
+      "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!-- a --><t t-name=\"shop.X\"/>\n",
+      "<t t-name='shop.X'>a &amp; b &lt; c &#233; &#xe9; <![CDATA[<p>&nbsp;]]></t>",
+      "<t t-name=\"shop.X\"><p t-if=\"a &lt; b &amp;&amp; c > d\"/></t>",
+      "<t t-name=\"shop.X\"><p t-on-click.stop=\"go\" xml:lang=\"fr\"/></t>",
+      "<t t-name=\"shop.X\"><p title=\"a\nb\"/></t>",
+      "<t t-name=\"shop.X.Y\">é à ü 漢 🙂</t>",
+      "<t t-inherit=\"nobody.X\"/>"
+    ]
+  },
+  "read": {
+    "components": ["my-row"],
+    "refused": [
+      ["<p t-esc=\"a b\"/>", "unexpected b"],
+      ["<p t-esc=\"\"/>", "unexpected end"],
+      ["<p t-out=\"1 +\"/>", "unexpected end"],
+      ["<p t-if=\"false\"><b t-esc=\"a..b\"/></p>", "expected a name"],
+      ["<p t-if=\"(a\"/>", "expected )"],
+      ["<p t-if=\"a\"/><p t-elif=\"b c\"/>", "unexpected c"],
+      ["<p t-else=\"\"/>", "without a t-if"],
+      ["<p t-if=\"a\"/><b/><p t-elif=\"b\"/>", "without a t-if"],
+      ["<p t-if=\"a\"/>x<p t-else=\"\"/>", "without a t-if"],
+      ["<p t-if=\"a\"/><p t-else=\"\"/><p t-else=\"\"/>", "without a t-if"],
+      ["<p t-foreach=\"a\" t-if=\"b\"/><p t-else=\"\"/>", "without a t-if"],
+      ["<p t-foreach=\"\"/>", "unexpected end"],
+      ["<p t-foreach=\"[1]\" t-key=\"item.\"/>", "unexpected end"],
+      ["<t t-set=\"a\" t-value=\"{\"/>", "unexpected end"],
+      ["<t t-set=\"a\"><b t-esc=\"[\"/></t>", "unexpected end"],
+      ["<t t-slot=\"a\" t-props=\"{ a: }\"/>", "unexpected }"],
+      ["<t t-slot=\"a\"><b t-esc=\"1 2\"/></t>", "unexpected 2"],
+      ["<t t-call=\"other.X\"><b t-esc=\"1 2\"/></t>", "unexpected 2"],
+      ["<p t-att-title=\"'open\"/>", "unterminated"],
+      ["<p t-att=\"{ a: 1 }\"/>", "t-att takes one name"],
+      ["<p t-attf-class=\"a {{ b c }} d\"/>", "unexpected c"],
+      ["<p t-attf-class=\"a {{ }}\"/>", "unexpected end"],
+      ["<p t-prop-list=\"[1 2]\"/>", "expected ]"],
+      ["<p t-on-click=\"go(\"/>", "unexpected end"],
+      ["<p t-on-click=\"1 = 2\"/>", "cannot assign"],
+      ["<p t-on-click=\"ev.view.constructor\"/>", "constructor is not readable"],
+      ["<input t-model=\"\"/>", "unexpected end"],
+      ["<input t-model=\"a + b\"/>", "cannot assign"],
+      ["<select t-model=\"go()\"/>", "cannot assign"],
+      ["<input t-model=\"a.innerHTML\"/>", "innerHTML is not readable"],
+      ["<my-row item=\"a b\"/>", "unexpected b"],
+      ["<my-row title=\"\"/>", "unexpected end"],
+      ["<my-row t-props=\"{\"/>", "unexpected end"],
+      ["<my-row t-on-open=\"a b\"/>", "unexpected b"],
+      ["<my-row><t t-set-slot=\"x\"><b t-esc=\"1 2\"/></t></my-row>", "unexpected 2"],
+      ["<my-row><b t-esc=\"1 2\"/></my-row>", "unexpected 2"],
+      ["<my-row t-att-onclick=\"a\"/>", "cannot write t-att-onclick"],
+      ["<my-row class=\"a\" style=\"javascript:x\"/>", "cannot write"],
+      ["<svg><g><b t-esc=\"1 2\"/></g></svg>", "unexpected 2"],
+      ["<style t-esc=\"1 2\"/>", "unexpected 2"],
+      ["<p t-esc=\"name.constructor\"/>", "constructor is not readable"]
+    ],
+    "accepted": [
+      "",
+      "text",
+      "<!-- a b -->",
+      "<p t-esc=\"a\" t-out=\"1 +\"><b t-esc=\"1 +\"/></p>",
+      "<p t-if=\"a\"/><!-- x -->\n<p t-elif=\"b\"/> <p t-else=\"\"/>",
+      "<p t-if=\"a\" t-foreach=\"b\"/>",
+      "<p t-key=\"1 +\"/>",
+      "<p t-key=\"\" t-foreach=\"[1]\"/>",
+      "<t t-set=\"a\" t-value=\"1\"><b t-esc=\"1 +\"/></t>",
+      "<t t-title=\"1 +\" title=\"1 +\" t-att-x=\"1 +\" onclick=\"x\">a</t>",
+      "<t t-slot=\"a\" t-props=\"\"/>",
+      "<t t-call=\"other.X\" t-props=\"1 +\"/>",
+      "<t t-out=\"0\"/>",
+      "<p t-props=\"1 +\" t-value=\"1 +\" t-as=\"1 +\"/>",
+      "<p t-nothing=\"1 +\"/>",
+      "<p t-attf-class=\"{{ a }}-{{ b.c }} { d }\"/>",
+      "<p t-attf-class=\"a {{ b\"/>",
+      "<form t-on-submit.prevent=\"\"/>",
+      "<input t-model=\"a[b + 1]\"/>",
+      "<input t-ref=\"a b\"/>",
+      "<other-row item=\"a b\"/>",
+      "<my-row class=\"a b\" style=\"a b\" id=\"a b\" slot=\"a b\" aria-label=\"a b\" data-x=\"a b\"/>",
+      "<my-row onclick=\"go\" inner-html=\"a\" t-ref=\"a b\" t-nothing=\"a b\"/>",
+      "<my-row><t t-set-slot=\"x\" t-esc=\"a\"/> <!-- y --></my-row>",
+      "<P t-esc=\"a\"/>"
+    ]
+  },
   "written": {
     "refused": [
       "<script>x()</script>",
       "<svg><script>x()</script></svg>",
       "<object data=\"x\"/>",
       "<embed src=\"x\"/>",
+      "<applet code=\"x\"/>",
+      "<frameset/>",
       "<base href=\"https://elsewhere.example\"/>",
       "<meta http-equiv=\"refresh\" content=\"0\"/>",
       "<img src=\"x\" onerror=\"x()\"/>",
@@ -1499,7 +1528,11 @@
       "<iframe sandbox=\"allow-scripts allow-same-origin\" t-att-srcdoc=\"code\"/>",
       "<iframe t-att-sandbox=\"code\"/>",
       "<svg><a><set attributeName=\"href\" to=\"x\"/></a></svg>",
-      "<svg><a><animate t-att-attributeName=\"code\"/></a></svg>"
+      "<svg><a><animate t-att-attributeName=\"code\"/></a></svg>",
+      "<iframe t-att-srcdoc=\"code\"/>",
+      "<svg><a xlink:href=\"javascript:x()\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"/></svg>",
+      "<IMG SRC=\"x\" OnError=\"x()\"/>",
+      "<a t-attf-href=\"/x\" onfocus=\"\">x</a>"
     ],
     "accepted": [
       "<p class=\"a\">x</p>",
@@ -1507,7 +1540,20 @@
       "<iframe sandbox=\"\" t-att-srcdoc=\"code\"/>",
       "<iframe src=\"/x\"/>",
       "<svg><circle><animate attributeName=\"r\" to=\"4\"/></circle></svg>",
-      "<button t-on-click=\"go\">x</button>"
+      "<button t-on-click=\"go\">x</button>",
+      "<iframe sandbox=\"allow-scripts\" t-att-srcdoc=\"code\"/>",
+      "<p t-att-title=\"`task:${code}`\"/>"
+    ],
+    "given": [
+      "<attribute name=\"onclick\">x()</attribute>",
+      "<attribute name=\"onclick\" add=\"x()\"/>",
+      "<attribute name=\"href\">javascript:x()</attribute>",
+      "<attribute name=\"href\" add=\"javascript:x()\"/>",
+      "<attribute name=\"sandbox\"/>",
+      "<attribute name=\"sandbox\" add=\"allow-scripts allow-same-origin\"/>",
+      "<attribute name=\"sandbox\">allow-scripts allow-same-origin</attribute>",
+      "<attribute name=\"t-att-sandbox\">code</attribute>",
+      "<attribute name=\"t-prop-outerHTML\">code</attribute>"
     ]
   }
 }

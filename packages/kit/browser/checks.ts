@@ -62,6 +62,11 @@ export const checks: Record<string, Check> = {
   'accessible, phone, light, fr': reads('fr', phone, 'light'),
   'accessible, phone, dark, en': reads('en', phone, 'dark'),
 
+  'what every implementation answers alike': async (tab, open) => {
+    await open('only=none')
+    same(await tab.run('page.shared()'), [], 'answered otherwise')
+  },
+
   'a narrow phone and large texts': async (tab, open) => {
     await open('lang=fr', { ...phone, width: 320 })
     await inside(tab, 'at 320 pixels')
