@@ -1,0 +1,121 @@
+---
+title: "Check your screens"
+description: "viewkrafter check reads your templates without a browser and tells each mistake with its file and its line."
+---
+
+A wrong word in a template shows when someone opens the page. `viewkrafter check` finds it before, in the terminal, without a browser:
+
+```sh
+cargo install viewkrafter --features cli
+viewkrafter check
+```
+
+```text
+shop/basket.xml:5:31: warning[unknown_property]: shop.Basket: <vk-button> has no property varient; the closest is variant
+shop/basket.xml:6:8: error[bad_expression]: shop.Basket: unexpected end of rows.length +
+gifts/basket.xml:7:12: error[no_match]: gifts changes shop.Basket: nothing matches //vk-buton; the closest is //vk-button
+2 errors, 1 warning (4 templates, 1 change)
+```
+
+It reads each `.xml` file that holds templates in the current folder, or the files and folders you name.
+
+| Level | What it means |
+|---|---|
+| `error` | The browser refuses it, or leaves the change out |
+| `warning` | The browser draws it, but not what was meant |
+| `note` | Good to know, or the check could not judge |
+
+The browser and the command answer alike: the same cases, more than a thousand, are given to both.
+
+## In your automatic checks
+
+```sh
+viewkrafter check --strict
+```
+
+The exit code is 0 when all is well, 1 when there is an error, and 2 when the check cannot be done. With `--strict`, a warning counts as an error. `--json` gives the whole report to another program.
+
+## Say more about your project
+
+Without settings, a file belongs to the owner its templates name, and rights are not judged. Put a `viewkrafter.json` where you run the command to say more:
+
+```json title="viewkrafter.json"
+{
+  "owners": {
+    "shop": "screens/shop",
+    "gifts": ["plugins/gifts", "plugins/cards.xml"]
+  },
+  "rights": { "gifts": ["shop"] },
+  "components": {
+    "shop-row": {
+      "template": "shop.Row",
+      "props": ["item", "compact"],
+      "events": ["removed"],
+      "slots": []
+    }
+  },
+  "protect": {
+    "shop": { "roots": ["shop.Page"], "keep": ["shop-exit"] }
+  }
+}
+```
+
+| Setting | What it says |
+|---|---|
+| `owners` | The files and folders of each owner, in the order the page adds them |
+| `rights` | Who may change the templates of whom, as in `configure({ rights })` |
+| `components` | Your components: what is named is checked, what is left out is not. A file with the same content works too, or a list of files |
+| `protect` | What must stay, as in `protect(owner, …)` |
+| `prefix` | What the names start with, `vk` when not said |
+| `hidingClasses` | The classes of your project that hide an element |
+| `kit` | `false` when the page does not use [the components of the kit](../../kit/) |
+
+The components of the kit are known already. To check against the exact version you use, give the description it comes with:
+
+```json
+{ "components": "node_modules/@streamline-pulse/viewkrafter-kit/dist/reference.json" }
+```
+
+With files or folders on the command line, the whole project is still read, and only what is wrong in them is told.
+
+## What it finds
+
+| Code | What is wrong |
+|---|---|
+| `bad_file` | The file is not correct XML |
+| `bad_name` | A template has no name, or the name of another owner |
+| `bad_template` | `t-else` without a `t-if`, copies that go round in circles |
+| `bad_expression` | An expression does not read, or uses a forbidden name |
+| `cannot_write` | A template may not write this: a script, an `onclick`, an address that runs |
+| `no_template` | No template has that name |
+| `no_match` | A change finds nothing to change |
+| `bad_xpath`, `bad_change` | The change itself is badly written |
+| `no_right` | The owner may not change that screen |
+| `protected`, `lacks` | A protected element would go, or is not always shown |
+| `unknown_component`, `unknown_property`, `unknown_event`, `unknown_slot` | A name no component has, with the closest one |
+| `idle_word` | A `t-` word that does nothing |
+| `given_twice` | Two templates have the same name |
+| `conflict` | Two owners change the same thing |
+| `not_given` | The templates of that owner were not among the files |
+
+A name that the class does not have, `state.lenght` for example, is not found here: the command reads templates, not the code behind them.
+
+## In a Rust program
+
+The same check is a function of the crate, for a server that receives screens:
+
+```sh
+cargo add viewkrafter --features templates
+```
+
+```rust
+use viewkrafter::templates::{Settings, Templates};
+
+let mut screens = Templates::with_kit(Settings::default());
+screens.add("shop", "shop/basket.xml", &shop);
+screens.add("gifts", "gifts/basket.xml", &gifts);
+
+for finding in screens.check().findings {
+    println!("{finding}");
+}
+```

@@ -148,6 +148,23 @@
 .builder {
   margin-top: 2.25rem;
 }
+/* Its height is kept before the components come. */
+.parts {
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+  min-height: 28.5rem;
+  margin-top: 2.5rem;
+}
+.parts > div {
+  min-width: 0;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin-top: 1.75rem;
+}
 .errors {
   width: 100%;
   margin-top: 2.5rem;

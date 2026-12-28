@@ -1,0 +1,83 @@
+---
+title: "Changer l’écran d’un autre"
+description: "Une partie de l’application ajoute aux écrans d’une autre sans toucher à ses fichiers, et sans jamais casser la page."
+---
+
+import Screen from '../../../../components/Screen.astro'
+
+Une boutique a un panier. Une autre fonction, les cadeaux, veut y ajouter une case. Elle ne recopie pas l’écran et ne modifie pas son fichier : elle écrit seulement son **changement**.
+
+<Screen owner="gifts" />
+
+Mettez quelque chose dans le panier : la case apparaît, dessinée par `gifts` dans l’écran de `shop`. La prochaine version du panier la gardera.
+
+## Dire où, puis quoi
+
+`t-inherit` nomme le gabarit à changer. Chaque `<xpath>` trouve un élément avec `expr`, et `position` dit quoi y faire.
+
+| `position` | Ce qui se passe |
+|---|---|
+| `inside` | Ajoute à la fin de l’élément ; c’est la valeur de départ |
+| `before`, `after` | Ajoute avant ou après lui |
+| `replace` | Prend sa place |
+| `attributes` | Change ses attributs |
+
+```xml
+<t t-inherit="shop.Basket">
+  <xpath expr="//form/button" position="attributes">
+    <attribute name="class" add="wide"/>
+    <attribute name="title">Ajouter au panier</attribute>
+  </xpath>
+  <xpath expr="//form" position="before">
+    <xpath expr="//ul" position="move"/>
+  </xpath>
+</t>
+```
+
+Donnez un `name` aux éléments que d’autres chercheront, `<vk-card name="payment">` : `//vk-card[@name='payment']` le trouve même quand l’écran change autour de lui.
+
+`add` et `remove` changent quelques mots d’un attribut et laissent les autres. `position="move"`, dans un autre `<xpath>`, déplace un élément.
+
+Avec `t-inherit-mode="primary"` et un `t-name` à vous, le résultat est un nouveau gabarit : l’original reste tel quel.
+
+## Changer ce qu’il fait
+
+`patch` change la classe d’un composant, avec `super` pour ce qui y était. Dans l’exemple, retirer le dernier produit décoche aussi la case.
+
+## Qui peut changer quoi
+
+Personne ne change les écrans d’un autre tant que vous ne l’avez pas dit :
+
+```ts
+configure({ rights: { gifts: ['shop'] } })
+```
+
+## Un changement ne casse jamais une page
+
+Ce qu’un propriétaire change d’un composant s’applique en entier ou pas du tout. Le jour où cela ne va plus, ou fait échouer le composant, le changement est **mis de côté** : l’écran d’origine revient, les changements des autres restent, et votre application est prévenue.
+
+```ts
+onSetAside(({ owner, template, reason }) => {
+  report(`${owner} sur ${template} : ${reason}`)
+})
+```
+
+Certains éléments doivent rester quoi qu’il arrive : la sortie, le total, le consentement. Protégez-les, et un changement qui en retire ou en cache un est mis de côté aussi.
+
+```ts
+protect('shop', { roots: ['shop.Page'], keep: ['shop-total', 'shop-exit'] })
+```
+
+## Des listes à compléter
+
+Onglets, menus et panneaux n’ont souvent besoin d’aucun changement d’écran. Le propriétaire ouvre une liste par son nom, et chaque partie y ajoute la sienne :
+
+```ts
+gifts.add('shop.tabs', 'gifts', { label: 'Cadeaux' }, { order: 20 })
+
+registry('shop.tabs').values() // dans l’ordre
+```
+
+## Avant d’ouvrir la page
+
+[`viewkrafter check`](../check/) signale un changement qui ne trouve rien, deux parties qui changent la même chose, ou un élément protégé qui partirait, avec le fichier et la ligne.

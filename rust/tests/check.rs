@@ -143,14 +143,25 @@ fn without_settings_a_file_belongs_to_the_owner_it_names() {
                 "stock/a.xml",
                 r#"<t t-inherit="shop.A"><xpath expr="//p"><b/></xpath></t>"#,
             ),
+            (
+                "shop/cards.xml",
+                r#"<t t-inherit="shop.A"><xpath expr="//p"><i/></xpath></t>"#,
+            ),
             ("node_modules/x/x.xml", r#"<t t-name="shop.X"><p></t>"#),
         ],
     );
     let said = run(&folder.0, &["check"]);
     assert_eq!(
         said.out,
-        "extras/a.xml:1:30: error[no_match]: gifts changes shop.A: nothing matches //q\n1 error (2 templates, 2 changes)\n"
+        "extras/a.xml:1:30: error[no_match]: gifts changes shop.A: nothing matches //q\n1 error (2 templates, 3 changes)\n"
     );
+    let said = run(&folder.0, &["check", "--json"]);
+    let report: serde_json::Value = serde_json::from_str(&said.out).expect("json");
+    let changes = report["changes"].as_array().expect("changes").iter();
+    let owners: Vec<_> = changes
+        .map(|c| c["owner"].as_str().expect("a name"))
+        .collect();
+    assert_eq!(owners, ["gifts", "cards", "stock"]);
     let said = run(&folder.0, &["check", "stock"]);
     let note = "stock/a.xml:1:4: note[not_given]: shop.A: not checked: the templates of shop are not here\n";
     assert_eq!(said.out, format!("{note}1 note (0 templates, 1 change)\n"));
@@ -164,13 +175,21 @@ fn a_warning_fails_when_it_is_asked_to() {
         &[
             (
                 "a.xml",
-                r#"<t t-name="shop.A"><pu-button txt="'x'"/><shop-b/></t>"#,
+                r#"<t t-name="shop.A"><pu-button txt="'x'"/><shop-b/><vk-old/></t>"#,
             ),
             (
                 "viewkrafter.json",
                 r#"{ "prefix": "pu", "components": { "shop-b": { "props": [] } } }"#,
             ),
             ("none.json", r#"{ "kit": false }"#),
+            (
+                "kit.json",
+                r#"{ "prefix": "pu", "components": "reference.json" }"#,
+            ),
+            (
+                "reference.json",
+                r#"{ "components": { "vk-button": { "props": { "txt": {} } } } }"#,
+            ),
         ],
     );
     let said = run(&folder.0, &["check"]);
@@ -183,6 +202,11 @@ fn a_warning_fails_when_it_is_asked_to() {
     );
     assert_eq!(said.code, 0);
     assert_eq!(run(&folder.0, &["check", "--strict"]).code, 1);
+    // Another version of the kit may have what this one has not.
+    assert_eq!(
+        run(&folder.0, &["check", "--strict", "--config", "kit.json"]).code,
+        0
+    );
     let said = run(&folder.0, &["check", "--strict", "--config", "none.json"]);
     assert_eq!(
         (said.code, said.out.as_str()),
