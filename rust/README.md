@@ -4,9 +4,12 @@ ViewKrafter for Rust backends. A view spec (list, form, kanban, dashboard, porta
 the server before it is stored or installed, with the verdict the other ViewKrafter implementations
 reach on the same spec: same error codes, same JSON paths.
 
+It also checks screens written as templates, in the terminal or in your own program:
+[`viewkrafter check`](#screens-written-as-templates).
+
 ```toml
 [dependencies]
-viewkrafter = "0.3"
+viewkrafter = "0.5"
 ```
 
 ```rust
@@ -54,6 +57,57 @@ belongs to the caller.
 
 Every code is listed in [`parity/cases.json`](../parity/cases.json), the cases all implementations are
 tested against.
+
+## Screens written as templates
+
+Screens of [`@streamline-pulse/viewkrafter-templates`](../packages/templates) are checked without a browser:
+
+```sh
+cargo install viewkrafter --features cli
+viewkrafter check
+```
+
+```text
+shop/basket.xml:6:8: error[bad_expression]: shop.Basket: unexpected end of rows.lenght +
+shop/basket.xml:5:31: warning[unknown_property]: shop.Basket: <vk-button> has no property varient; the closest is variant
+gifts/basket.xml:7:12: error[no_match]: gifts changes shop.Basket: nothing matches //vk-buton; the closest is //vk-button
+2 errors, 1 warning (4 templates, 3 changes)
+```
+
+An **error** is what a browser refuses or leaves out, a **warning** what it draws without what was meant, a **note** what
+the check could not judge. The exit code is 0 when all is well, 1 when there is an error (or a warning, with `--strict`),
+2 when the check cannot be done; `--json` gives the whole report. Without settings, a file belongs to the owner its
+templates name. `viewkrafter.json` says the rest:
+
+```json
+{
+  "owners": { "shop": "screens/shop", "gifts": ["plugins/gifts", "plugins/cards.xml"] },
+  "rights": { "gifts": ["shop"] },
+  "components": { "shop-row": { "template": "shop.Row", "props": ["item"], "events": ["removed"], "slots": [] } },
+  "protect": { "shop": { "roots": ["shop.Page"], "keep": ["shop-exit"] } }
+}
+```
+
+[The guide](https://viewkrafter.com/guides/check/) explains each setting and each code.
+
+In a program, the same check is `viewkrafter::templates`, with the feature `templates`; it adds one dependency,
+`roxmltree`:
+
+```rust,ignore
+use viewkrafter::templates::{Level, Settings, Templates};
+
+let mut screens = Templates::with_kit(Settings::default());
+screens.add("shop", "shop/basket.xml", &shop);
+screens.add("gifts", "gifts/basket.xml", &gifts);
+for finding in screens.check().findings {
+    println!("{finding}");
+}
+```
+
+The answers are those of a browser: [`parity/templates.json`](../parity/templates.json) and
+[`parity/kit.json`](../parity/kit.json) are given to this crate, to Chrome and to the engine of Safari. Three limits are
+those of this crate alone, far from any real screen: elements nested deeper than 200 levels, an XPath longer than 2000
+characters or nested deeper than 16, or one that goes through millions of nodes.
 
 ## License
 

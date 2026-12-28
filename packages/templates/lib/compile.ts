@@ -562,7 +562,7 @@ function emitModel(b: Builder, el: Element, place: string): void {
 }
 
 /** Attributes a component keeps on its tag as they are written; the others are its props, as expressions. */
-const PLAIN = /^(class|style|id|slot|aria-.+|data-.+)$/
+const PLAIN = /^(class|style|id|slot|aria-.+|data-.+|xmlns(:.+)?)$/
 
 function emitComponent(b: Builder, el: Element, cx: Context): void {
   const tag = el.tagName

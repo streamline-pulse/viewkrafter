@@ -36,8 +36,9 @@ export function referenceJson(): { components: Record<string, Component> } {
   return { components: Object.fromEntries(components) }
 }
 
-/** The same with the names alone, for what only checks. */
+/** The same with the names alone, and the templates of the kit, for what only checks. */
 export const referenceNames = () => ({
+  templates: Object.fromEntries(pieces.map((piece) => [piece.template, piece.xml.trim()])),
   components: mapped(referenceJson().components, ({ template, props, events, slots }) => ({ template, props: Object.keys(props), events: Object.keys(events), slots: Object.keys(slots) })),
 })
 
