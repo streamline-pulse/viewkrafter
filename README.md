@@ -17,6 +17,7 @@ the application. The same spec is validated identically wherever it is stored or
 | Web Components | [`@streamline-pulse/viewkrafter-wc`](packages/wc) | `vk-list`, `vk-kanban`, `vk-dashboard`, `vk-dashboard-builder`, `vk-form`, `vk-page` |
 | React, Vue | [`@streamline-pulse/viewkrafter-react`](packages/react), [`-vue`](packages/vue) | Generated from the Web Components |
 | Templates | [`@streamline-pulse/viewkrafter-templates`](packages/templates) | Screens written as XML templates, components, and changes between parts of an application |
+| Components | [`@streamline-pulse/viewkrafter-kit`](packages/kit) | Thirty components for work screens, drawn by the templates, and one theme of CSS variables |
 | Rust | [`viewkrafter`](rust) on crates.io | Spec validation |
 
 ## Usage

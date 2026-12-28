@@ -2,12 +2,15 @@
  * The components in a real browser: `bun browser/run.ts`, or some of the tests by name,
  * `bun browser/run.ts keyboard contrast`. `PICTURES=<folder>` keeps what each page looks like.
  */
-import { startChrome, type Look } from './chrome.ts'
+import { startChrome, type Look, type Tab } from './chrome.ts'
 import { serve } from './server.ts'
-import { checks, Fail } from './checks.ts'
+import { checks, example, Fail } from './checks.ts'
+import { serve as serveExample } from '../example/server.ts'
 
 const wanted = process.argv.slice(2)
-const chosen = Object.entries(checks).filter(([name]) => !wanted.length || wanted.some((w) => name.includes(w)))
+const shop = serveExample(0)
+const every = { ...checks, ...Object.fromEntries(Object.entries(example).map(([name, check]) => [name, (tab: Tab) => check(tab, String(shop.url))])) }
+const chosen = Object.entries(every).filter(([name]) => !wanted.length || wanted.some((w) => name.includes(w)))
 const [server, chrome] = await Promise.all([serve(), startChrome()])
 let failed = 0
 
@@ -37,6 +40,6 @@ await Promise.all(
   }),
 )
 await chrome.close()
-await server.stop(true)
+await Promise.all([server.stop(true), shop.stop(true)])
 console.log(failed ? `${failed} of ${chosen.length} failed` : `${chosen.length} passed`)
 process.exit(failed ? 1 : 0)

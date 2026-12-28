@@ -3,6 +3,7 @@
 import { createHost, prefixed, type Component, type Confirmation, type HostOptions, type SimpleHost } from '@streamline-pulse/viewkrafter-templates'
 import { Confirm } from './components/confirm.ts'
 import { definePieces, type KitHost } from './kit.ts'
+import { messages } from './messages.ts'
 
 /**
  * Asks the person to confirm in a window of the kit; true when they do. `near` is an element of the
@@ -26,8 +27,16 @@ export function ask(asked: Confirmation, near: ParentNode & Node = document.body
 
 export type KitHostOptions = HostOptions & Pick<KitHost, 'languages' | 'help'>
 
-/** `createHost`, with the questions of the kit in place of those of the browser, and what the kit asks for. */
+/**
+ * `createHost`, with the questions of the kit in place of those of the browser, and what the kit asks
+ * for. The texts of the kit are under those of the application: one it changes in English alone stays
+ * in French what the kit says.
+ */
 export function createKitHost(options: KitHostOptions = {}): SimpleHost & KitHost {
-  return createHost({ confirm: (asked) => ask(asked), ...options })
+  const texts = { ...options.messages }
+  for (const [language, own] of Object.entries(messages)) texts[language] = { ...own, ...texts[language] }
+  // Property by property, so that a `locale` given as a getter stays one.
+  const given = Object.defineProperties({ confirm: (asked: Confirmation) => ask(asked) }, Object.getOwnPropertyDescriptors(options)) as KitHostOptions
+  return createHost(Object.defineProperty(given, 'messages', { value: texts, enumerable: true }))
 }
 

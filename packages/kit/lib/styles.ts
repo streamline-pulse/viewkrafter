@@ -144,7 +144,7 @@ textarea.vk-input { height: auto; min-height: 5rem; padding: 8px 12px; line-heig
 .vk-chip { font: inherit; font-size: var(--vk-font-size); font-weight: 600; height: var(--vk-control-sm); padding: 0 12px; border-radius: var(--vk-radius); border: 1px solid var(--vk-color-control); background: var(--vk-color-surface); color: var(--vk-color-text); cursor: pointer; }
 .vk-chip[aria-pressed='true'] { background: var(--vk-color-primary); border-color: var(--vk-color-primary); color: var(--vk-color-on-primary); }
 .vk-chip:focus-visible { outline: 2px solid var(--vk-color-ring); outline-offset: 2px; }
-.vk-dl { display: grid; grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr); gap: 8px 18px; margin: 0; font-size: var(--vk-font-size); }
+.vk-dl { display: grid; align-items: baseline; grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr); gap: 8px 18px; margin: 0; font-size: var(--vk-font-size); }
 .vk-dl dt { color: var(--vk-color-muted); }
 .vk-dl dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
 .vk-dl--tight { grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; }
