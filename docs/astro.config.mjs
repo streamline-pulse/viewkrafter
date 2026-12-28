@@ -10,6 +10,8 @@ export default defineConfig({
       title: 'ViewKrafter',
       description: 'Lists, kanbans and dashboards written in JSON, connected to your own data.',
       favicon: '/favicon.svg',
+      logo: { light: './src/assets/mark-light.svg', dark: './src/assets/mark-dark.svg', alt: '' },
+      head: [{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } }],
       defaultLocale: 'root',
       locales: {
         root: { label: 'English', lang: 'en' },
