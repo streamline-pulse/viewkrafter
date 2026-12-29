@@ -1,0 +1,13 @@
+<t t-name="shop.Basket">
+  <form t-on-submit.prevent="add">
+    <input t-model="state.name" aria-label="Produit" placeholder="Pommes, pain…"/>
+    <button t-att-disabled="!state.name.trim()">Ajouter</button>
+  </form>
+  <p t-if="!state.items.length">Le panier est vide.</p>
+  <ul t-else="">
+    <li t-foreach="state.items" t-as="item" t-key="item.id">
+      <span t-esc="item.name"/>
+      <button type="button" t-on-click="takeOut(item)" t-attf-aria-label="Retirer {{ item.name }}">Retirer</button>
+    </li>
+  </ul>
+</t>

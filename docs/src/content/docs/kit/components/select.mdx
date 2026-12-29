@@ -1,0 +1,27 @@
+---
+title: "Select"
+description: "One choice in a list, with a search when it is long."
+---
+
+import KitExample from '../../../../components/KitExample.astro'
+import KitReference from '../../../../components/KitReference.astro'
+
+`vk-select` shows its options over everything else: a window or a panel that scrolls does not cut them. Past six options, it has a search that ignores capitals and accents.
+
+<KitExample name="select" />
+
+## From the keyboard
+
+| Key | What it does |
+|---|---|
+| Arrows | Open the list, then go from one option to the next |
+| Letters | Go to the option that begins with them, or search |
+| Home, End | The first and the last option of a short list |
+| Enter | Chooses |
+| Escape | Closes the list, and only the list |
+
+For two or three choices always in sight, take [`vk-tabs`](../tabs/) with `variant="'pill'"`, or boxes to tick.
+
+## Reference
+
+<KitReference name="select" />

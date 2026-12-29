@@ -1,0 +1,8 @@
+<templates>
+  <!-- Another part of the application: it shows a deposit on the rows of the tool library. -->
+  <t t-inherit="tools.Row">
+    <xpath expr="//span[contains(@t-attf-class, 'status')]" position="after">
+      <span class="deposit" t-esc="t('deposit', { amount: amount(props.tool.deposit) })"/>
+    </xpath>
+  </t>
+</templates>

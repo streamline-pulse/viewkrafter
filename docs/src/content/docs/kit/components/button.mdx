@@ -1,0 +1,19 @@
+---
+title: "Button"
+description: "A button that runs an action, or a link that looks like one."
+---
+
+import KitExample from '../../../../components/KitExample.astro'
+import KitReference from '../../../../components/KitReference.astro'
+
+`vk-button` runs what `action` gives it. While it runs, the button turns, is announced as busy and takes no second click. A failure is told to the person by the host.
+
+<KitExample name="button" />
+
+- One **primary** button per screen or window: what the person came to do. The others are `outline` or `ghost`.
+- An icon alone needs a `label`: a screen reader says it, and the mouse shows it.
+- With `href`, it is a true link: it opens in another tab with Ctrl or ⌘, and a page of the application opens through the host.
+
+## Reference
+
+<KitReference name="button" />

@@ -1,0 +1,82 @@
+:root {
+  color-scheme: light;
+  --vk-color-primary: #1d5c4a;
+  --vk-color-surface: #ffffff;
+  --vk-color-page: #f3f5f2;
+  --vk-color-border: #d5dcd6;
+  --vk-color-text: #18211d;
+  --vk-color-muted: #55635b;
+  --vk-color-danger: #a8321f;
+  --vk-color-on: #ffffff;
+  --vk-color-in: #1d5c4a;
+  --vk-color-out: #8a5a00;
+  --vk-radius: 6px;
+  --vk-font: 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+}
+[data-vk-theme='dark'] {
+  color-scheme: dark;
+  --vk-color-primary: #8fd3b9;
+  --vk-color-surface: #1b2420;
+  --vk-color-page: #121916;
+  --vk-color-border: #35423b;
+  --vk-color-text: #e8eeea;
+  --vk-color-muted: #a3b2a9;
+  --vk-color-danger: #ff9f8a;
+  --vk-color-on: #10201a;
+  --vk-color-in: #8fd3b9;
+  --vk-color-out: #f0c36a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-vk-theme='light']) {
+    color-scheme: dark;
+    --vk-color-primary: #8fd3b9;
+    --vk-color-surface: #1b2420;
+    --vk-color-page: #121916;
+    --vk-color-border: #35423b;
+    --vk-color-text: #e8eeea;
+    --vk-color-muted: #a3b2a9;
+    --vk-color-danger: #ff9f8a;
+    --vk-color-on: #10201a;
+    --vk-color-in: #8fd3b9;
+    --vk-color-out: #f0c36a;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--vk-color-page); color: var(--vk-color-text); font: 16px/1.5 var(--vk-font); }
+tools-screen { display: block; max-width: 46rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; }
+h1 { margin: 0; font-size: 1.9rem; line-height: 1.2; letter-spacing: -.02em; }
+h2 { margin: 0; font-size: 1.15rem; }
+nav { margin: 0 -.5rem; }
+.summary { margin: .5rem 0 1.5rem; color: var(--vk-color-muted); }
+
+.tools { margin: 0; padding: 0; list-style: none; background: var(--vk-color-surface); border: 1px solid var(--vk-color-border); border-radius: var(--vk-radius); }
+.tools li + li { border-top: 1px solid var(--vk-color-border); }
+.tool { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; padding: .85rem 1rem; }
+.what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .9rem; min-width: 0; }
+.what strong { flex-basis: 100%; font-weight: 600; overflow-wrap: anywhere; }
+.status { font-size: .9rem; }
+.status--in { color: var(--vk-color-in); }
+.status--out { color: var(--vk-color-out); }
+.deposit { font-size: .9rem; color: var(--vk-color-muted); }
+.actions, .line { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+main > form { margin-top: 2rem; }
+label { display: block; margin-bottom: .35rem; font-weight: 600; }
+input { flex: 1 1 11rem; min-width: 0; min-height: 44px; padding: 0 .75rem; font: inherit; color: inherit; background: var(--vk-color-surface); border: 1px solid var(--vk-color-muted); border-radius: var(--vk-radius); }
+input::placeholder { color: var(--vk-color-muted); opacity: 1; }
+button { min-height: 44px; padding: 0 1rem; font: inherit; font-weight: 600; color: var(--vk-color-on); background: var(--vk-color-primary); border: 1px solid var(--vk-color-primary); border-radius: var(--vk-radius); cursor: pointer; }
+button.quiet { color: var(--vk-color-primary); background: transparent; border-color: transparent; padding: 0 .5rem; }
+button.quiet:hover { text-decoration: underline; }
+button.danger { background: var(--vk-color-danger); border-color: var(--vk-color-danger); }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 2px solid var(--vk-color-primary); outline-offset: 2px; }
+.problem { color: var(--vk-color-danger); }
+
+footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--vk-color-border); }
+footer button.quiet { padding: 0; }
+footer p { margin: .5rem 0 0; color: var(--vk-color-muted); overflow-wrap: anywhere; }
+dialog { width: min(26rem, calc(100vw - 2rem)); padding: 1.25rem; color: inherit; background: var(--vk-color-surface); border: 1px solid var(--vk-color-border); border-radius: var(--vk-radius); }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog .line { justify-content: flex-end; }

@@ -1,0 +1,6 @@
+{
+  "owners": { "shop": "shop", "gifts": "gifts", "stock": "stock" },
+  "rights": { "gifts": ["shop"], "stock": [] },
+  "components": "components.json",
+  "protect": { "shop": { "roots": ["shop.Basket"], "keep": ["shop-total"] } }
+}

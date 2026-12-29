@@ -1,0 +1,55 @@
+<templates>
+  <t t-name="tools.Screen">
+    <header class="top">
+      <h1 t-esc="t('title')"/>
+      <nav>
+        <button type="button" class="quiet" t-on-click="switchLanguage" t-esc="t('language')"/>
+        <button type="button" class="quiet" t-on-click="switchTheme" t-esc="t('theme')"/>
+      </nav>
+    </header>
+    <main>
+      <p class="summary" t-esc="summary()"/>
+      <p t-if="tools.error" class="problem" role="alert">
+        <t t-esc="tools.error"/> <button type="button" t-on-click="tools.reload()" t-esc="t('again')"/>
+      </p>
+      <p t-elif="!tools.value" t-esc="t('loading')"/>
+      <ul t-else="" class="tools">
+        <li t-foreach="tools.value" t-as="tool" t-key="tool.id">
+          <tools-row tool="tool" t-on-lend="(ev) => lend.run(tool, ev.detail)" t-on-back="back.run(tool)" t-on-remove="discard.run(tool)"/>
+        </li>
+      </ul>
+      <form t-on-submit.prevent="add.run()">
+        <label for="tool-name" t-esc="t('new')"/>
+        <div class="line">
+          <input id="tool-name" t-model="state.name" autocomplete="off" t-att-placeholder="t('example')"/>
+          <button type="submit" t-att-disabled="add.busy || !state.name.trim()" t-esc="t('add')"/>
+        </div>
+        <p t-if="add.error" class="problem" role="alert" t-esc="add.error"/>
+      </form>
+    </main>
+    <footer>
+      <button type="button" class="quiet" name="break" t-on-click="breakSomething" t-att-disabled="state.broken" t-esc="t('break')"/>
+      <p t-foreach="state.aside" t-as="what" t-esc="t('aside', what)"/>
+    </footer>
+  </t>
+
+  <t t-name="tools.Row">
+    <div class="tool">
+      <div class="what">
+        <strong t-esc="props.tool.name"/>
+        <span t-attf-class="status status--{{ props.tool.lentTo ? 'out' : 'in' }}" t-esc="props.tool.lentTo ? t('out', { name: props.tool.lentTo }) : t('in')"/>
+      </div>
+      <div class="actions">
+        <t t-if="props.tool.lentTo"><button type="button" t-on-click="trigger('back')" t-esc="t('back')"/></t>
+        <form t-elif="state.lending" class="line" t-on-submit.prevent="give">
+          <input t-ref="who" t-model="state.who" t-att-aria-label="t('who')" t-att-placeholder="t('who')"/>
+          <button type="submit" t-att-disabled="!state.who.trim()" t-esc="t('lend')"/>
+        </form>
+        <t t-else="">
+          <button type="button" t-on-click="state.lending = true" t-esc="t('lend')"/>
+          <button type="button" class="quiet" t-on-click="trigger('remove')" t-att-aria-label="t('removeNamed', { name: props.tool.name })" t-esc="t('remove')"/>
+        </t>
+      </div>
+    </div>
+  </t>
+</templates>

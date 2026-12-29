@@ -11,6 +11,17 @@
   --vk-spacing: var(--fk-spacing, 8px);
 }
 
+@media (prefers-color-scheme: dark) {
+  [data-vk-theme='auto'] {
+    --vk-color-primary: var(--fk-color-primary, #4fb8b2);
+    --vk-color-surface: var(--fk-color-surface, #111c24);
+    --vk-color-border: var(--fk-color-border, #2d3f4b);
+    --vk-color-text: var(--fk-color-text, #e2ecf2);
+    --vk-color-muted: var(--fk-color-muted, #8fa4b0);
+    --vk-color-danger: var(--fk-color-danger, #f87171);
+  }
+}
+
 .dark,
 [data-vk-theme='dark'] {
   --vk-color-primary: var(--fk-color-primary, #4fb8b2);
@@ -35,7 +46,8 @@ vk-page {
   color: var(--vk-color-muted);
 }
 
-.vk-empty {
+/* viewkrafter-kit draws elements under six of these names too, inside its own tags: these rules leave them alone. */
+.vk-empty:not(:where(vk-empty > *)) {
   color: var(--vk-color-muted);
   padding: calc(var(--vk-spacing) * 2) 0;
 }
@@ -72,7 +84,7 @@ vk-list .vk-error p {
   margin: 0;
 }
 
-.vk-skeleton {
+.vk-skeleton:not(:where(vk-skeleton *, vk-table *)) {
   display: block;
   height: 0.75em;
   max-width: 12em;
@@ -92,12 +104,12 @@ vk-list .vk-error p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vk-skeleton {
+  .vk-skeleton:not(:where(vk-skeleton *, vk-table *)) {
     animation: none;
   }
 }
 
-.vk-badge {
+.vk-badge:not(:where(vk-badge > *)) {
   display: inline-block;
   min-width: 1.5em;
   padding: 0 0.4em;
@@ -107,24 +119,24 @@ vk-list .vk-error p {
   text-align: center;
 }
 
-.vk-table {
+.vk-table:not(:where(vk-table .vk-table-wrap > *)) {
   width: 100%;
   border-collapse: collapse;
 }
 
-.vk-table th,
-.vk-table td {
+.vk-table:not(:where(vk-table .vk-table-wrap > *)) th,
+.vk-table:not(:where(vk-table .vk-table-wrap > *)) td {
   text-align: start;
   padding: var(--vk-spacing) calc(var(--vk-spacing) * 1.5);
   border-block-end: 1px solid var(--vk-color-border);
 }
 
-.vk-table th {
+.vk-table:not(:where(vk-table .vk-table-wrap > *)) th {
   color: var(--vk-color-muted);
   font-weight: 600;
 }
 
-.vk-table thead th {
+.vk-table:not(:where(vk-table .vk-table-wrap > *)) thead th {
   position: sticky;
   inset-block-start: 0;
   z-index: 1;
@@ -141,14 +153,14 @@ vk-list .vk-error p {
   outline: none;
 }
 
-.vk-pager {
+.vk-pager:not(:where(vk-pager > *)) {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: calc(var(--vk-spacing) / 2);
 }
 
-.vk-pager button {
+.vk-pager:not(:where(vk-pager > *)) button {
   min-width: 2em;
   padding: calc(var(--vk-spacing) / 2) var(--vk-spacing);
   border: 1px solid var(--vk-color-border);
@@ -159,7 +171,7 @@ vk-list .vk-error p {
   cursor: pointer;
 }
 
-.vk-pager button:disabled {
+.vk-pager:not(:where(vk-pager > *)) button:disabled {
   color: var(--vk-color-muted);
   cursor: default;
   opacity: 0.6;
@@ -478,7 +490,7 @@ vk-list.vk-compact .vk-tile {
   font-size: 0.95em;
 }
 
-.vk-card {
+.vk-card:not(:where(vk-card > *)) {
   background: var(--vk-color-surface);
   border: 1px solid var(--vk-color-border);
   border-radius: var(--vk-radius);

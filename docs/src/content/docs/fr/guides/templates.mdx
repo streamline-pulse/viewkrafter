@@ -1,0 +1,96 @@
+---
+title: "Écrire un écran"
+description: "Des écrans écrits en gabarits XML : ce qui est montré, répété, calculé et écouté, et la classe qui les porte."
+---
+
+import Screen from '../../../../components/Screen.astro'
+
+`viewkrafter-templates` dessine vos propres écrans, autour des vues ou sans elles. Un écran, c’est un **gabarit**, qui dit ce qui est montré, et une **classe**, qui tient ce qu’il montre et ce qu’il fait.
+
+```sh
+npm install @streamline-pulse/viewkrafter-templates
+```
+
+## Un premier écran
+
+<Screen owner="shop" />
+
+`<shop-basket></shop-basket>` dans n’importe quelle page l’affiche. C’est un élément ordinaire : aucun framework n’est nécessaire, et les styles de la page s’appliquent.
+
+Un gabarit se nomme `<propriétaire>.<nom>`. Le propriétaire est la partie de votre application à laquelle il appartient : une fonction, un module, une bibliothèque.
+
+## Ce que dit un gabarit
+
+| Ce qui est écrit | Ce que cela fait |
+|---|---|
+| `t-esc="expr"` | Dessine la valeur, comme du texte |
+| `t-out="expr"` | De même, et dessine en HTML ce que votre code a fait avec `markup(html)` |
+| `t-if`, `t-elif`, `t-else` | Dessine une seule branche |
+| `t-foreach="list" t-as="item" t-key="item.id"` | Répète, avec `item_index`, `item_first` et `item_last` |
+| `t-att-title="expr"` | Calcule un attribut ; `class` et `style` s’ajoutent à ceux qui sont écrits |
+| `t-attf-title="Commande {{ number }}"` | De même, à l’intérieur d’un texte |
+| `t-prop-value="expr"` | Donne une propriété telle quelle : une liste, un objet |
+| `t-on-click="handler"` | Écoute un événement ; ajoutez `.prevent`, `.stop` ou `.self` |
+| `t-model="state.name"` | Relie un champ à l’état |
+| `t-ref="field"` | Donne l’élément à la classe, dans `this.refs` |
+| `t-set="total" t-value="expr"` | Nomme une valeur pour la suite |
+| `t-call="shop.Line"` | Dessine un autre gabarit ici |
+| `t-slot="footer"` | Une place que le parent remplit avec `<t t-set-slot="footer">` |
+
+`<t>` ne dessine rien : il porte une condition ou une boucle sans ajouter d’élément.
+
+Un gabarit est du XML. Chaque balise se ferme, chaque attribut a une valeur, et `&` et `<` s’écrivent `&amp;` et `&lt;` dans une expression.
+
+## Les expressions
+
+Une expression lit d’abord les noms du gabarit, `item` dans une boucle, puis ceux de la classe. Elle connaît les chemins, les appels, `?.`, `??`, les comparaisons, les calculs, les flèches, les listes, les objets, `` `texte ${value}` `` et les affectations, avec `Math`, `JSON`, `Number`, `String`, `Array`, `Date` et `Object.keys`.
+
+```xml
+<p t-if="order.lines.length &gt; 10" t-esc="`${order.lines.length} lignes`"/>
+<button t-on-click="() => state.open = !state.open">Détails</button>
+```
+
+Rien ne passe par `eval` : une expression n’atteint ni la fenêtre ni la page, et ce que contiennent vos données est toujours dessiné comme du texte. Les écrans marchent sous une politique de sécurité stricte.
+
+## Un écran dans un autre
+
+Sur la balise d’un composant, les attributs sont des expressions, et deviennent ses `props` :
+
+```xml
+<shop-row t-foreach="rows" t-as="row" t-key="row.id" item="row" compact="true" t-on-removed="reload"/>
+```
+
+`class`, `style`, `id`, `slot`, `aria-*` et `data-*` restent de simples attributs. La classe lit `this.props.item`, et prévient son parent avec `this.trigger('removed', detail)`.
+
+[Les composants du kit](../../kit/) s’emploient de la même façon.
+
+## Charger et agir
+
+```ts
+class Orders extends Component {
+  static override template = 'shop.Orders'
+  // Chargé au départ, puis à chaque `reload()`.
+  orders = this.useResource(() => this.env.rpc('GET', '/orders'))
+  // Une fois à la fois, avec une question avant, et l’échec dit à la personne.
+  cancel = this.useAction((order) => this.env.rpc('DELETE', `/orders/${order.id}`), {
+    confirm: (order) => `Annuler la commande ${order.number} ?`,
+    done: 'Commande annulée',
+    reload: [this.orders],
+  })
+}
+```
+
+```xml
+<p t-if="orders.loading">Chargement…</p>
+<p t-elif="orders.error" t-esc="orders.error"/>
+<button t-on-click="cancel.run(order)" t-att-disabled="cancel.busy">Annuler la commande</button>
+```
+
+`this.env` est l’hôte : les services que votre application donne à ses écrans, les appels au serveur, les pages, les messages, les langues. [Hôte et textes](../../kit/host/) en donne la liste.
+
+Un composant a aussi `setup`, `willStart`, attendu avant le premier dessin, `mounted`, `patched`, `willUpdateProps` et `willUnmount`.
+
+## Pour continuer
+
+- [Changer l’écran d’un autre](../changes/) : un module ajoute à un écran sans toucher à son fichier.
+- [Vérifier vos écrans](../check/) : les erreurs, avec le fichier et la ligne, avant d’ouvrir la page.

@@ -1,0 +1,4 @@
+<!-- An extension with a mistake: what it reads does not exist. The row is drawn without it. -->
+<t t-inherit="tools.Row">
+  <xpath expr="//strong" position="before"><em t-esc="props.tool.label.color.name()"/></xpath>
+</t>

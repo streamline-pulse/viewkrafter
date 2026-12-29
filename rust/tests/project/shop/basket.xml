@@ -1,0 +1,16 @@
+<templates>
+  <t t-name="shop.Basket">
+    <h1 t-esc="title"/>
+    <shop-row t-foreach="rows" t-as="row" t-key="row.id" itm="row" t-on-remove="drop(row)"/>
+    <vk-button text="'Order'" varient="'outline'" t-on-click="order"/>
+    <p t-esc="rows.lenght +"/>
+    <shop-total amount="total"/>
+  </t>
+
+  <p t-name="shop.Row" t-esc="props.item.name"/>
+
+  <p t-name="shop.Total">
+    <t t-call="shop.Mony"/>
+  </p>
+  <t t-name="shop.Money"/>
+</templates>

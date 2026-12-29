@@ -1,0 +1,22 @@
+---
+title: "Dialog"
+description: "A window, for what must be finished or left before going on."
+---
+
+import KitExample from '../../../../components/KitExample.astro'
+import KitReference from '../../../../components/KitReference.astro'
+
+`vk-dialog` lies in the middle of the page. The page says when it is `open`, and closes it when it hears `close`.
+
+<KitExample name="dialog" />
+
+- The keyboard enters the window as it opens, turns inside it with Tab, and goes back to where it was.
+- `autofocus` on a field gives it the keyboard first.
+- A long content scrolls between the title and the buttons, which stay in sight.
+- The second click of a double click does not close what the first one opened.
+
+To read a record beside its list, take [`vk-sheet`](../sheet/).
+
+## Reference
+
+<KitReference name="dialog" />

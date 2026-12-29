@@ -1,5 +1,7 @@
 #![doc = include_str!("../README.md")]
 
+#[cfg(feature = "templates")]
+pub mod templates;
 mod validate;
 
 pub use validate::{spec_field_refs, validate_view, SUPPORTED_VERSION};

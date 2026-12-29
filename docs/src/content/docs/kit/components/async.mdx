@@ -1,0 +1,17 @@
+---
+title: "Loaded data"
+description: "What stands around data that comes from the server."
+---
+
+import KitExample from '../../../../components/KitExample.astro'
+import KitReference from '../../../../components/KitReference.astro'
+
+`vk-async` takes a resource, made with `useResource`, and draws the right thing: bars while it comes, a failure with « Try again », nothing found, or what you put inside. A later reload keeps what is on the screen.
+
+<KitExample name="async" />
+
+What it holds is drawn only once the data is there: it may read `parts.value` without a check.
+
+## Reference
+
+<KitReference name="async" />

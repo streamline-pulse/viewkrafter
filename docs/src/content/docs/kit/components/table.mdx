@@ -1,0 +1,46 @@
+---
+title: "Table"
+description: "Rows and columns: sorted, by pages, each row opening something."
+---
+
+import KitExample from '../../../../components/KitExample.astro'
+import KitReference from '../../../../components/KitReference.astro'
+
+`vk-table` takes its `columns` and its `rows`. It sorts and cuts the pages itself, or leaves both to the server.
+
+<KitExample name="table" />
+
+## Columns
+
+| Member | What it says |
+|---|---|
+| `key` | The value: a name of the row, or a path, `client.name` |
+| `label` | The heading |
+| `type` | How the value is written: `date`, `datetime`, `number`, `money`, `bytes`, `ago`, `span`, `status` |
+| `sortable` | The heading sorts |
+| `align` | `'end'` for figures |
+| `slot` | The page draws the cell, with the slot `cell` |
+| `value`, `format` | Functions: the value of a row, then its text |
+| `style`, `decimals`, `currency`, `kind` | Details of the type: the style of a date, the decimals of a number, the name that holds the currency, the kind of a status |
+| `mono`, `width` | Figures that line up; the width of the column |
+
+Dates, numbers and amounts are written in the language of the person. A type of your own goes to the registry `fields`:
+
+```ts
+import { registry } from '@streamline-pulse/viewkrafter-templates'
+import type { Formatter } from '@streamline-pulse/viewkrafter-kit'
+
+registry<Formatter>('fields').add('distance', (value) => `${value} km`)
+```
+
+## When the server sorts and cuts
+
+Give `sortable="'server'"`, `sort`, `desc`, `page` and `total`, and hear `sort` and `page`: the rows are then shown as they are given.
+
+## From the keyboard
+
+Tab reaches the headings, then each row that opens; Enter opens it. A link or a button inside a cell works for itself, without opening the row. A table wider than its place scrolls, with the arrows too.
+
+## Reference
+
+<KitReference name="table" />
