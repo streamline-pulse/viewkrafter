@@ -16,7 +16,7 @@
     },
     "docs": {
       "name": "viewkrafter-docs",
-      "version": "0.0.0",
+      "version": "0.0.1",
       "dependencies": {
         "@astrojs/starlight": "^0.41.4",
         "@fontsource-variable/instrument-sans": "^5.2.8",
@@ -35,7 +35,7 @@
     },
     "packages/core": {
       "name": "@streamline-pulse/viewkrafter-core",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "dependencies": {
         "fast-json-patch": "catalog:",
       },
@@ -45,7 +45,7 @@
     },
     "packages/kit": {
       "name": "@streamline-pulse/viewkrafter-kit",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "dependencies": {
         "@streamline-pulse/viewkrafter-templates": "workspace:*",
         "lucide": "^1.86.0",
@@ -60,7 +60,7 @@
     },
     "packages/react": {
       "name": "@streamline-pulse/viewkrafter-react",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "dependencies": {
         "@stencil/react-output-target": "^1.6.1",
         "@streamline-pulse/viewkrafter-wc": "workspace:*",
@@ -76,7 +76,7 @@
     },
     "packages/templates": {
       "name": "@streamline-pulse/viewkrafter-templates",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "dependencies": {
         "lit-html": "^3.3.1",
       },
@@ -89,7 +89,7 @@
     },
     "packages/vue": {
       "name": "@streamline-pulse/viewkrafter-vue",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "dependencies": {
         "@stencil/vue-output-target": "^0.14.1",
         "@streamline-pulse/viewkrafter-wc": "workspace:*",
@@ -104,7 +104,7 @@
     },
     "packages/wc": {
       "name": "@streamline-pulse/viewkrafter-wc",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "dependencies": {
         "@streamline-pulse/viewkrafter-core": "workspace:*",
       },
