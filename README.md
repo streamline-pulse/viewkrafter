@@ -16,7 +16,9 @@ the application. The same spec is validated identically wherever it is stored or
 | TypeScript core | [`@streamline-pulse/viewkrafter-core`](packages/core) | Validation, queries, form composition, edits with undo/redo |
 | Web Components | [`@streamline-pulse/viewkrafter-wc`](packages/wc) | `vk-list`, `vk-kanban`, `vk-dashboard`, `vk-dashboard-builder`, `vk-form`, `vk-page` |
 | React, Vue | [`@streamline-pulse/viewkrafter-react`](packages/react), [`-vue`](packages/vue) | Generated from the Web Components |
-| Rust | [`viewkrafter`](rust) on crates.io | Spec validation |
+| Templates | [`@streamline-pulse/viewkrafter-templates`](packages/templates) | Screens written as XML templates, components, and changes between parts of an application |
+| Components | [`@streamline-pulse/viewkrafter-kit`](packages/kit) | Thirty components for work screens, drawn by the templates, and one theme of CSS variables |
+| Rust | [`viewkrafter`](rust) on crates.io | Spec validation, and `viewkrafter check` for screens written as templates |
 
 ## Usage
 
@@ -70,7 +72,8 @@ YALA Events, [Tilenya](https://tilenya.com) and [Streamline Pulse](https://strea
 
 [`parity/cases.json`](parity/cases.json) holds the specs every implementation is tested against, each
 with its expected verdict: `"ok"`, or the error codes it must produce. A rule changes in every
-implementation and in these cases at once.
+implementation and in these cases at once. [`parity/templates.json`](parity/templates.json) and
+[`parity/kit.json`](parity/kit.json) do the same for the templates, in TypeScript, in Rust and in real browsers.
 
 ## License
 

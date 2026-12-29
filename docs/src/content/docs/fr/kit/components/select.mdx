@@ -1,0 +1,27 @@
+---
+title: "Choix"
+description: "Un choix dans une liste, avec une recherche quand elle est longue."
+---
+
+import KitExample from '../../../../../components/KitExample.astro'
+import KitReference from '../../../../../components/KitReference.astro'
+
+`vk-select` montre ses choix au-dessus de tout le reste : une fenêtre ou un panneau qui défile ne les coupe pas. Au-delà de six choix, il a une recherche qui ignore les majuscules et les accents.
+
+<KitExample name="select" />
+
+## Au clavier
+
+| Touche | Ce qu’elle fait |
+|---|---|
+| Flèches | Ouvrent la liste, puis vont d’un choix à l’autre |
+| Lettres | Vont au choix qui commence ainsi, ou cherchent |
+| Début, Fin | Le premier et le dernier choix d’une liste courte |
+| Entrée | Choisit |
+| Échap | Ferme la liste, et elle seule |
+
+Pour deux ou trois choix toujours visibles, prenez [`vk-tabs`](../tabs/) avec `variant="'pill'"`, ou des cases.
+
+## Référence
+
+<KitReference name="select" />

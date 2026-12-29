@@ -1,0 +1,9 @@
+<templates>
+  <t t-inherit="shop.Row">
+    <xpath expr="//p" position="attributes"><attribute name="class" add="wide"/></xpath>
+  </t>
+
+  <t t-inherit="shop.Basket">
+    <xpath expr="//vk-buton" position="before"><p>A gift?</p></xpath>
+  </t>
+</templates>

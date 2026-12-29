@@ -1,0 +1,21 @@
+---
+title: "Help"
+description: "One sentence, and the page that says the rest."
+---
+
+import KitExample from '../../../../components/KitExample.astro'
+import KitReference from '../../../../components/KitReference.astro'
+
+`vk-help` stands under the title of a page. The host gives the address of the help pages, once:
+
+<KitExample name="help" />
+
+```ts
+createKitHost({ help: (page) => `https://help.example.com/${page}` })
+```
+
+The page opens in another tab: the work stays where it is. When the host has no page for this person, the sentence stands alone.
+
+## Reference
+
+<KitReference name="help" />

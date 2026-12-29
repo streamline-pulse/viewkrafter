@@ -146,6 +146,20 @@ const choose = new MutationObserver(() => {
 })
 choose.observe(builder, { childList: true, subtree: true })
 
+// The components, brought when the page comes near them.
+const parts = byId('parts')
+const near = new IntersectionObserver(
+  async ([seen]) => {
+    if (!seen.isIntersecting) return
+    near.disconnect()
+    const [{ setUpGallery }, { defineSpecimen }] = await Promise.all([import('../../../packages/kit/gallery/host.ts'), import('../../../packages/kit/gallery/index.ts'), import('./kit-theme')])
+    setUpGallery()
+    for (const part of parts.querySelectorAll<HTMLElement>('[data-part]')) part.replaceChildren(document.createElement(defineSpecimen(part.dataset.part!, lang)))
+  },
+  { rootMargin: '600px' },
+)
+near.observe(parts)
+
 tabs('install', (chosen) => {
   for (const panel of document.querySelectorAll<HTMLElement>('[data-panel]')) panel.hidden = panel.dataset.panel !== chosen
 })

@@ -1,0 +1,75 @@
+{
+  "name": "@streamline-pulse/viewkrafter-templates",
+  "version": "0.6.0",
+  "description": "Screens written as XML templates: safe expressions without eval, components, tracked state, and changes between parts of an application that never break a page",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "sideEffects": false,
+  "keywords": [
+    "templates",
+    "web-components",
+    "xpath",
+    "extensions",
+    "reactive",
+    "csp",
+    "lit-html"
+  ],
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc -p . && tsc -p tsconfig.dist.json",
+    "prepublishOnly": "cp ../../LICENSE . && bun run build",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "bun test --isolate && bun run typecheck",
+    "example": "bun example/server.ts",
+    "size": "bun scripts/size.ts"
+  },
+  "dependencies": {
+    "lit-html": "^3.3.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.14",
+    "@types/jsdom": "^21.1.7",
+    "jsdom": "^26.1.0",
+    "typescript": "catalog:"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./expressions": {
+      "types": "./dist/expressions.d.ts",
+      "import": "./dist/expressions.js"
+    },
+    "./reactive": {
+      "types": "./dist/reactive.d.ts",
+      "import": "./dist/reactive.js"
+    },
+    "./store": {
+      "types": "./dist/store.d.ts",
+      "import": "./dist/store.js"
+    },
+    "./host": {
+      "types": "./dist/host.d.ts",
+      "import": "./dist/host.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/streamline-pulse/viewkrafter.git",
+    "directory": "packages/templates"
+  },
+  "homepage": "https://github.com/streamline-pulse/viewkrafter/tree/main/packages/templates#readme",
+  "bugs": {
+    "url": "https://github.com/streamline-pulse/viewkrafter/issues"
+  }
+}

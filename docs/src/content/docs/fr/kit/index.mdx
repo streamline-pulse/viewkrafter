@@ -1,0 +1,89 @@
+---
+title: "Les composants"
+description: "Trente composants pour les écrans de travail, seuls ou à côté des vues : tableaux, fenêtres, choix, champs, statuts."
+---
+
+import KitExample from '../../../../components/KitExample.astro'
+
+`viewkrafter-kit` contient les pièces d’un écran de travail, à côté des vues : boutons, tableaux, fenêtres, panneaux de côté, choix, champs, statuts, messages. Ce sont des Web Components dessinés depuis des gabarits, avec un seul thème, le clavier et les lecteurs d’écran pris en compte, et leurs textes en français et en anglais.
+
+<KitExample name="table" />
+
+## Installer
+
+```sh
+npm install @streamline-pulse/viewkrafter-kit @streamline-pulse/viewkrafter-templates
+```
+
+## Un premier écran
+
+Un écran est un gabarit et une classe. Le gabarit emploie les composants par leur nom ; la classe tient ce qu’ils montrent et ce qu’ils font.
+
+```ts title="app.ts"
+import { addTemplates, Component, configure, define } from '@streamline-pulse/viewkrafter-templates'
+import { createKitHost, defineKit } from '@streamline-pulse/viewkrafter-kit'
+
+configure({ host: createKitHost({ baseUrl: '/api' }) })
+defineKit()
+
+addTemplates('shop', `
+  <t t-name="shop.Repairs">
+    <vk-async of="repairs">
+      <vk-table label="'Réparations'" columns="columns" rows="repairs.value" clickable="true" t-on-open="(ev) => env.navigate('/repairs/' + ev.detail.id)"/>
+    </vk-async>
+  </t>`)
+
+class Repairs extends Component {
+  static override template = 'shop.Repairs'
+  columns = [
+    { key: 'bike', label: 'Vélo', sortable: true },
+    { key: 'status', label: 'Statut', type: 'status' },
+  ]
+  repairs = this.useResource(() => this.env.rpc('GET', '/repairs'))
+}
+
+define('shop-repairs', Repairs)
+```
+
+```html title="index.html"
+<shop-repairs></shop-repairs>
+```
+
+Sur la balise d’un composant, ce qui est écrit est une expression : `text="'Enregistrer'"` donne le mot, `text="label"` donne ce que la classe tient sous ce nom. `class`, `style`, `id`, `aria-*` et `data-*` restent de simples attributs. Le [guide des gabarits](../guides/templates/) dit tout ce qu’ils savent faire.
+
+## Seulement quelques-uns
+
+`defineKit()` les apporte tous. Une page qui en veut peu ne télécharge que ceux-là, avec ce qui sert à les dessiner :
+
+```ts
+import { Button, definePieces, Table } from '@streamline-pulse/viewkrafter-kit'
+
+definePieces([Button, Table])
+```
+
+## Depuis votre propre code
+
+Les composants sont des éléments ordinaires. Sans gabarit, donnez leurs `props` et écoutez leurs événements :
+
+```ts
+const table = document.createElement('vk-table')
+table.props = { label: 'Réparations', columns, rows, clickable: true }
+table.addEventListener('open', (event) => show(event.detail))
+document.body.append(table)
+```
+
+## Les styles
+
+Ils viennent avec les composants : rien à importer. Si votre page préfère charger le fichier elle-même :
+
+```ts
+import '@streamline-pulse/viewkrafter-kit/styles.css'
+
+defineKit({ styles: false })
+```
+
+## Pour continuer
+
+- [Thème](./theme/) : vos couleurs, en clair et en sombre.
+- [Hôte et textes](./host/) : le serveur, les pages, les langues.
+- [Clavier et accessibilité](./accessibility/) : ce qui est fait pour vous, et ce qui vous revient.

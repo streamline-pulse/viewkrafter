@@ -1,0 +1,44 @@
+<templates>
+  <t t-name="shop.Page">
+    <header class="top">
+      <h1 t-esc="t('title')"/>
+      <vk-button variant="'ghost'" size="'sm'" text="t('language')" t-on-click="switchLanguage"/>
+      <vk-button variant="'ghost'" size="'sm'" icon="'sun-moon'" label="t('theme')" t-on-click="switchTheme"/>
+    </header>
+    <main>
+      <section class="figures" t-att-aria-label="t('figures')">
+        <vk-stat label="t('under-way')" value="count('running')" icon="'wrench'"/>
+        <vk-stat label="t('waiting')" value="count('waiting')" icon="'package'" tone="'warning'"/>
+        <vk-stat label="t('ready')" value="count('ready')" icon="'bike'" tone="'success'"/>
+      </section>
+      <vk-tabs label="t('repairs')" items="tabs()" active="state.tab" t-on-change="(ev) => state.tab = ev.detail"/>
+      <div class="tools">
+        <vk-search value="state.sought" placeholder="t('search')" t-on-search="(ev) => state.sought = ev.detail"/>
+        <vk-create text="t('new')" description="t('new-hint')" submit="t('take-in')" action="take" disabled="!state.bike.trim() || !state.owner.trim()">
+          <vk-field label="t('bike')" required="true"><input class="vk-input" t-model="state.bike" autocomplete="off" autofocus=""/></vk-field>
+          <vk-field label="t('owner')" required="true"><input class="vk-input" t-model="state.owner" autocomplete="off"/></vk-field>
+          <vk-field label="t('mechanic')"><vk-select options="mechanics" value="state.mechanic" clearable="true" t-on-change="(ev) => state.mechanic = ev.detail"/></vk-field>
+        </vk-create>
+      </div>
+      <vk-async of="repairs" lines="5">
+        <vk-table label="t('repairs')" columns="columns()" rows="shown()" page-size="6" clickable="true" selected="state.opened" empty="t('none')" empty-hint="t('none-hint')" empty-icon="'bike'" t-on-open="(ev) => state.opened = ev.detail.id"/>
+      </vk-async>
+    </main>
+    <vk-sheet open="Boolean(opened())" title="opened()?.bike" description="opened() ? t('left-by', opened()) : ''" t-on-close="() => state.opened = 0">
+      <t t-if="opened()">
+        <div class="vk-stack">
+          <dl class="vk-dl">
+            <dt t-esc="t('status')"/><dd><vk-status value="opened().status" kind="'repair'"/></dd>
+            <dt t-esc="t('mechanic')"/><dd t-esc="opened().mechanic || '—'"/>
+            <dt t-esc="t('number')"/><dd><vk-copy value="opened().number"/></dd>
+          </dl>
+          <vk-timeline label="t('story')" items="story()"/>
+        </div>
+      </t>
+      <t t-set-slot="footer">
+        <vk-button variant="'ghost'" text="t('remove')" action="discard" args="[opened()]"/>
+        <vk-button t-if="opened()?.status !== 'ready'" text="t('finish')" icon="'check'" action="finish" args="[opened()]"/>
+      </t>
+    </vk-sheet>
+  </t>
+</templates>

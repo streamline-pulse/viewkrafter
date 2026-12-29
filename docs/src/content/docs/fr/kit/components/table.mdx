@@ -1,0 +1,46 @@
+---
+title: "Tableau"
+description: "Des lignes et des colonnes : triées, par pages, chaque ligne pouvant s’ouvrir."
+---
+
+import KitExample from '../../../../../components/KitExample.astro'
+import KitReference from '../../../../../components/KitReference.astro'
+
+`vk-table` prend ses `columns` et ses `rows`. Il trie et coupe les pages lui-même, ou laisse les deux au serveur.
+
+<KitExample name="table" />
+
+## Les colonnes
+
+| Membre | Ce qu’il dit |
+|---|---|
+| `key` | La valeur : un nom de la ligne, ou un chemin, `client.name` |
+| `label` | L’en-tête |
+| `type` | Comment la valeur s’écrit : `date`, `datetime`, `number`, `money`, `bytes`, `ago`, `span`, `status` |
+| `sortable` | L’en-tête trie |
+| `align` | `'end'` pour les chiffres |
+| `slot` | La page dessine la case, avec l’emplacement `cell` |
+| `value`, `format` | Des fonctions : la valeur d’une ligne, puis son texte |
+| `style`, `decimals`, `currency`, `kind` | Les détails du type : le style d’une date, les décimales d’un nombre, le nom qui contient la devise, le genre d’un statut |
+| `mono`, `width` | Des chiffres alignés ; la largeur de la colonne |
+
+Les dates, les nombres et les montants s’écrivent dans la langue de la personne. Un type à vous va dans le registre `fields` :
+
+```ts
+import { registry } from '@streamline-pulse/viewkrafter-templates'
+import type { Formatter } from '@streamline-pulse/viewkrafter-kit'
+
+registry<Formatter>('fields').add('distance', (value) => `${value} km`)
+```
+
+## Quand le serveur trie et coupe
+
+Donnez `sortable="'server'"`, `sort`, `desc`, `page` et `total`, et écoutez `sort` et `page` : les lignes se montrent alors comme elles sont données.
+
+## Au clavier
+
+Tab va aux en-têtes, puis à chaque ligne qui s’ouvre ; Entrée l’ouvre. Un lien ou un bouton dans une case agit pour lui-même, sans ouvrir la ligne. Un tableau plus large que sa place défile, avec les flèches aussi.
+
+## Référence
+
+<KitReference name="table" />

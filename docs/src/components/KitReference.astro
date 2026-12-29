@@ -1,0 +1,55 @@
+---
+import { reference } from '../../../packages/kit/gallery/reference.ts'
+
+interface Props {
+  /** A component of the kit, without its prefix. */
+  name: string
+}
+
+const { name } = Astro.props
+const french = Astro.currentLocale === 'fr'
+const say = (en: string, fr: string) => (french ? fr : en)
+const { props, events, slots } = reference[name]
+
+/** Between backquotes, code. */
+const written = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/`([^`]+)`/g, '<code>$1</code>')
+const words = ([en, fr]: readonly string[]) => written(say(en, fr))
+const parts = [
+  { title: say('Properties', 'Propriétés'), heads: [say('Name', 'Nom'), 'Type', say('What it does', 'Ce qu’elle fait')], rows: Object.entries(props ?? {}).map(([key, [type, ...text]]) => [key, type, words(text)]) },
+  { title: say('Events', 'Événements'), heads: [say('Name', 'Nom'), '`ev.detail`', say('When', 'Quand')], rows: Object.entries(events ?? {}).map(([key, [type, ...text]]) => [key, type, words(text)]) },
+  { title: say('Slots', 'Emplacements'), heads: [say('Name', 'Nom'), say('What goes there', 'Ce qui y va')], rows: Object.entries(slots ?? {}).map(([key, text]) => [key, words(text)]) },
+].filter((part) => part.rows.length)
+---
+
+{
+  parts.map(({ title, heads, rows }) => (
+    <table>
+      <caption>{title}</caption>
+      <thead>
+        <tr>{heads.map((head) => <th scope="col" set:html={written(head)} />)}</tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            <th scope="row"><code>{row[0]}</code></th>
+            {row.length === 3 && <td>{row[1] === '—' ? '—' : <code>{row[1]}</code>}</td>}
+            <td set:html={row.at(-1)} />
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  ))
+}
+
+<style>
+  caption {
+    padding: 0.5rem 0;
+    text-align: start;
+    font-weight: 600;
+  }
+  tbody th {
+    text-align: start;
+    vertical-align: baseline;
+    font-weight: inherit;
+  }
+</style>

@@ -1,0 +1,26 @@
+---
+title: "Réglage"
+description: "Un réglage, dessiné depuis ce qui le déclare."
+---
+
+import KitExample from '../../../../../components/KitExample.astro'
+import KitReference from '../../../../../components/KitReference.astro'
+
+Les réglages forment souvent une liste qui grandit. `vk-setting` dessine chacun depuis sa déclaration : un nouveau réglage ne demande pas de nouvel écran.
+
+<KitExample name="setting" />
+
+| `type` | Ce qu’il dessine |
+|---|---|
+| `text`, `longtext` | Un champ, d’une ligne ou de plusieurs |
+| `integer`, `float` | Un nombre, avec une virgule ou un point ; ce qui est écrit reste écrit |
+| `boolean` | Une case à cocher |
+| `enum` | Un [`vk-select`](../select/) de ses `options` |
+| `secret` | Un champ caché. `set` dit qu’une valeur est enregistrée ; elle ne se montre jamais |
+| tous, avec `localized` | [`vk-texts`](../texts/) |
+
+La page tient les valeurs et les enregistre : `change` donne la nouvelle.
+
+## Référence
+
+<KitReference name="setting" />

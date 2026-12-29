@@ -1,0 +1,59 @@
+---
+title: "Theme"
+description: "Your colours, corners and letters in a few CSS variables, light and dark, without touching the code."
+---
+
+import KitTheme from '../../../components/KitTheme.astro'
+
+The components start neutral. One colour is enough to make them yours: the hover, the chosen element, the soft backgrounds and the text on a button all follow from it.
+
+<KitTheme />
+
+## The variables
+
+Set them on the page, or on any part of it. The [views](../../guides/theming/) read the same ones.
+
+| Variable | Where it shows |
+|---|---|
+| `--vk-color-primary` | Main buttons, what is chosen, the focus |
+| `--vk-color-surface`, `--vk-color-page` | Cards, tables and windows; what lies behind them |
+| `--vk-color-text`, `--vk-color-muted` | Texts, and secondary texts |
+| `--vk-color-border`, `--vk-color-control` | Lines; the edge of fields and buttons |
+| `--vk-color-danger`, `-success`, `-warning`, `-info` | Failures, successes, warnings, information |
+| `--vk-color-accent` | Small marks; the main colour when not said |
+| `--vk-color-ring` | The outline of what has the keyboard |
+| `--vk-radius` | Corners, small and large ones with it |
+| `--vk-font`, `--vk-font-size` | Letters and their size |
+| `--vk-control`, `--vk-control-sm` | The height of fields and buttons; larger by themselves under a finger |
+| `--vk-shadow`, `--vk-color-veil` | The shadow of windows, and what covers the page behind them |
+| `--vk-layer` | How high windows lie, `50` when not said. A part of the page with `isolation` or `transform` keeps its windows within itself |
+
+What follows from a colour can be set as well: `--vk-color-hover`, `--vk-color-selected`, `--vk-color-subtle`, `--vk-color-primary-hover`, `--vk-color-danger-soft`, `--vk-color-danger-ink`…
+
+The text on a main button is black or white, whichever reads on your colour. `--vk-color-on-primary` replaces it.
+
+## Light and dark
+
+| On the page, or on a part of it | What it shows |
+|---|---|
+| nothing | Light |
+| `data-vk-theme="dark"`, or the class `dark` | Dark |
+| `data-vk-theme="auto"` | What the system of the person asks for |
+| `data-vk-theme="light"`, or the class `light` | Light, even inside a dark page |
+
+A deep colour is hard to see on a dark page: give a lighter one there.
+
+```css
+:root {
+  --vk-color-primary: #1d5c74;
+}
+[data-vk-theme='dark'] {
+  --vk-color-primary: #8cc8de;
+}
+```
+
+With `auto`, write the dark colours in `@media (prefers-color-scheme: dark)` too.
+
+## Your own rules
+
+Nothing is hidden in a shadow root, and the theme never outweighs your rules: a plain selector is enough to change it. The classes of the kit also dress what you write yourself: `vk-input` for a field, `vk-stack` and `vk-row` to arrange, `vk-muted` for a secondary text, `vk-dl` for a list of names and values, `vk-prose` for a long text.

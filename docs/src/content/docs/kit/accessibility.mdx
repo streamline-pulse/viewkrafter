@@ -1,0 +1,24 @@
+---
+title: "Keyboard and accessibility"
+description: "What the components do for the keyboard, screen readers, contrasts and phones, and what stays with you."
+---
+
+Every component is used without a mouse, read by a screen reader, and seen in light, in dark and on a phone. Each one is tried this way in a browser, with the rules of WCAG 2.2 AA that a program can check.
+
+## What is done for you
+
+- **Keyboard.** Tab goes through everything that acts, with a visible outline. Arrows move inside tabs, lists and panes. Escape closes what is on top, and only that.
+- **Windows.** The keyboard enters them as they open, stays inside, and goes back to where it was. The page behind does not scroll.
+- **Names.** Labels, hints and errors are tied to their field. A button in progress says so; an error is said at once.
+- **Colours.** Texts keep a contrast of 4.5 to 1 at least with the colours of the kit. No state is told by colour alone: a status has its icon and its name, a chosen element its background and its mark for a screen reader.
+- **Movement.** Who asked their system for less of it sees none.
+- **Fingers.** Fields and buttons are 44 pixels high on a touch screen, small buttons 40, and a phone does not zoom in when a field is reached.
+- **Large letters.** With texts at 200 %, or on a screen 320 pixels wide, nothing is cut: wide tables scroll within their own frame.
+
+## What stays with you
+
+- Name what has no visible text: `label` on an icon alone, a table, tabs, a search.
+- Put each control in a [`vk-field`](../components/field/), with a true label. A `placeholder` is not one.
+- Choose colours that read. The text on a main button follows your colour; `--vk-color-muted` on `--vk-color-surface` is up to you.
+- Set `lang` on the page: a screen reader takes its voice from it, and the components their words.
+- Keep one main heading per page, and the others in order. Cards write theirs as `h3`; the slot `header` holds another.

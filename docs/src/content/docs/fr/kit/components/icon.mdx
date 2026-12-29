@@ -1,0 +1,24 @@
+---
+title: "Icône"
+description: "Un dessin connu par son nom."
+---
+
+import KitExample from '../../../../../components/KitExample.astro'
+import KitReference from '../../../../../components/KitReference.astro'
+
+Le kit n’apporte que les icônes qu’il dessine lui-même. Ajoutez les vôtres par leur nom, une fois, depuis [Lucide](https://lucide.dev/icons/) ou depuis tout dessin de la même forme : seules celles que vous ajoutez sont téléchargées.
+
+<KitExample name="icon" />
+
+```ts
+import { addIcons } from '@streamline-pulse/viewkrafter-kit'
+import { Bike, Wrench } from 'lucide'
+
+addIcons({ bike: Bike, wrench: Wrench })
+```
+
+Une icône à côté d’un texte reste muette pour un lecteur d’écran. Celle qui est seule a besoin d’un `label`.
+
+## Référence
+
+<KitReference name="icon" />

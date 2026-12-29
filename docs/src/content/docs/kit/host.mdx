@@ -1,0 +1,70 @@
+---
+title: "Host and texts"
+description: "What the components ask of your application: the server, the pages, the languages and the words."
+---
+
+The components know nothing of your application. What they need, they ask of the **host**, an object you give once. Everything in it has a default.
+
+```ts
+import { configure } from '@streamline-pulse/viewkrafter-templates'
+import { createKitHost } from '@streamline-pulse/viewkrafter-kit'
+
+configure({
+  host: createKitHost({
+    baseUrl: '/api',
+    navigate: (to) => router.push(to),
+    languages: () => [{ code: 'en', native: 'English' }, { code: 'fr', native: 'Français' }],
+    help: (page) => `https://help.example.com/${page}`,
+    messages: {
+      en: { 'kit.create': 'Add' },
+      fr: { 'kit.create': 'Ajouter' },
+    },
+  }),
+})
+```
+
+| Service | Who asks for it | Without it |
+|---|---|---|
+| `navigate(to)` | Links of buttons and of the breadcrumb | The address bar |
+| `confirm(question)` | Actions that ask first | A window of the kit |
+| `notify(message)` | What is said after an action | A short message at the bottom |
+| `locale` | Texts, dates, numbers, amounts | The `lang` of the page |
+| `t(key, vars)` | The words of the components | English or French |
+| `languages()` | [`vk-texts`](../components/texts/) and [`vk-setting`](../components/setting/) | One field, in the language of the person |
+| `help(page)` | [`vk-help`](../components/help/) | No link |
+
+`rpc`, `onLive` and the others serve your own screens: the components never call a server by themselves.
+
+## The words
+
+The components speak English and French. Any word is replaced under its key, for one language or for several, and another language is added the same way:
+
+```ts
+createKitHost({
+  messages: { es: { 'kit.cancel': 'Cancelar', 'kit.close': 'Cerrar' } },
+})
+```
+
+`messages`, exported by the package, holds them all with their keys. A word that is missing is said in English.
+
+After the language of the page changes, call `redraw()` of `viewkrafter-templates`: every screen is drawn again, with what is being typed left in place.
+
+## Another prefix
+
+The names of elements, classes and variables begin with `vk-`. Choose yours before the first component is defined:
+
+```ts
+configure({ prefix: 'shop', host })
+defineKit()
+```
+
+`<vk-button>` becomes `<shop-button>`, and `--vk-color-primary` becomes `--shop-color-primary`. Templates written with `vk-` keep working: pass them through `withPrefix`. The attribute `data-vk-theme` keeps its name.
+
+## Under a strict security policy
+
+No code is ever evaluated from a text, and no style is written inline in the HTML. The components run under this policy, which the example of the package serves:
+
+```text
+script-src 'self'; style-src 'self'; require-trusted-types-for 'script';
+trusted-types lit-html viewkrafter
+```

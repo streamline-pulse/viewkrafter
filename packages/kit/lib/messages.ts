@@ -1,0 +1,113 @@
+/** The texts of the kit. A host replaces any of them under the same key, and adds other languages. */
+
+import { format, type Host } from '@streamline-pulse/viewkrafter-templates'
+
+export const messages: Record<string, Record<string, string>> = {
+  en: {
+    'kit.breadcrumb': 'Breadcrumb',
+    'kit.cancel': 'Cancel',
+    'kit.cannot-copy': 'It could not be copied.',
+    'kit.choose': 'Choose…',
+    'kit.close': 'Close',
+    'kit.confirm': 'Confirm',
+    'kit.copied': 'Copied',
+    'kit.copy': 'Copy',
+    'kit.count': '{n, plural, one {# item} other {# items}}',
+    'kit.create': 'Create',
+    'kit.drop-file': 'Drop a file or click to choose',
+    'kit.full-screen': 'Full screen',
+    'kit.hide-panel': 'Hide the panel',
+    'kit.learn-more': 'Learn more',
+    'kit.leave-full-screen': 'Leave full screen',
+    'kit.loading': 'Loading…',
+    'kit.next': 'Next',
+    'kit.no-result': 'No result',
+    'kit.none': 'None',
+    'kit.nothing-here': 'Nothing here',
+    'kit.page': 'Page {page} of {pages}',
+    'kit.pages': 'Pages',
+    'kit.previous': 'Previous',
+    'kit.remove-file': 'Remove the file',
+    'kit.resize-panel': 'Resize the panel',
+    'kit.retry': 'Try again',
+    'kit.search': 'Search…',
+    'kit.show-panel': 'Show the panel',
+    'kit.value-stored': 'A value is stored; type another one to replace it.',
+    'kit.wrong-file': 'This file cannot be used here. Expected: {accept}.',
+    'kit.status.aborted': 'Aborted',
+    'kit.status.active': 'Active',
+    'kit.status.cancelled': 'Cancelled',
+    'kit.status.completed': 'Completed',
+    'kit.status.done': 'Done',
+    'kit.status.draft': 'Draft',
+    'kit.status.failed': 'Failed',
+    'kit.status.in_progress': 'In progress',
+    'kit.status.open': 'To do',
+    'kit.status.paid': 'Paid',
+    'kit.status.pending': 'Pending',
+    'kit.status.rejected': 'Rejected',
+    'kit.status.running': 'In progress',
+    'kit.status.skipped': 'Skipped',
+    'kit.status.waiting': 'Waiting',
+  },
+  fr: {
+    'kit.breadcrumb': 'Fil d’Ariane',
+    'kit.cancel': 'Annuler',
+    'kit.cannot-copy': 'La copie n’a pas marché.',
+    'kit.choose': 'Choisir…',
+    'kit.close': 'Fermer',
+    'kit.confirm': 'Confirmer',
+    'kit.copied': 'Copié',
+    'kit.copy': 'Copier',
+    'kit.count': '{n, plural, one {# élément} other {# éléments}}',
+    'kit.create': 'Créer',
+    'kit.drop-file': 'Déposer un fichier ou cliquer pour choisir',
+    'kit.full-screen': 'Mettre en plein écran',
+    'kit.hide-panel': 'Masquer le panneau',
+    'kit.learn-more': 'En savoir plus',
+    'kit.leave-full-screen': 'Quitter le plein écran',
+    'kit.loading': 'Chargement…',
+    'kit.next': 'Suivant',
+    'kit.no-result': 'Aucun résultat',
+    'kit.none': 'Aucun',
+    'kit.nothing-here': 'Aucun élément',
+    'kit.page': 'Page {page} sur {pages}',
+    'kit.pages': 'Pages',
+    'kit.previous': 'Précédent',
+    'kit.remove-file': 'Retirer le fichier',
+    'kit.resize-panel': 'Régler la largeur du panneau',
+    'kit.retry': 'Réessayer',
+    'kit.search': 'Rechercher…',
+    'kit.show-panel': 'Afficher le panneau',
+    'kit.value-stored': 'Une valeur est enregistrée ; écrivez-en une autre pour la remplacer.',
+    'kit.wrong-file': 'Ce fichier ne convient pas ici. Attendu : {accept}.',
+    'kit.status.aborted': 'Abandonné',
+    'kit.status.active': 'Actif',
+    'kit.status.cancelled': 'Annulé',
+    'kit.status.completed': 'Terminé',
+    'kit.status.done': 'Terminé',
+    'kit.status.draft': 'Brouillon',
+    'kit.status.failed': 'En échec',
+    'kit.status.in_progress': 'En cours',
+    'kit.status.open': 'À traiter',
+    'kit.status.paid': 'Payé',
+    'kit.status.pending': 'En attente',
+    'kit.status.rejected': 'Rejeté',
+    'kit.status.running': 'En cours',
+    'kit.status.skipped': 'Ignoré',
+    'kit.status.waiting': 'En attente',
+  },
+}
+
+/**
+ * A text of the kit in the language of the person. The host has the first word, under the key
+ * `kit.<name>`; the kit reads English and French by itself, and falls back to English.
+ */
+export function said(host: Host, name: string, vars: Record<string, unknown> = {}): string {
+  const key = `kit.${name}`
+  const own = host.t(key, vars)
+  if (own && own !== key) return own
+  const { locale } = host
+  const texts = messages[locale.split('-')[0].toLowerCase()] ?? messages.en
+  return format(locale, texts[key] ?? name, vars)
+}

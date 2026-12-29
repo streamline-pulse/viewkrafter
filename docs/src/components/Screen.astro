@@ -1,0 +1,27 @@
+---
+import { Code } from '@astrojs/starlight/components'
+
+interface Props {
+  /** The owner whose files are shown: `shop` for the basket, `gifts` for the same one changed. */
+  owner: 'shop' | 'gifts'
+}
+
+const { owner } = Astro.props
+const lang = Astro.currentLocale === 'fr' ? 'fr' : 'en'
+const files = import.meta.glob<string>('../screens/**/*.{xml,ts}', { query: '?raw', import: 'default', eager: true })
+const shown = (name: string) => files[`../screens/${lang}/${owner}/${name}`].trimEnd()
+---
+
+<div class="live live--screen not-content" data-screen={owner}></div>
+<Code code={shown('basket.xml')} lang="xml" title={`${owner}/basket.xml`} />
+<Code code={shown('basket.ts')} lang="ts" title={`${owner}/basket.ts`} />
+
+<script>
+  const lang = document.documentElement.lang === 'fr' ? 'fr' : 'en'
+  const files = import.meta.glob('../screens/**/*.ts')
+  const load = (owner: string) => files[`../screens/${lang}/${owner}/basket.ts`]()
+  const place = document.querySelector<HTMLElement>('[data-screen]')!
+  await load('shop')
+  if (place.dataset.screen === 'gifts') await load('gifts')
+  place.replaceChildren(document.createElement('shop-basket'))
+</script>

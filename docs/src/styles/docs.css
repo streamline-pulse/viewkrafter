@@ -83,3 +83,72 @@
     overflow-x: auto;
   }
 }
+.live--kit {
+  overflow: visible;
+}
+/* The windows of an example cover the whole page, its header and its menu included. */
+.main-pane:has(.vk-overlay, .vk-sheet-layer) {
+  isolation: auto;
+}
+/* The basket of the guides: plain elements, which the page draws as it likes. */
+.live--screen {
+  min-height: 11rem;
+}
+.live--screen form {
+  display: flex;
+  gap: 0.5rem;
+}
+.live--screen input:not([type='checkbox']) {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.6rem;
+  padding: 0 0.8rem;
+  border: 1px solid var(--sl-color-gray-3);
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.live--screen button {
+  min-height: 2.6rem;
+  padding: 0 1rem;
+  border: 1px solid var(--sl-color-gray-3);
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.live--screen form button:not(:disabled) {
+  border-color: var(--pri);
+  background: var(--pri);
+  color: var(--on);
+}
+.live--screen button:disabled {
+  color: var(--mut);
+  cursor: default;
+}
+.live--screen ul {
+  padding: 0;
+  margin: 1rem 0 0;
+  list-style: none;
+}
+.live--screen li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0;
+}
+.live--screen li + li {
+  border-top: 1px solid var(--line);
+}
+.live--screen li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.live--screen :is(p, label) {
+  display: block;
+  margin: 1rem 0 0;
+}

@@ -1,0 +1,70 @@
+---
+title: "Hôte et textes"
+description: "Ce que les composants demandent à votre application : le serveur, les pages, les langues et les mots."
+---
+
+Les composants ne savent rien de votre application. Ce dont ils ont besoin, ils le demandent à l’**hôte**, un objet que vous donnez une fois. Tout y a une valeur de départ.
+
+```ts
+import { configure } from '@streamline-pulse/viewkrafter-templates'
+import { createKitHost } from '@streamline-pulse/viewkrafter-kit'
+
+configure({
+  host: createKitHost({
+    baseUrl: '/api',
+    navigate: (to) => router.push(to),
+    languages: () => [{ code: 'en', native: 'English' }, { code: 'fr', native: 'Français' }],
+    help: (page) => `https://help.example.com/${page}`,
+    messages: {
+      en: { 'kit.create': 'Add' },
+      fr: { 'kit.create': 'Ajouter' },
+    },
+  }),
+})
+```
+
+| Service | Qui le demande | Sans lui |
+|---|---|---|
+| `navigate(to)` | Les liens des boutons et du fil d’Ariane | La barre d’adresse |
+| `confirm(question)` | Les actions qui demandent d’abord | Une fenêtre du kit |
+| `notify(message)` | Ce qui se dit après une action | Un court message en bas |
+| `locale` | Les textes, les dates, les nombres, les montants | Le `lang` de la page |
+| `t(key, vars)` | Les mots des composants | Le français ou l’anglais |
+| `languages()` | [`vk-texts`](../components/texts/) et [`vk-setting`](../components/setting/) | Un champ, dans la langue de la personne |
+| `help(page)` | [`vk-help`](../components/help/) | Pas de lien |
+
+`rpc`, `onLive` et les autres servent à vos propres écrans : les composants n’appellent jamais un serveur d’eux-mêmes.
+
+## Les mots
+
+Les composants parlent français et anglais. Chaque mot se remplace par sa clé, pour une langue ou pour plusieurs, et une autre langue s’ajoute de la même façon :
+
+```ts
+createKitHost({
+  messages: { es: { 'kit.cancel': 'Cancelar', 'kit.close': 'Cerrar' } },
+})
+```
+
+`messages`, que le paquet exporte, les contient tous avec leurs clés. Un mot qui manque est dit en anglais.
+
+Quand la langue de la page a changé, appelez `redraw()` de `viewkrafter-templates` : chaque écran est redessiné, et ce qui est en train d’être écrit reste en place.
+
+## Un autre préfixe
+
+Les noms des éléments, des classes et des variables commencent par `vk-`. Choisissez le vôtre avant de définir le premier composant :
+
+```ts
+configure({ prefix: 'shop', host })
+defineKit()
+```
+
+`<vk-button>` devient `<shop-button>`, et `--vk-color-primary` devient `--shop-color-primary`. Les gabarits écrits avec `vk-` marchent toujours : passez-les par `withPrefix`. L’attribut `data-vk-theme` garde son nom.
+
+## Avec une règle de sécurité stricte
+
+Aucun code n’est jamais évalué depuis un texte, et aucun style n’est écrit dans le HTML. Les composants marchent avec cette règle, que sert l’exemple du paquet :
+
+```text
+script-src 'self'; style-src 'self'; require-trusted-types-for 'script';
+trusted-types lit-html viewkrafter
+```

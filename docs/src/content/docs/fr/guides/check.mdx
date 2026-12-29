@@ -1,0 +1,121 @@
+---
+title: "Vérifier vos écrans"
+description: "viewkrafter check lit vos gabarits sans navigateur et dit chaque erreur avec son fichier et sa ligne."
+---
+
+Un mot faux dans un gabarit se voit quand quelqu’un ouvre la page. `viewkrafter check` le trouve avant, dans le terminal, sans navigateur :
+
+```sh
+cargo install viewkrafter --features cli
+viewkrafter check
+```
+
+```text
+shop/basket.xml:5:31: warning[unknown_property]: shop.Basket: <vk-button> has no property varient; the closest is variant
+shop/basket.xml:6:8: error[bad_expression]: shop.Basket: unexpected end of rows.length +
+gifts/basket.xml:7:12: error[no_match]: gifts changes shop.Basket: nothing matches //vk-buton; the closest is //vk-button
+2 errors, 1 warning (4 templates, 1 change)
+```
+
+La commande lit chaque fichier `.xml` qui contient des gabarits dans le dossier courant, ou les fichiers et dossiers que vous nommez. Ses messages sont en anglais.
+
+| Niveau | Ce qu’il veut dire |
+|---|---|
+| `error` | Le navigateur le refuse, ou laisse le changement de côté |
+| `warning` | Le navigateur le dessine, mais pas comme vous le vouliez |
+| `note` | Bon à savoir, ou la commande n’a pas pu juger |
+
+Le navigateur et la commande répondent la même chose : les mêmes cas, plus de mille, sont donnés aux deux.
+
+## Dans vos contrôles automatiques
+
+```sh
+viewkrafter check --strict
+```
+
+Le code de sortie est 0 quand tout va bien, 1 quand il y a une erreur, et 2 quand la vérification n’a pas pu se faire. Avec `--strict`, un avertissement compte comme une erreur. `--json` donne tout le rapport à un autre programme.
+
+## En dire plus sur votre projet
+
+Sans réglage, un fichier appartient au propriétaire que nomment ses gabarits, et les droits ne sont pas jugés. Pour en dire plus, mettez un `viewkrafter.json` là où vous lancez la commande :
+
+```json title="viewkrafter.json"
+{
+  "owners": {
+    "shop": "screens/shop",
+    "gifts": ["plugins/gifts", "plugins/cards.xml"]
+  },
+  "rights": { "gifts": ["shop"] },
+  "components": {
+    "shop-row": {
+      "template": "shop.Row",
+      "props": ["item", "compact"],
+      "events": ["removed"],
+      "slots": []
+    }
+  },
+  "protect": {
+    "shop": { "roots": ["shop.Page"], "keep": ["shop-exit"] }
+  }
+}
+```
+
+| Réglage | Ce qu’il dit |
+|---|---|
+| `owners` | Les fichiers et dossiers de chaque propriétaire, dans l’ordre où la page les ajoute |
+| `rights` | Qui peut changer les gabarits de qui, comme dans `configure({ rights })` |
+| `components` | Vos composants : ce qui est nommé est vérifié, ce qui est omis ne l’est pas. Un fichier au même contenu convient aussi, ou une liste de fichiers |
+| `protect` | Ce qui doit rester, comme dans `protect(owner, …)` |
+| `prefix` | Le début des noms, `vk` si rien n’est dit |
+| `hidingClasses` | Les classes de votre projet qui cachent un élément |
+| `kit` | `false` quand la page n’emploie pas [les composants du kit](../../kit/) |
+
+Les composants du kit sont déjà connus. Pour vérifier avec la version exacte que vous employez, donnez la description qu’elle apporte :
+
+```json
+{ "components": "node_modules/@streamline-pulse/viewkrafter-kit/dist/reference.json" }
+```
+
+Avec des fichiers ou des dossiers dans la commande, tout le projet est lu quand même, et seul ce qui est faux chez eux est dit.
+
+## Ce qu’elle trouve
+
+| Code | Ce qui ne va pas |
+|---|---|
+| `bad_file` | Le fichier n’est pas du XML correct |
+| `bad_name` | Un gabarit n’a pas de nom, ou porte celui d’un autre propriétaire |
+| `bad_template` | `t-else` sans `t-if`, des copies qui tournent en rond |
+| `bad_expression` | Une expression ne se lit pas, ou emploie un nom interdit |
+| `cannot_write` | Un gabarit ne peut pas écrire cela : un script, un `onclick`, une adresse qui exécute du code |
+| `no_template` | Aucun gabarit ne porte ce nom |
+| `no_match` | Un changement ne trouve rien à changer |
+| `bad_xpath`, `bad_change` | Le changement lui-même est mal écrit |
+| `no_right` | Le propriétaire n’a pas le droit de changer cet écran |
+| `protected`, `lacks` | Un élément protégé partirait, ou n’est pas toujours montré |
+| `unknown_component`, `unknown_property`, `unknown_event`, `unknown_slot` | Un nom qu’aucun composant ne porte, avec le plus proche |
+| `idle_word` | Un mot en `t-` qui ne fait rien |
+| `given_twice` | Deux gabarits portent le même nom |
+| `conflict` | Deux propriétaires changent la même chose |
+| `not_given` | Les gabarits de ce propriétaire n’étaient pas parmi les fichiers |
+
+Un nom que la classe n’a pas, `state.lenght` par exemple, n’est pas trouvé ici : la commande lit les gabarits, pas le code derrière eux.
+
+## Dans un programme Rust
+
+La même vérification est une fonction du crate, pour un serveur qui reçoit des écrans :
+
+```sh
+cargo add viewkrafter --features templates
+```
+
+```rust
+use viewkrafter::templates::{Settings, Templates};
+
+let mut screens = Templates::with_kit(Settings::default());
+screens.add("shop", "shop/basket.xml", &shop);
+screens.add("gifts", "gifts/basket.xml", &gifts);
+
+for finding in screens.check().findings {
+    println!("{finding}");
+}
+```

@@ -182,6 +182,28 @@ const description = say(
 
       <section class="sec next">
         <div class="w">
+          <h2 style="max-width: 20ch">{say('The rest of the screen, too.', 'Le reste de l’écran aussi.')}</h2>
+          <p class="lead">
+            {
+              say(
+                'Thirty components go around the views: tables, windows, fields, choices, statuses. They follow your colours, the keyboard and screen readers, in English and in French.',
+                'Trente composants entourent les vues : tableaux, fenêtres, champs, choix, statuts. Ils suivent vos couleurs, le clavier et les lecteurs d’écran, en français et en anglais.',
+              )
+            }
+          </p>
+          <div class="box parts" id="parts">
+            <div data-part="stat"></div>
+            <div data-part="table"></div>
+          </div>
+          <p class="links">
+            <a class="lk" href={`${base}kit/`}>{say('See the components', 'Voir les composants')}</a>
+            <a class="lk" href={`${base}guides/templates/`}>{say('Write your own screen', 'Écrire votre propre écran')}</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="sec next">
+        <div class="w">
           <h2 style="max-width: 22ch">{say('An error has the same name everywhere.', 'Une erreur porte le même nom partout.')}</h2>
           <p class="lead">
             {
