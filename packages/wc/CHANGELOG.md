@@ -1,5 +1,12 @@
 # @streamline-pulse/viewkrafter-wc
 
+## 0.7.0
+
+### Patch Changes
+
+- 1b4cd39: The stylesheet of the views leaves alone what `viewkrafter-kit` draws under the same class names, and `data-vk-theme="auto"` follows the system. `withPrefix` also changes selectors that match the start of a class, `[class^='vk-']`.
+  - @streamline-pulse/viewkrafter-core@0.7.0
+
 ## 0.6.0
 
 ### Minor Changes
