@@ -1,5 +1,12 @@
 # @streamline-pulse/viewkrafter-vue
 
+## 0.7.0
+
+### Patch Changes
+
+- Updated dependencies [1b4cd39]
+  - @streamline-pulse/viewkrafter-wc@0.7.0
+
 ## 0.6.0
 
 ### Minor Changes
