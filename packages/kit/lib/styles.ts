@@ -108,7 +108,7 @@ export const THEME = `
  * The views of `viewkrafter-wc` draw some elements under the same class names. `kitOnly` limits
  * a rule to what the kit draws, or the page itself writes, and leaves theirs alone.
  */
-const VIEWS = ['vk-list', 'vk-kanban', 'vk-dashboard', 'vk-dashboard-builder', 'vk-form', 'vk-page']
+const VIEWS = ['vk-list', 'vk-kanban', 'vk-dashboard', 'vk-dashboard-builder', 'vk-form']
 export const kitOnly = (within: string): string => `:where(${within}, :not(${VIEWS.map((view) => `${view} *`).join(', ')}))`
 
 /** What screens write by themselves with the kit: rows, stacks, fields, long texts. */

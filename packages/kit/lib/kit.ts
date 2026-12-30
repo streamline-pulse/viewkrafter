@@ -1,6 +1,6 @@
 /** What every component of the kit is made of, and how the ones a page asks for are put in place. */
 
-import { addTemplates, Component, define, prefixed, withPrefix, type ComponentClass, type Host } from '@streamline-pulse/viewkrafter-templates'
+import { addTemplates, Component, define, ownerOf, prefixed, withPrefix, type ComponentClass, type Host } from '@streamline-pulse/viewkrafter-templates'
 import { setUp } from './defaults.ts'
 import type { IconNode } from './icons.ts'
 import { said } from './messages.ts'
@@ -72,7 +72,7 @@ export function definePieces(pieces: readonly Piece[], options: KitOptions = {})
     definePieces(piece.uses, options)
     setUp(piece.icons)
     if (options.styles !== false) addRules(piece.css, prefixed(piece.piece))
-    addTemplates('kit', withPrefix(piece.xml))
+    addTemplates(ownerOf(piece.template), withPrefix(piece.xml))
     define(prefixed(piece.piece), piece)
   }
 }
