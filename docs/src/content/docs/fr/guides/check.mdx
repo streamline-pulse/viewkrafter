@@ -1,5 +1,5 @@
 ---
-title: "Vérifier vos écrans"
+title: "Vérifier vos écrans et vos documents"
 description: "viewkrafter check lit vos gabarits sans navigateur et dit chaque erreur avec son fichier et sa ligne."
 ---
 
@@ -78,6 +78,22 @@ Les composants du kit, ceux des pages et les vues sont déjà connus. Pour véri
 ```
 
 Avec des fichiers ou des dossiers dans la commande, tout le projet est lu quand même, et seul ce qui est faux chez eux est dit.
+
+## Vos documents
+
+Les [documents](../documents/) sont trouvés et vérifiés en même temps : un fichier dont la racine est `<document>`, les parties qu’il appelle et les changements qui le visent. Nommez-les quand leur dossier doit être lu comme des documents, quoi qu’il contienne :
+
+```json title="viewkrafter.json"
+{
+  "documents": { "shop": "documents/shop", "gifts": "plugins/gifts/documents" }
+}
+```
+
+```text
+shop/receipt.xml:9:13: error[bad_expression]: shop.receipt: in "amount(total)": amount is not a function of documents: number, currency, date…
+```
+
+`rights` dit qui peut changer les gabarits de qui, pour les documents comme pour les écrans. Une valeur que les données n’auront pas n’est pas trouvée ici : c’est le dessin qui la signale.
 
 ## Ce qu’elle trouve
 

@@ -1,0 +1,50 @@
+:root {
+  font: 15px/1.5 system-ui, sans-serif;
+  color: #1d2420;
+  background: #e9edea;
+}
+body {
+  margin: 0;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(20rem, 1fr) minmax(20rem, 1fr);
+  gap: 1.5rem;
+  height: 100vh;
+  box-sizing: border-box;
+  padding: 1.5rem;
+}
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-height: 0;
+}
+label {
+  font-weight: 600;
+}
+textarea {
+  flex: 1;
+  min-height: 8rem;
+  resize: none;
+  border: 1px solid #b9c4bd;
+  border-radius: 6px;
+  padding: 0.75rem;
+  font: 13px/1.5 ui-monospace, monospace;
+}
+output {
+  min-height: 3em;
+  white-space: pre-wrap;
+}
+.paper {
+  overflow: auto;
+}
+iframe {
+  box-shadow: 0 2px 14px rgb(0 0 0 / 0.16);
+}
+@media (max-width: 50rem) {
+  main {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+}

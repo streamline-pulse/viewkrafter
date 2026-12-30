@@ -333,3 +333,63 @@ fn what_cannot_be_checked_is_no_success() {
     let version = format!("viewkrafter {}\n", env!("CARGO_PKG_VERSION"));
     assert_eq!(run(&folder.0, &["--version"]).out, version);
 }
+
+#[test]
+fn documents_are_checked_beside_the_pages() {
+    let folder = Folder::new(
+        "documents",
+        &[
+            ("shop/basket.xml", r#"<t t-name="shop.Basket"><p/></t>"#),
+            (
+                "shop/receipt.xml",
+                "<document pagee=\"A5\">\n  <t t-call=\"shop.frame\"><p t-out=\"fetch(x)\"/></t>\n</document>",
+            ),
+            ("shop/frame.xml", r#"<t><main t-out="0"/><p t-iff="x"/></t>"#),
+            ("shop/other.xml", r#"<t><p t-iff="x"/></t>"#),
+            (
+                "gifts/receipt.xml",
+                r#"<t t-inherit="shop.receipt"><xpath expr="//main"/></t>"#,
+            ),
+            (
+                "viewkrafter.json",
+                r#"{ "documents": { "shop": ["shop/receipt.xml", "shop/frame.xml"] }, "rights": {} }"#,
+            ),
+        ],
+    );
+    let found = "\
+shop/frame.xml:1:24: error[idle_word]: shop.frame: t-iff is no directive of documents; the closest is t-if
+shop/receipt.xml:1:11: error[bad_template]: shop.receipt: <document> takes no attribute pagee
+shop/receipt.xml:2:29: error[bad_expression]: shop.receipt: in \"fetch(x)\": fetch is not a function of documents: ";
+    std::fs::rename(
+        folder.0.join("viewkrafter.json"),
+        folder.0.join("other.json"),
+    )
+    .unwrap();
+    let said = run(&folder.0, &["check"]);
+    let first = "gifts/receipt.xml:1:36: error[no_match]: gifts changes shop.receipt: nothing matches //main\n";
+    assert!(
+        said.out.starts_with(&format!("{first}{found}")),
+        "{}",
+        said.out
+    );
+    assert!(
+        said.out.ends_with("4 errors (3 templates, 1 change)\n"),
+        "{}",
+        said.out
+    );
+    assert_eq!(said.code, 1);
+    // What the settings list is read alone.
+    let said = run(&folder.0, &["check", "--config", "other.json"]);
+    assert!(
+        found.lines().all(|line| said.out.contains(line)),
+        "{}",
+        said.out
+    );
+    assert!(
+        said.out.ends_with("3 errors (2 templates, 0 changes)\n"),
+        "{}",
+        said.out
+    );
+    let said = run(&folder.0, &["check", "shop/basket.xml"]);
+    assert_eq!(said.out, "nothing wrong (1 template, 0 changes)\n");
+}

@@ -1,22 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
 
+- `viewkrafter check` (feature `cli`) checks what a project writes, without a browser: screens and documents written as
+  templates, pages in JSON (`*.page.json`) and what changes them (`*.changes.json`). Files that do not read, expressions,
+  changes without a target or without the right to be made, properties, events and slots no component has: each with its
+  file and its line, in text or in JSON.
+- `viewkrafter::templates` (feature `templates`) does the same in a program. Its `Source` reads a template and changes it at
+  one place, every other character kept.
+- `viewkrafter::documents` (feature `documents`) draws certificates, letters, receipts and invoices written as templates:
+  one page of HTML, with its size, its margins, its pictures, its amounts, its days and its QR codes. A value that is
+  missing stops the document and is named.
 - `validate_page` checks a whole page written in JSON, block by block, with the verdict of `validatePage` in JavaScript:
   same codes, same paths, same order. `page` replaces the view type `portal_page`, which knew only a route and kinds.
 - `changed_page` and `apply_changes` make the changes another part of the application asks for, by the names of the
   blocks, columns, actions, tabs or fields: whole or not at all.
-- `viewkrafter check` reads `*.page.json` and `*.changes.json` beside the templates, and knows the components of
-  `viewkrafter-pages` and the views templates may write (`vk-list`, `vk-form`…). `kinds` in `viewkrafter.json` names the
-  blocks of the application.
-
-## 0.5.0
-
-- `viewkrafter check` (feature `cli`) checks screens written as templates: files that do not read, expressions, changes
-  without a target or without the right to be made, properties, events and slots no component has, each with its file and
-  its line. In text or in JSON.
-- `viewkrafter::templates` (feature `templates`) does the same in a program.
-- Both are off by default: nothing changes for who only validates specs.
+- The features are off by default: nothing more to compile for who only validates views and pages. Rust 1.88 or later.
 
 ## 0.4.0
 

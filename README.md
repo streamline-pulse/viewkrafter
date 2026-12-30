@@ -19,7 +19,8 @@ the application. The same spec is validated identically wherever it is stored or
 | Templates | [`@streamline-pulse/viewkrafter-templates`](packages/templates) | Screens written as XML templates, components, and changes between parts of an application |
 | Components | [`@streamline-pulse/viewkrafter-kit`](packages/kit) | Thirty components for work screens, drawn by the templates, and one theme of CSS variables |
 | Pages | [`@streamline-pulse/viewkrafter-pages`](packages/pages) | A list, a record, steps, settings: whole, in JSON or in a template, and open to changes |
-| Rust | [`viewkrafter`](rust) on crates.io | Validation of specs and pages, and `viewkrafter check` for screens written as templates or in JSON |
+| Documents | [`@streamline-pulse/viewkrafter-documents`](packages/documents) | Certificates, letters and invoices written as templates, shown in the browser by the Rust engine compiled to WebAssembly |
+| Rust | [`viewkrafter`](rust) on crates.io | Validation of specs and pages, documents written as templates, and `viewkrafter check` for all that a project writes |
 
 ## Usage
 
@@ -76,6 +77,8 @@ with its expected verdict: `"ok"`, or the error codes it must produce. A rule ch
 implementation and in these cases at once. [`parity/templates.json`](parity/templates.json) and
 [`parity/kit.json`](parity/kit.json) do the same for the templates, in TypeScript, in Rust and in real browsers, and
 [`parity/pages.json`](parity/pages.json) for pages and their changes.
+[`parity/documents.json`](parity/documents.json) does it for the documents, in Rust and in WebAssembly, and lists where a document
+answers otherwise than a page.
 
 ## License
 

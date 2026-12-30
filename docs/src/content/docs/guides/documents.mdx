@@ -1,0 +1,135 @@
+---
+title: "Write a document"
+description: "Certificates, letters, receipts and invoices written as templates, drawn as HTML by your server and ready for a PDF."
+---
+
+A certificate, a letter, a receipt or an invoice is written as [a screen is](../templates/): an XML template, with the same expressions. Your server draws it as one page of HTML; the PDF is made from that page by the tool you choose.
+
+```sh
+cargo add viewkrafter --features documents
+```
+
+## A first document
+
+```xml title="documents/shop/receipt.xml"
+<document page="A5" margin="14mm" t-filename="'Receipt ' + number">
+  <h1>Receipt <t t-out="number"/></h1>
+  <p>Received from <t t-out="buyer.name"/> on <t t-out="date(paid_on, 'long')"/>.</p>
+  <table>
+    <tr t-foreach="lines" t-as="line">
+      <td t-out="line.label"/>
+      <td t-out="currency(line.amount, 'EUR')"/>
+    </tr>
+  </table>
+</document>
+```
+
+```rust
+use viewkrafter::documents::{Library, Options};
+
+let mut library = Library::new();
+library.add("shop", "shop/receipt.xml", &xml);
+
+let options = Options { locale: "en".into(), ..Options::default() };
+let receipt = library.draw("shop.receipt", &data, &options)?;
+// receipt.html, receipt.filename, receipt.page
+```
+
+A document is named after its owner and its file: `shop.receipt`. A `t-name` on its root says another name.
+
+## The page
+
+| On `<document>` | What it says |
+|---|---|
+| `page` | `A3`, `A4` (when nothing says), `A5`, `Letter`, `Legal`, `Tabloid`, or a width and a height: `210mm 99mm` |
+| `orientation` | `portrait` or `landscape` |
+| `margin` | One to four lengths: `14mm`, `20mm 15mm` |
+| `lang` | The language of the page, when it is not that of the drawing |
+| `t-filename` | The name of the file |
+| `t-foot` | A text at the foot of each page, before its number |
+| `strict` | `false` to let a printed value be absent |
+
+## What is missing stops the document
+
+A document is not made with a hole in it. When a value it prints is not in the data, nothing is drawn, and you are told which one:
+
+```rust
+let failure = library.draw("shop.receipt", &data, &options).unwrap_err();
+assert_eq!(failure.missing.as_deref(), Some("buyer.name"));
+```
+
+A value that may be absent says so in the template: `t-if="buyer.phone"`, `default(note, '—')` or `note ?? ''`. A value that is there and `null` prints nothing.
+
+## A frame for all your documents
+
+A part starts with `<t>`. It holds what several documents share, and `t-out="0"` marks where theirs goes:
+
+```xml title="documents/shop/frame.xml"
+<t>
+  <html>
+    <head>
+      <title t-out="title"/>
+      <style>body { font: 10.5pt/1.5 Georgia, serif; }</style>
+    </head>
+    <body>
+      <header t-out="seller.name"/>
+      <main t-out="0"/>
+      <footer id="mentions"/>
+    </body>
+  </html>
+</t>
+```
+
+```xml
+<document page="A5">
+  <t t-call="shop.frame">
+    <t t-set="title" t-value="'Receipt ' + number"/>
+    <h1>Receipt <t t-out="number"/></h1>
+  </t>
+</document>
+```
+
+## Change a document of another part
+
+As for [screens](../changes/), a part of your application changes the document of another without copying it:
+
+```xml title="documents/gifts/receipt.xml"
+<t t-inherit="shop.receipt">
+  <xpath expr="//table" position="after">
+    <p t-if="card">With a gift card: <t t-out="card.message"/></p>
+  </xpath>
+</t>
+```
+
+`position` is `inside`, `before`, `after`, `replace`, `attributes` or `move`. A change that no longer finds its place is left out, the document is drawn without it, and `receipt.set_aside` says why. `Library::with_rights` says who may change whom.
+
+A template your users write in the application is added with a rank, and comes after those of the files:
+
+```rust
+// Rank 1 changes what the files give, rank 2 changes the result.
+library.add_version("north", 1, "shop.receipt", &xml)?;
+```
+
+`receipt.used` lists every template and every change a document was drawn from: keep it with the document to know, later, what made it.
+
+## What stays yours
+
+The engine reads templates and data, and gives HTML. The rest belongs to your application:
+
+| To do | What the engine gives |
+|---|---|
+| Make the PDF | `html`, `page.css()`, already in the page, and `page.millimetres()` |
+| Read the pictures | `pictures.asked()` lists what `image(…)` was given; you decide who may read what, then `fill(&addresses)` puts them in |
+| Add a stamp or a mark | `put_first`, `put_last` and `add_style` |
+| Put several documents in one | `join(&pages)` |
+| Sign, keep, give access | Nothing: the engine opens no file and reaches no network |
+
+## Limits
+
+A template holds at most 256 kB, an expression 4 kB, a page 32 MB with its pictures. A loop goes through 10,000 items at most, and elements stand in one another 200 levels deep. Beyond, the document is refused and the message says which limit was met.
+
+## Go on
+
+- [What a document can say](../document-language/): directives, functions, and what differs from a page.
+- [Show it in the browser](../document-preview/) as it is typed.
+- [Check your documents](../check/) before anyone needs them.

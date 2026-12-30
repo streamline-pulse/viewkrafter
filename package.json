@@ -18,7 +18,7 @@
     }
   },
   "scripts": {
-    "build": "bun run --filter '@streamline-pulse/viewkrafter-core' build && bun run --filter '@streamline-pulse/viewkrafter-wc' build && bun run --filter '@streamline-pulse/viewkrafter-react' --filter '@streamline-pulse/viewkrafter-vue' build && bun run --filter '@streamline-pulse/viewkrafter-templates' build && bun run --filter '@streamline-pulse/viewkrafter-kit' build && bun run --filter '@streamline-pulse/viewkrafter-pages' build",
+    "build": "bun run --filter '@streamline-pulse/viewkrafter-core' build && bun run --filter '@streamline-pulse/viewkrafter-wc' build && bun run --filter '@streamline-pulse/viewkrafter-react' --filter '@streamline-pulse/viewkrafter-vue' build && bun run --filter '@streamline-pulse/viewkrafter-templates' build && bun run --filter '@streamline-pulse/viewkrafter-kit' --filter '@streamline-pulse/viewkrafter-documents' build && bun run --filter '@streamline-pulse/viewkrafter-pages' build",
     "test": "bun run --filter '@streamline-pulse/*' test",
     "lint": "eslint .",
     "docs:dev": "bun run --cwd docs dev",

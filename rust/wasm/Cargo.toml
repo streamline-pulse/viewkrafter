@@ -1,0 +1,25 @@
+[package]
+name = "viewkrafter-wasm"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+description = "The documents of viewkrafter for a browser: what packages/documents loads"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+time = { version = "0.3", features = ["parsing"] }
+viewkrafter = { path = "..", features = ["documents"] }
+
+[workspace]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

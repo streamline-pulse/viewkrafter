@@ -10,8 +10,8 @@ use std::process::ExitCode;
 use viewkrafter::templates::{Level, Report};
 
 const HELP: &str = "\
-Checks screens written as templates (@streamline-pulse/viewkrafter-templates), and pages
-written in JSON: *.page.json, and *.changes.json for what other parts change of them.
+Checks screens and documents written as templates, and pages written in JSON:
+*.page.json, and *.changes.json for what other parts change of them.
 
 Usage: viewkrafter check [files or folders] [options]
 
@@ -111,8 +111,7 @@ fn run() -> Result<ExitCode, String> {
         }
     };
     let project = project::open(asked.config.as_deref(), &asked.paths)?;
-    let mut report = project.templates.check();
-    report.findings.retain(|f| project.files.contains(&f.file));
+    let report = project.check();
     if asked.json {
         let json = serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?;
         say(&(json + "\n"));

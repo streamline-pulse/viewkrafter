@@ -1,0 +1,73 @@
+---
+title: "Ce que dit un document"
+description: "Les directives, les expressions et les fonctions d’un document, et ce qui diffère d’une page."
+---
+
+Un document lit les [directives](../templates/) et les expressions d’une page, sans ce qui n’a de sens que sur un écran, avec en plus des fonctions qui écrivent montants, dates et codes.
+
+## Directives
+
+| Ce qui est écrit | Ce que cela fait |
+|---|---|
+| `t-out="expr"`, `t-esc="expr"` | Imprime la valeur, comme du texte |
+| `t-out="0"` | Dans une partie : ce que tient le document qui l’appelle |
+| `t-if`, `t-elif`, `t-else` | Dessine une seule branche |
+| `t-foreach="lines" t-as="line"` | Répète, avec `line_index`, `line_first` et `line_last` |
+| `t-att-href="expr"` | Calcule un attribut ; `class` et `style` s’ajoutent à ceux qui sont écrits |
+| `t-attf-title="Commande {{ number }}"` | De même, à l’intérieur d’un texte |
+| `t-set="total" t-value="expr"` | Nomme une valeur pour la suite |
+| `t-call="shop.frame"` | Dessine une partie ici |
+
+Il n’y a rien à cliquer dans un document : `t-on-…`, `t-model`, `t-ref`, `t-prop-…` et `t-slot` sont refusés, comme les scripts et `onclick`.
+
+## Expressions
+
+Les chemins, les comparaisons, les calculs, `&&`, `||`, `??`, `?.`, `a ? b : c`, les listes, les objets et `` `texte ${value}` `` s’écrivent comme sur une page. Dans les deux, `and`, `or`, `not`, `lt`, `lte`, `gt` et `gte` peuvent s’écrire en mots, ce qui évite `&lt;` dans un attribut :
+
+```xml
+<p t-if="lines.length gt 10 and not paid">…</p>
+```
+
+Une affectation, une fonction fléchée ou une méthode comme `name.toUpperCase()` est refusée : un document ne change rien, et n’appelle que les fonctions ci-dessous.
+
+## Fonctions
+
+| Fonction | Ce qu’elle donne |
+|---|---|
+| `currency(amount, 'EUR')` | Le montant avec les décimales de sa monnaie : `1 250,50 EUR`. Une troisième valeur dit combien de décimales |
+| `number(value, 2)` | Un nombre, avec autant de décimales |
+| `round(value, 2)`, `sum(list, 'field')` | Calculés sur les chiffres tels qu’écrits : `0.1 + 0.2` fait `0.3` |
+| `date(day, 'long')` | `short` (par défaut), `long`, `month` ou `iso` |
+| `datetime(moment)` | Le jour et l’heure |
+| `today()`, `now()` | Le moment du dessin, que donne votre programme |
+| `upper(text)`, `lower(text)`, `trim(text)` | |
+| `join(list, ', ')`, `len(list)` | |
+| `default(value, other)` | `other` quand il n’y a rien |
+| `eq(a, b)` | Si les deux sont pareils |
+| `qr(text)` | Un code QR, en dessin : `<t t-out="qr(link)"/>` |
+| `image(value)` | Une image que votre programme met en place : `<img t-att-src="image(photo)"/>` |
+| `html(text)` | Du HTML imprimé tel quel : seulement pour ce que votre programme a fait |
+| `json(value)` | La valeur en JSON |
+
+Les nombres et les jours suivent la langue du dessin. L’anglais et le français sont connus ; `Options::language` décrit toute autre langue.
+
+## Ce qui diffère d’une page
+
+Une page montre les valeurs d’un programme ; un document imprime des données saisies par des personnes, venues de partout. Dans quelques cas, la même expression répond autrement :
+
+| Expression | Sur une page | Dans un document |
+|---|---|---|
+| `lines ? … : …` avec une liste vide | vrai | faux : il n’y a rien à imprimer |
+| `'1 000,5' * 2` | `NaN` | `2001` : un nombre saisi est lu comme un nombre |
+| `'10' > '9'` | faux | vrai, pour la même raison |
+| `none + 1`, `1 / 0` | `1`, `Infinity` | rien |
+| `none + 'x'` | `nullx` | `x` |
+| `[1, 2] == [1, 2]` | faux | vrai : c’est le contenu qui compte |
+| `name[0]` quand `name` est un texte | sa première lettre | absent : un texte n’est pas une liste |
+| Une valeur absente des données | `undefined` | arrête le document, sauf si `??`, `default` ou un `t-if` la prend |
+
+Chacun de ces cas est dans [`parity/documents.json`](https://github.com/streamline-pulse/viewkrafter/blob/main/parity/documents.json), donné aux deux moteurs.
+
+## Écrit en HTML, lu en XML
+
+Chaque balise se ferme, et `&` et `<` s’écrivent `&amp;` et `&lt;`. `&nbsp;`, `&eacute;` et les autres noms de HTML sont connus.

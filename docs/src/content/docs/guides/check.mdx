@@ -1,5 +1,5 @@
 ---
-title: "Check your screens"
+title: "Check your screens and your documents"
 description: "viewkrafter check reads your templates without a browser and tells each mistake with its file and its line."
 ---
 
@@ -78,6 +78,22 @@ The components of the kit, those of the pages and the views are known already. T
 ```
 
 With files or folders on the command line, the whole project is still read, and only what is wrong in them is told.
+
+## Your documents
+
+[Documents](../documents/) are found and checked at the same time: a file whose root is `<document>`, the parts it calls and the changes made to it. Name them when their folder should be read as documents whatever it holds:
+
+```json title="viewkrafter.json"
+{
+  "documents": { "shop": "documents/shop", "gifts": "plugins/gifts/documents" }
+}
+```
+
+```text
+shop/receipt.xml:9:13: error[bad_expression]: shop.receipt: in "amount(total)": amount is not a function of documents: number, currency, date…
+```
+
+`rights` says who may change whom, for documents as for screens. A value the data will not hold is not found here: the drawing tells it.
 
 ## What it finds
 

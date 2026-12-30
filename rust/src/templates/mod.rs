@@ -28,13 +28,14 @@
 //! see [`Templates::add_page`] and [`Templates::add_page_changes`].
 
 mod conflicts;
-mod expressions;
+pub(crate) mod expressions;
 mod library;
 mod near;
 mod pages;
-mod reading;
-mod store;
-mod tree;
+pub(crate) mod reading;
+mod source;
+pub(crate) mod store;
+pub(crate) mod tree;
 mod xpath;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -43,6 +44,7 @@ use serde::Serialize;
 
 pub use conflicts::{Conflict, Kind};
 pub use library::{components, Component, Components};
+pub use source::{Piece, Source, Unreadable, Written};
 
 use pages::Pages;
 use reading::{is_foreign, Around, Fault, Read};

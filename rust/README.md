@@ -114,9 +114,36 @@ for finding in screens.check().findings {
 ```
 
 The answers are those of a browser: [`parity/templates.json`](../parity/templates.json) and
-[`parity/kit.json`](../parity/kit.json) are given to this crate, to Chrome and to the engine of Safari. Three limits are
-those of this crate alone, far from any real screen: elements nested deeper than 200 levels, an XPath longer than 2000
+[`parity/kit.json`](../parity/kit.json) are given to this crate, to Chrome and to the engine of Safari. A few limits are
+those of this crate alone, far from any real screen: elements nested deeper than 200 levels, an expression longer than 8000 characters or nested deeper than 100, an XPath longer than 2000
 characters or nested deeper than 16, or one that goes through millions of nodes.
+
+## Documents written as templates
+
+Certificates, letters, receipts and invoices, in the same language, drawn on the server as one page of HTML (feature
+`documents`; it adds `roxmltree`, `time` and `qrcode`):
+
+```rust,ignore
+use viewkrafter::documents::{Library, Options};
+
+let mut library = Library::new();
+library.add("shop", "shop/receipt.xml", r#"<document page="A5" t-filename="'Receipt ' + number">
+  <h1>Receipt <t t-out="number"/></h1>
+  <p t-out="currency(total, 'EUR')"/>
+</document>"#);
+
+let receipt = library.draw("shop.receipt", &json!({ "number": "R-7", "total": 25 }), &Options::default())?;
+```
+
+What a document prints must be in its data: without it nothing is drawn, and `failure.missing` names it. The PDF, the
+stamps, the signatures, the rights and the pictures belong to the application, which finds what it needs in `Drawn`.
+[The guide](https://viewkrafter.com/guides/documents/) says the rest, and
+[`packages/documents`](../packages/documents) shows the same engine in a browser.
+
+A template is at most 256 kB, an expression 4 kB, a page 32 MB with its pictures, a loop 10,000 items.
+
+`viewkrafter::templates::Source` changes a template, of a page or of a document, at one place, and leaves every other
+character as it was written: an editor is built on it.
 
 ## License
 
