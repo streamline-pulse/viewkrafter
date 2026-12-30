@@ -58,6 +58,24 @@
         "typescript": "catalog:",
       },
     },
+    "packages/pages": {
+      "name": "@streamline-pulse/viewkrafter-pages",
+      "version": "0.7.0",
+      "dependencies": {
+        "@streamline-pulse/viewkrafter-core": "workspace:*",
+        "@streamline-pulse/viewkrafter-kit": "workspace:*",
+        "@streamline-pulse/viewkrafter-templates": "workspace:*",
+        "@streamline-pulse/viewkrafter-wc": "workspace:*",
+        "lucide": "^1.86.0",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.3.14",
+        "@types/jsdom": "^21.1.7",
+        "axe-core": "^4.12.1",
+        "jsdom": "^26.1.0",
+        "typescript": "catalog:",
+      },
+    },
     "packages/react": {
       "name": "@streamline-pulse/viewkrafter-react",
       "version": "0.7.0",
@@ -482,6 +500,8 @@
     "@streamline-pulse/viewkrafter-core": ["@streamline-pulse/viewkrafter-core@workspace:packages/core"],
 
     "@streamline-pulse/viewkrafter-kit": ["@streamline-pulse/viewkrafter-kit@workspace:packages/kit"],
+
+    "@streamline-pulse/viewkrafter-pages": ["@streamline-pulse/viewkrafter-pages@workspace:packages/pages"],
 
     "@streamline-pulse/viewkrafter-react": ["@streamline-pulse/viewkrafter-react@workspace:packages/react"],
 
