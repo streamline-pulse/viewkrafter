@@ -593,6 +593,22 @@ describe('vk-form', () => {
     expect(cancelled).toBe(true);
     form.remove();
   });
+
+  test('a renderer that loads after the view gets all it is told: read only stays read only', async () => {
+    const form = mount('vk-form', { meta, spec: { model: 'shop.product', layout: [{ field: 'name' }] }, renderer: 'late-form', readOnly: true });
+    await tick();
+    expect(form.querySelector('late-form')).toBeNull();
+    class Late extends window.HTMLElement {
+      readOnly = false;
+      showSubmit = true;
+    }
+    window.customElements.define('late-form', Late as unknown as CustomElementConstructor);
+    await tick();
+    const late = form.querySelectorAll('late-form');
+    expect(late).toHaveLength(1);
+    expect([(late[0] as Vk).readOnly, (late[0] as Vk).showSubmit]).toEqual([true, false]);
+    form.remove();
+  });
 });
 
 describe('vk-dashboard-builder', () => {

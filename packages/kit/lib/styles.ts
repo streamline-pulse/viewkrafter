@@ -66,7 +66,10 @@ const DERIVED = `
   --vk-control-sm: 2rem;
   --vk-layer: 50;`
 
-const DARK_AT = `.dark, [data-vk-theme='dark']`
+/** Without the colours of FormKrafter: under a name it does not know, those the page holds are its light ones. */
+const DARK_OWN = DARK.replace(/var\(--fk-[\w-]+, (#\w+)\)/g, '$1')
+
+const DARK_AT = `.dark, [data-fk-theme='dark'], [data-vk-theme='dark']`
 
 /** Every colour, size and corner of the kit, light and dark. */
 export const THEME = `
@@ -76,28 +79,32 @@ export const THEME = `
 }
 /* A light part of a dark page. */
 :where(.light, [data-vk-theme='light']) { color-scheme: light; }
-:where(${DARK_AT}) {${DARK}
+:where([data-vk-theme='dark']) {${DARK_OWN}
+}
+:where(.dark, [data-fk-theme='dark']) {${DARK}
+}
+:where(${DARK_AT}) {
   --vk-color-on-primary: #10181d;
   --vk-color-on-danger: #10181d;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
-  :where([data-vk-theme='auto']) {${DARK}
+  :where([data-vk-theme='auto']) {${DARK_OWN}
     --vk-color-on-primary: #10181d;
     --vk-color-on-danger: #10181d;
     color-scheme: dark;
   }
 }
-:where(:root, .light, .dark, [data-vk-theme]) {${DERIVED}
+:where(:root, .light, .dark, [data-fk-theme], [data-vk-theme]) {${DERIVED}
 }
 @supports (color: color(from red xyz-d65 calc(x * clamp(0, y, 1)) y z)) {
-  :where(:root, .light, .dark, [data-vk-theme]) {
+  :where(:root, .light, .dark, [data-fk-theme], [data-vk-theme]) {
     --vk-color-on-primary: ${readable('primary')};
     --vk-color-on-danger: ${readable('danger')};
   }
 }
 @media (pointer: coarse) {
-  :where(:root, .light, .dark, [data-vk-theme]) {
+  :where(:root, .light, .dark, [data-fk-theme], [data-vk-theme]) {
     --vk-control: 2.75rem;
     --vk-control-sm: 2.5rem;
   }

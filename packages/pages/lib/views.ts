@@ -41,7 +41,7 @@ export const VIEWS: Record<string, Adoption> = {
 }
 
 /** The variables of the theme a view reads. */
-const THEMED = ['color-primary', 'color-surface', 'color-border', 'color-text', 'color-muted', 'color-danger', 'color-hover', 'radius']
+const THEMED = ['color-primary', 'color-on-primary', 'color-surface', 'color-border', 'color-text', 'color-muted', 'color-danger', 'color-hover', 'radius']
 
 let ready = false
 

@@ -1,6 +1,7 @@
 /* Without weight: what the page says, or the theme of viewkrafter-kit, comes first. */
 :where(:root) {
   --vk-color-primary: var(--fk-color-primary, #2b7a81);
+  --vk-color-on-primary: var(--fk-color-on-primary, #ffffff);
   --vk-color-surface: var(--fk-color-surface, #ffffff);
   --vk-color-border: var(--fk-color-border, #d5dde2);
   --vk-color-text: var(--fk-color-text, #1c2b33);
@@ -12,24 +13,52 @@
   --vk-spacing: var(--fk-spacing, 8px);
 }
 
+/* Dark by the name of ViewKrafter: its own colours, as the page still holds the light ones of FormKrafter. */
 @media (prefers-color-scheme: dark) {
   :where([data-vk-theme='auto']) {
-    --vk-color-primary: var(--fk-color-primary, #4fb8b2);
-    --vk-color-surface: var(--fk-color-surface, #111c24);
-    --vk-color-border: var(--fk-color-border, #2d3f4b);
-    --vk-color-text: var(--fk-color-text, #e2ecf2);
-    --vk-color-muted: var(--fk-color-muted, #8fa4b0);
-    --vk-color-danger: var(--fk-color-danger, #f87171);
+    --vk-color-primary: #4fb8b2;
+    --vk-color-on-primary: #04211f;
+    --vk-color-surface: #111c24;
+    --vk-color-border: #2d3f4b;
+    --vk-color-text: #e2ecf2;
+    --vk-color-muted: #8fa4b0;
+    --vk-color-danger: #f87171;
   }
 }
 
-:where(.dark, [data-vk-theme='dark']) {
+:where([data-vk-theme='dark']) {
+  --vk-color-primary: #4fb8b2;
+  --vk-color-on-primary: #04211f;
+  --vk-color-surface: #111c24;
+  --vk-color-border: #2d3f4b;
+  --vk-color-text: #e2ecf2;
+  --vk-color-muted: #8fa4b0;
+  --vk-color-danger: #f87171;
+}
+
+/* Dark by a name FormKrafter knows too: its colours are dark as well. */
+:where(.dark, [data-fk-theme='dark']) {
   --vk-color-primary: var(--fk-color-primary, #4fb8b2);
+  --vk-color-on-primary: var(--fk-color-on-primary, #04211f);
   --vk-color-surface: var(--fk-color-surface, #111c24);
   --vk-color-border: var(--fk-color-border, #2d3f4b);
   --vk-color-text: var(--fk-color-text, #e2ecf2);
   --vk-color-muted: var(--fk-color-muted, #8fa4b0);
   --vk-color-danger: var(--fk-color-danger, #f87171);
+}
+
+/* The form FormKrafter draws in a view has the look of the page around it. */
+.vk-form-body {
+  --fk-color-primary: var(--vk-color-primary);
+  --fk-color-on-primary: var(--vk-color-on-primary);
+  --fk-color-surface: var(--vk-color-surface);
+  --fk-color-border: var(--vk-color-border);
+  --fk-color-text: var(--vk-color-text);
+  --fk-color-muted: var(--vk-color-muted);
+  --fk-color-danger: var(--vk-color-danger);
+  --fk-radius: var(--vk-radius);
+  --fk-font: var(--vk-font);
+  --fk-spacing: var(--vk-spacing);
 }
 
 vk-list,
