@@ -1,5 +1,13 @@
 # @streamline-pulse/viewkrafter-wc
 
+## 0.9.0
+
+### Patch Changes
+
+- Updated dependencies [20938e4]
+- Updated dependencies [8500d48]
+  - @streamline-pulse/viewkrafter-core@0.9.0
+
 ## 0.8.0
 
 ### Minor Changes

@@ -1,6 +1,6 @@
 {
   "name": "@streamline-pulse/viewkrafter-tools",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "The command viewkrafter: the check of screens, pages and documents, the help in the editor, and a project to start from",
   "license": "MIT",
   "type": "module",

@@ -1,5 +1,11 @@
 # @streamline-pulse/viewkrafter-vue
 
+## 0.9.0
+
+### Patch Changes
+
+- @streamline-pulse/viewkrafter-wc@0.9.0
+
 ## 0.8.0
 
 ### Minor Changes
