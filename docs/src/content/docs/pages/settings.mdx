@@ -1,0 +1,31 @@
+---
+title: "A settings page"
+description: "Settings by section, saved together, with where each value comes from."
+---
+
+import PageExample from '../../../components/PageExample.astro'
+import KitReference from '../../../components/KitReference.astro'
+
+<PageExample height={34} blocks={[{ kind: 'settings', key: 'settings', label: { en: 'Settings', fr: 'Réglages' }, model: 'shop.settings', sections: [{ key: 'shop', label: { en: 'The shop', fr: 'La boutique' }, description: { en: 'What your clients read on their invoices.', fr: 'Ce que vos clients lisent sur leurs factures.' }, fields: [{ name: 'name' }, { name: 'email' }] }, { key: 'payment', label: { en: 'Payment', fr: 'Paiement' }, fields: [{ name: 'delay' }, { name: 'reminders' }] }] }]} />
+
+Change something: a bar appears at the bottom, with what to save and how to undo it. Leaving the page with something unsaved asks first.
+
+## Where a value comes from
+
+A setting often has a value above it: that of the country, of the company, of the software. Write the page as a component and answer `origins` with the values:
+
+```ts
+const load = async () => ({
+  values: { name: 'La Réserve', delay: null },
+  origins: { delay: { from: { en: 'the group' }, value: 30 } },
+  stored: ['apiKey'],
+})
+```
+
+The field shows the value above and its origin. Once changed here, a link gives it back. With `locked: true`, it cannot be changed.
+
+`stored` names the secrets that are set: the page says so, and never receives them.
+
+## Reference
+
+<KitReference name="settings-page" />

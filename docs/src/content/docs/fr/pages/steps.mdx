@@ -1,0 +1,31 @@
+---
+title: "Une page d’étapes"
+description: "Une longue demande, une étape à la fois : vérifiée au fur et à mesure, gardée en brouillon, relue avant l’envoi."
+---
+
+import PageExample from '../../../../components/PageExample.astro'
+import KitReference from '../../../../components/KitReference.astro'
+
+<PageExample height={34} blocks={[{ kind: 'steps', key: 'order', label: { en: 'New order', fr: 'Nouvelle commande' }, model: 'shop.order', summary: true, submit: { en: 'Take the order', fr: 'Prendre la commande' }, done: { en: 'Order taken', fr: 'Commande prise' }, steps: [{ key: 'who', label: { en: 'Client', fr: 'Client' }, fields: [{ name: 'client' }, { name: 'gift', label: { en: 'It is a gift', fr: 'C’est un cadeau' } }] }, { key: 'card', label: { en: 'Card', fr: 'Carte' }, when: 'values.gift', fields: [{ name: 'note', label: { en: 'What the card says', fr: 'Ce que dit la carte' }, required: true }] }, { key: 'what', label: { en: 'Amount', fr: 'Montant' }, fields: [{ name: 'amount' }, { name: 'date' }] }] }]} />
+
+Cochez « C’est un cadeau » : une étape apparaît. Laissez le client vide : la page n’avance pas, et mène au champ.
+
+## Les étapes
+
+Chaque étape a une `key`, un `label` et des `fields`. Avec `when`, elle n’est là que tant que la condition est vraie : `values` est ce qui a été rempli jusque-là. Une étape peut aussi contenir des [blocs](../json/).
+
+Ce que contient une étape cachée n’est ni vérifié ni envoyé.
+
+## Envoyer
+
+Avec un `model`, le dernier bouton crée un enregistrement par votre source de données, puis ouvre `to` : `/orders/{id}`. Sans lui, votre application reçoit ce qui a été rempli, par `act`.
+
+Quand le serveur refuse un champ, la page revient à l’étape qui le contient.
+
+## Un brouillon
+
+`"draft": "new-order"` garde ce qui est rempli dans cet onglet du navigateur, jusqu’à l’envoi. Un secret ou un fichier n’est jamais gardé.
+
+## Référence
+
+<KitReference name="steps-page" />

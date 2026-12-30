@@ -10,6 +10,10 @@ interface DataSource {
   meta(model: string): Promise<ModelMeta>
   query(question: QueryDescriptor): Promise<QueryResult>
   update?(model: string, id: unknown, values: Row): Promise<void>
+  create?(model: string, values: Row): Promise<unknown>
+  remove?(model: string, id: unknown): Promise<void>
+  history?(model: string, id: unknown): Promise<HistoryEntry[]>
+  searches?: boolean
 }
 ```
 
@@ -76,6 +80,16 @@ Every filter names a field, an operator and a value.
 | `in` | is one of the values of an array |
 | `is_null`, `not_null` | is empty, or is not |
 
+### Search in several fields
+
+What a person types in a search is asked as a filter `contains` on the first field. Say `searches: true` when your server can look in several, and the question holds the words and the fields instead:
+
+```json
+{ "source": "order", "search": { "text": "awa 0012", "fields": ["number", "client"] } }
+```
+
+Answer the rows that hold every word, in any of these fields.
+
 ### Figures
 
 A dashboard asks for figures: `count(*)`, `sum`, `avg`, `min` or `max`, always under the name `n`.
@@ -97,6 +111,16 @@ Without `group_by`, answer one row: `{ "items": [{ "n": 48 }] }`.
 ## Save a change: `update`
 
 A kanban calls `update` when a card changes column, then reads its rows again. Leave it out if nothing can be moved.
+
+## Create, delete, tell the history
+
+The [pages](../pages/) use three more functions, each left out if nothing needs it:
+
+| Function | What it does |
+|---|---|
+| `create(model, values)` | Creates a record, then answers it, or its key |
+| `remove(model, id)` | Deletes a record |
+| `history(model, id)` | Answers what happened to it, the latest first: `{ title, at, by, text, changes }` |
 
 :::caution
 Check every question on your server: the model, the fields and the operators the person is allowed to use. A question comes from a browser, like any other request.

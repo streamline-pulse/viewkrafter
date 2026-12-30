@@ -1,0 +1,55 @@
+---
+title: "A list page"
+description: "Records to search, filter, create, open and change, on one page that keeps its size."
+---
+
+import PageExample from '../../../components/PageExample.astro'
+import KitReference from '../../../components/KitReference.astro'
+
+<PageExample height={34} blocks={[{ kind: 'list', key: 'orders', label: { en: 'Orders', fr: 'Commandes' }, spec: { model: 'shop.order', columns: [{ field: 'number' }, { field: 'client' }, { field: 'status' }, { field: 'amount' }], pagination: { size: 10 } }, search: ['number', 'client'], facets: [{ field: 'status', as: 'tabs' }, { field: 'client' }], create: { fields: [{ name: 'client' }, { name: 'email' }, { name: 'amount' }] }, bulk: [{ key: 'paid', label: { en: 'Mark as paid', fr: 'Marquer payées' }, set: { status: 'paid' } }], menu: [{ key: 'remove', label: { en: 'Delete', fr: 'Supprimer' }, remove: true, when: "record.status === 'draft'", confirm: { en: 'Delete {number}?', fr: 'Supprimer {number} ?' } }], open: 'sheet', record: { facts: [{ field: 'client' }, { field: 'email' }, { field: 'amount' }, { field: 'date' }], history: true } }]} />
+
+`spec` is the description of [a list](../../guides/lists/): its model, its columns, its order. The rest is what a page adds around it.
+
+## Search and filter
+
+`search` names the fields the search looks into. `facets` names those a person filters on: a choice, or tabs with `"as": "tabs"`. Their values come from the model, or from `options`.
+
+With `"address": true`, what is sought, the page and the open record stay in the address: the person can reload, go back, or send the link.
+
+## Create
+
+| `create` | What the button does |
+|---|---|
+| `{ "fields": [...] }` | Opens a window with these fields |
+| `{ "to": "/orders/new" }` | Opens the page of a long creation |
+
+The button is there only for who may create.
+
+## Open a record
+
+| `open` | Where the record shows |
+|---|---|
+| `split` | Beside the list; alone, on a phone |
+| `sheet` | In a panel over the page |
+| `window` | In a window |
+| `page` | On its own page, at the address `to`: `/orders/{id}` |
+
+`record` says what it shows: the same parts as [a record page](../record/).
+
+## Act on one, or on several
+
+`menu` is the menu of each record. `bulk` adds a box to tick, and what can be done to those ticked, on every page of the list if the person asks for it. [Actions](../json/#actions) are written the same everywhere.
+
+## Where the records come from
+
+| Property | When |
+|---|---|
+| nothing | The [data source](../../guides/data-source/) of your application answers, for the model of `spec` |
+| `load(sought)` | A function of yours: it gets `search`, `filters`, `order`, `page`, `size` and answers `{ items, total }` |
+| `rows` | You have them all: the page searches, sorts and cuts them |
+
+`load` also reads servers that answer page after page without a total: give `more` or `next` instead.
+
+## Reference
+
+<KitReference name="list-page" />

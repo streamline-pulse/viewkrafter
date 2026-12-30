@@ -1,0 +1,80 @@
+---
+title: "Changer la page d’un autre"
+description: "Une partie de l’application ajoute à la page d’une autre, par des noms, sans toucher à son fichier."
+---
+
+import PageExample from '../../../../components/PageExample.astro'
+
+Une boutique a une page pour ses commandes. Une autre fonction, les cadeaux, y veut une colonne de plus et un bouton. Elle écrit seulement ses **changements** :
+
+<PageExample height={30} blocks={[{ kind: 'list', key: 'orders', label: { en: 'Orders', fr: 'Commandes' }, spec: { model: 'shop.order', columns: [{ field: 'number' }, { field: 'client' }, { field: 'amount' }], pagination: { size: 5 } }, actions: [{ key: 'print', label: { en: 'Print', fr: 'Imprimer' } }] }]} changes={[{ add: 'column', into: 'orders', after: 'client', value: { field: 'gift' } }, { add: 'action', into: 'orders', before: 'print', value: { key: 'ribbon', label: { en: 'Order ribbon', fr: 'Commander du ruban' }, to: '/gifts/ribbon' } }, { set: 'action', key: 'print', value: { tone: 'primary' } }]} />
+
+La liste est celle de la boutique. La colonne « En paquet cadeau » et le bouton du ruban viennent des cadeaux. La prochaine version de la page les gardera.
+
+## Écrire les changements
+
+Chaque changement nomme la sorte de partie, puis sa place :
+
+| Changement | Ce qu’il fait |
+|---|---|
+| `{ "add": "column", "after": "client", "value": { ... } }` | Ajoute une partie |
+| `{ "remove": "action", "key": "print" }` | En retire une |
+| `{ "move": "tab", "key": "lines", "before": "history" }` | En déplace une |
+| `{ "set": "action", "key": "print", "value": { "tone": "primary" } }` | Change certaines de ses propriétés ; `null` en retire une |
+
+Une partie est un `block`, une `action`, un `tab`, une `step`, une `section`, un `field`, un `fact`, une `facet`, une `column` ou une `cell`.
+
+| Place | Ce qu’elle veut dire |
+|---|---|
+| `before`, `after` | À côté de la partie de ce nom |
+| `into` | Dans le bloc, l’onglet, l’étape ou la section de ce nom, à la fin |
+| `place` | Laquelle de ses listes, quand il en a plusieurs : `aside`, `menu` |
+
+Quand deux parties portent le même nom, `into` dit de laquelle on parle.
+
+## Les faire
+
+```ts
+import { changePage } from '@streamline-pulse/viewkrafter-pages'
+
+changePage('gifts', 'shop.orders', changes)
+```
+
+Ou dans un fichier que lit `viewkrafter check` :
+
+```json title="gifts/orders.changes.json"
+{
+  "page": "shop.orders",
+  "changes": [{ "add": "fact", "after": "amount", "value": { "field": "gift" } }]
+}
+```
+
+Comme pour les gabarits, [dites qui peut changer qui](../../guides/changes/#qui-peut-changer-quoi).
+
+## Laisser une place aux autres
+
+Une `zone` est une place vide avec un nom. Elle ne montre rien tant que personne ne la remplit :
+
+```json
+{ "kind": "zone", "key": "beside" }
+```
+
+```json
+{ "add": "block", "into": "beside", "value": { "kind": "text", "text": { "fr": "Le papier est dans le deuxième tiroir." } } }
+```
+
+Donnez une `key` à chaque bloc que d’autres chercheront : un nom est une promesse.
+
+## Un changement ne casse jamais une page
+
+Les changements d’un propriétaire s’appliquent en entier ou pas du tout. Quand un nom n’est plus là, ou que la page ne serait plus valable, ils sont **mis de côté** : la page est dessinée sans eux, ceux des autres restent, et `onSetAside` prévient votre application, avec le nom le plus proche.
+
+## Dans un gabarit qui nomme un bloc
+
+Une page écrite en gabarit se change de la même façon : donnez un nom au composant.
+
+```xml
+<vk-list-page name="'shop.clients'" spec="spec"/>
+```
+
+`changePage('gifts', 'shop.clients', changes)` change alors ses colonnes, ses actions, ses filtres.

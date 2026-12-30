@@ -49,7 +49,7 @@ list.columnMenu = true
 list.pageSizes = [10, 20, 50]
 ```
 
-`facets` ajoute une liste de valeurs par champ. Avec une source de données, la recherche porte sur le premier champ de `searchable`. `vkFilter` et `vkSort` vous disent ce qui a été choisi.
+`facets` ajoute une liste de valeurs par champ. Avec une source de données, la recherche porte sur tous les champs de `searchable` si la source [sait chercher](../data-source/#chercher-dans-plusieurs-champs), sinon sur le premier. `vkFilter` et `vkSort` vous disent ce qui a été choisi.
 
 ## Choisir des lignes
 

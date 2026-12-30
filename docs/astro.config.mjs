@@ -38,8 +38,12 @@ export default defineConfig({
             { slug: 'guides/dashboards' },
             { slug: 'guides/dashboard-builder' },
             { slug: 'guides/forms' },
-            { slug: 'guides/pages' },
           ],
+        },
+        {
+          label: 'Pages',
+          translations: { fr: 'Les pages' },
+          items: [{ slug: 'guides/pages' }, { slug: 'pages/list' }, { slug: 'pages/record' }, { slug: 'pages/steps' }, { slug: 'pages/settings' }, { slug: 'pages/json' }, { slug: 'pages/changes' }],
         },
         {
           label: 'Components',

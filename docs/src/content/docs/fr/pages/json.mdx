@@ -1,0 +1,112 @@
+---
+title: "Une page en JSON"
+description: "Tous les blocs d’une page, l’écriture des actions et des champs, et la vérification d’une page."
+---
+
+import PageExample from '../../../../components/PageExample.astro'
+
+Une page est une liste de blocs. Elle se range, s’envoie et se modifie comme une donnée : par un serveur, par un éditeur, par une autre partie de l’application.
+
+```json title="shop/figures.page.json"
+{
+  "v": 1,
+  "name": "shop.figures",
+  "route": "/figures",
+  "label": { "en": "Figures", "fr": "Chiffres" },
+  "blocks": []
+}
+```
+
+<PageExample blocks={[{ kind: 'columns', blocks: [{ kind: 'card', key: 'help', label: { en: 'Reading these figures', fr: 'Lire ces chiffres' }, blocks: [{ kind: 'text', text: { en: 'A cancelled order still counts.', fr: 'Une commande annulée compte encore.' } }, { kind: 'link', to: '/orders', label: { en: 'See the orders', fr: 'Voir les commandes' } }] }, { kind: 'dashboard', spec: { model: 'shop.order', cells: [{ kind: 'count', label: { en: 'Orders', fr: 'Commandes' }, x: 0, y: 0, w: 12, h: 2 }] } }] }]} />
+
+## Les blocs
+
+| `kind` | Ce qu’il montre |
+|---|---|
+| `list`, `record`, `steps`, `settings` | [Une page entière](../../guides/pages/), ou une partie d’une page |
+| `kanban`, `dashboard`, `form` | Une vue, par son `spec` : [kanbans](../../guides/kanbans/), [tableaux de bord](../../guides/dashboards/), [formulaires](../../guides/forms/) |
+| `text` | Son `text`, dans la langue de la personne |
+| `link` | Un lien vers `to`, avec son `label` |
+| `card` | Un cadre avec un titre, autour d’autres `blocks` |
+| `columns` | Des `blocks` côte à côte, l’un sous l’autre sur un petit écran |
+| `tabs` | Des `tabs`, chacun avec ses `blocks` |
+| `zone` | Une place vide que d’autres [remplissent](../changes/) |
+| `template` | [Un gabarit](../../guides/templates/) de votre application, par son nom |
+| `element` | Tout élément personnalisé, par son `tag` |
+
+Chaque bloc peut dire `key`, son nom dans la page ; `needs`, le droit qu’il demande ; et `when`, la condition sous laquelle il se montre.
+
+Une page faite d’une seule liste, d’un seul enregistrement, d’étapes ou de réglages remplit la fenêtre, et seules ses parties longues défilent. Une autre page défile sous son titre.
+
+## Un gabarit dans une page
+
+`props` donne des valeurs, `bind` donne des expressions, relues chaque fois que quelque chose change :
+
+```json
+{ "kind": "template", "template": "shop.Lines", "props": { "compact": true }, "bind": { "order": "record.id" } }
+```
+
+Les expressions sont celles des [gabarits](../../guides/templates/). Elles lisent `params`, que votre application donne à la page, `record` dans un enregistrement, `values` dans des étapes, et `can('right')`.
+
+## Les actions
+
+`actions`, `menu` et `bulk` contiennent des actions, écrites de la même façon :
+
+```json
+{
+  "key": "cancel",
+  "label": { "fr": "Annuler" },
+  "tone": "danger",
+  "needs": "order:cancel",
+  "when": "record.status === 'sent'",
+  "set": { "status": "cancelled" },
+  "confirm": { "fr": "Annuler {number} ?" },
+  "ask": [{ "name": "reason", "type": "longtext", "label": { "fr": "Raison" }, "required": true }],
+  "done": { "fr": "{number} est annulée" }
+}
+```
+
+| Membre | Ce qu’il dit |
+|---|---|
+| `to` | Ouvre une page : `/orders/{id}/invoice` |
+| `set` | Donne ces valeurs à l’enregistrement |
+| `remove` | Supprime l’enregistrement, après une question |
+| `confirm`, `explain` | Demandé avant : la question, puis ce que cela fait |
+| `ask` | Les champs qu’une fenêtre demande avant |
+| `blocked`, `why` | Une condition qui l’empêche, et la raison montrée |
+| `done` | Ce qui est dit une fois que c’est fait |
+
+Une action sans `to`, ni `set`, ni `remove` va à votre application, par `act(action, asked)`. `asked` contient l’enregistrement, ou les clés cochées, et ce qui a été rempli.
+
+## Les champs
+
+`edit`, `create.fields`, `ask`, les étapes et les sections contiennent des champs. Ce que le modèle sait d’un champ est pris chez lui : donnez seulement son `name`.
+
+| Membre | Ce qu’il dit |
+|---|---|
+| `type` | `text`, `longtext`, `integer`, `number`, `money`, `date`, `datetime`, `email`, `enum`, `boolean`, `file`… |
+| `label`, `help` | Son nom, et une phrase dessous |
+| `required`, `readonly`, `sensitive` | Il doit être rempli ; il se lit seulement ; c’est un secret |
+| `options` | Les choix |
+| `when` | La condition sous laquelle il se montre |
+| `tag` | Votre propre élément, qui reçoit `value` et `field`, et envoie `change` |
+
+Pour de longs formulaires, avec leurs propres règles, employez un bloc `form` : [FormKrafter](../../guides/forms/) le dessine.
+
+## Vos propres blocs
+
+```ts
+import { addBlockKinds } from '@streamline-pulse/viewkrafter-pages'
+
+addBlockKinds({ tracking: { tag: 'order-tracking' } })
+```
+
+`{ "kind": "tracking" }` est maintenant un bloc comme les autres. Une sorte que personne n’a déclarée est refusée.
+
+## Vérifier une page
+
+`checkPage(spec)` répond toutes les erreurs avec leur place, comme [`validateView`](../../guides/validation/) pour une vue. [`viewkrafter check`](../../guides/check/) lit chaque `*.page.json` de votre projet et donne la ligne. Un serveur Rust donne la même réponse avec `validate_page`.
+
+## Modifiée par une machine
+
+Une page n’est qu’une donnée : un éditeur ou un assistant peut la lire, la modifier et la réécrire. Ce qu’il ne connaît pas, une propriété inconnue par exemple, reste à sa place. `PAGE_FORMAT`, dans `viewkrafter-core`, dit ce que prend chaque bloc.

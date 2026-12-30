@@ -1,0 +1,56 @@
+---
+import { Code } from '@astrojs/starlight/components'
+import { changedPage, type PageBlock, type PageChange } from '@streamline-pulse/viewkrafter-core'
+import '@streamline-pulse/viewkrafter-wc/styles.css'
+import { compact } from '../lib/compact'
+
+interface Props {
+  /** The blocks of a page, as it writes them. */
+  blocks: PageBlock[]
+  /** What another part of the application changes of them, shown instead of the blocks. */
+  changes?: PageChange[]
+  /** How tall the page is here, in rem: what is long scrolls inside. */
+  height?: number
+  /** What the address names. */
+  params?: Record<string, unknown>
+}
+
+const { blocks, changes, height, params = {} } = Astro.props
+const drawn = changes ? changedPage({ blocks }, changes).blocks : blocks
+const code = changes ? compact(changes) : blocks.length === 1 ? compact(blocks[0]) : compact(blocks)
+---
+
+<div class="live live--kit live--page not-content" data-page={JSON.stringify(drawn)} data-params={JSON.stringify(params)} style={height ? `height:${height}rem` : undefined}></div>
+<Code code={code} lang="json" />
+
+<script>
+  import { configure, type Component } from '@streamline-pulse/viewkrafter-templates'
+  import { defineKit } from '@streamline-pulse/viewkrafter-kit'
+  import { createPagesHost, definePages } from '@streamline-pulse/viewkrafter-pages'
+  import { shop } from '../../../packages/pages/example/shop.ts'
+  import '../lib/kit-theme'
+
+  // The records of a shop that does not exist, kept in the page; a link says where it would go.
+  const host = createPagesHost({ data: shop(24, 'Awa'), navigate: (to) => host.notify(to) })
+  configure({ host })
+  defineKit()
+  definePages()
+  for (const place of document.querySelectorAll<HTMLElement>('[data-page]')) {
+    const blocks = document.createElement('vk-blocks') as Component
+    blocks.props = { blocks: JSON.parse(place.dataset.page!), scope: { params: JSON.parse(place.dataset.params!) }, inside: true }
+    place.replaceChildren(blocks)
+  }
+</script>
+
+<style is:global>
+  .live--page[style] {
+    overflow: hidden;
+  }
+  .live--page[style] :is(vk-blocks, .vk-blocks, .vk-block) {
+    height: 100%;
+    min-height: 0;
+  }
+  .live--page[style] > vk-blocks > .vk-blocks {
+    grid-template-rows: minmax(0, 1fr);
+  }
+</style>

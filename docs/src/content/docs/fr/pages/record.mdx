@@ -1,0 +1,36 @@
+---
+title: "Une page d’enregistrement"
+description: "Un enregistrement : son statut, ce qu’on peut faire, ses onglets, son historique, sa modification dans une fenêtre."
+---
+
+import PageExample from '../../../../components/PageExample.astro'
+import KitReference from '../../../../components/KitReference.astro'
+
+<PageExample height={30} params={{ id: 2 }} blocks={[{ kind: 'record', key: 'order', model: 'shop.order', of: 'params.id', title: { en: 'Order {number}', fr: 'Commande {number}' }, status: 'status', facts: [{ field: 'client' }, { field: 'email' }, { field: 'amount' }, { field: 'date' }], edit: [{ name: 'client' }, { name: 'email' }, { name: 'amount' }], history: true, actions: [{ key: 'pay', label: { en: 'Mark as paid', fr: 'Marquer payée' }, tone: 'primary', set: { status: 'paid' }, when: "record.status === 'sent'" }, { key: 'cancel', label: { en: 'Cancel', fr: 'Annuler' }, tone: 'danger', set: { status: 'cancelled' }, when: "record.status === 'sent'", ask: [{ name: 'note', type: 'longtext', label: { en: 'Reason', fr: 'Raison' }, required: true }] }] }]} />
+
+Modifiez la commande, marquez-la payée, puis ouvrez son historique : ce que vous avez fait y est.
+
+## Quel enregistrement
+
+`of` est une expression qui donne sa clé : `params` est ce que votre application a lu dans l’adresse : `<vk-page name="'shop.order'" params="{ id: 7 }"/>`. La page dit d’elle-même qu’un enregistrement n’existe pas, ou que la personne n’a pas le droit de le voir.
+
+## Ce qu’elle montre
+
+| Partie | Ce qu’elle contient |
+|---|---|
+| `title` | Un texte avec des champs de l’enregistrement : `{number}`, `{client.name}` |
+| `status` | Le champ de son statut, dessiné à côté du titre |
+| `facts` | Ce qu’on sait de lui, écrit comme le modèle le dit : montants, dates, choix |
+| `tabs` | D’autres onglets, faits de [blocs](../json/) |
+| `aside` | Des blocs à côté, dessous sur un petit écran |
+| `history` | Ce qui lui est arrivé, par `history` de la source de données |
+
+Le titre, le statut, les actions et les onglets restent visibles ; ce qui est dessous défile.
+
+## Le modifier
+
+`edit` nomme les champs qu’une fenêtre modifie. Seuls ceux qui ont changé sont envoyés. Un champ refusé par le serveur est signalé juste dessous, quand la réponse contient `errors` par champ.
+
+## Référence
+
+<KitReference name="record-page" />

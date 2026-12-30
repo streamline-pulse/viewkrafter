@@ -10,6 +10,10 @@ interface DataSource {
   meta(model: string): Promise<ModelMeta>
   query(question: QueryDescriptor): Promise<QueryResult>
   update?(model: string, id: unknown, values: Row): Promise<void>
+  create?(model: string, values: Row): Promise<unknown>
+  remove?(model: string, id: unknown): Promise<void>
+  history?(model: string, id: unknown): Promise<HistoryEntry[]>
+  searches?: boolean
 }
 ```
 
@@ -76,6 +80,16 @@ Chaque filtre nomme un champ, un opérateur et une valeur.
 | `in` | est l’une des valeurs d’un tableau |
 | `is_null`, `not_null` | est vide, ou ne l’est pas |
 
+### Chercher dans plusieurs champs
+
+Ce qu’une personne tape dans une recherche est demandé comme un filtre `contains` sur le premier champ. Dites `searches: true` quand votre serveur sait en regarder plusieurs, et la question contient alors les mots et les champs :
+
+```json
+{ "source": "order", "search": { "text": "awa 0012", "fields": ["number", "client"] } }
+```
+
+Répondez les lignes qui contiennent tous les mots, dans n’importe lequel de ces champs.
+
 ### Les chiffres
 
 Un tableau de bord demande des chiffres : `count(*)`, `sum`, `avg`, `min` ou `max`, toujours sous le nom `n`.
@@ -97,6 +111,16 @@ Sans `group_by`, répondez une seule ligne : `{ "items": [{ "n": 48 }] }`.
 ## Enregistrer un changement : `update`
 
 Un kanban appelle `update` quand une carte change de colonne, puis relit ses lignes. Ne l’écrivez pas si rien ne se déplace.
+
+## Créer, supprimer, dire l’historique
+
+Les [pages](../pages/) emploient trois fonctions de plus, à omettre si rien n’en a besoin :
+
+| Fonction | Ce qu’elle fait |
+|---|---|
+| `create(model, values)` | Crée un enregistrement, puis le répond, ou sa clé |
+| `remove(model, id)` | Supprime un enregistrement |
+| `history(model, id)` | Répond ce qui lui est arrivé, le plus récent d’abord : `{ title, at, by, text, changes }` |
 
 :::caution
 Vérifiez chaque question sur votre serveur : le modèle, les champs et les opérateurs permis à cette personne. Une question vient d’un navigateur, comme toute autre requête.

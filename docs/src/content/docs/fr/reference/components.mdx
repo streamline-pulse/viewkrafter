@@ -1,9 +1,9 @@
 ---
 title: "Composants"
-description: "Toutes les propriétés, tous les événements et toutes les méthodes des six composants de ViewKrafter."
+description: "Toutes les propriétés, tous les événements et toutes les méthodes des cinq vues de ViewKrafter."
 ---
 
-Toutes les propriétés et tous les événements des six composants. Ils ont les mêmes noms dans la page, en React et en Vue.
+Toutes les propriétés et tous les événements des cinq vues. Ils ont les mêmes noms dans la page, en React et en Vue.
 
 ## En commun
 
@@ -14,7 +14,7 @@ Toutes les propriétés et tous les événements des six composants. Ils ont les
 | `locale` | La langue, `fr` par défaut. |
 | `meta` | Les champs du modèle, quand vous les avez déjà. |
 
-`vk-page` ne prend pas `meta`, et `vk-list` accepte de ne pas avoir de `spec`.
+`vk-list` accepte de ne pas avoir de `spec`. Les pages et leurs composants ont [leur propre référence](../../guides/pages/).
 
 ## vk-list
 
@@ -114,19 +114,6 @@ Méthodes : `reload()`.
 | `vkSubmit` | l’enregistrement à garder |
 | `vkCancel` | rien |
 
-## vk-page
-
-[Pages](../../guides/pages/)
-
-| Propriété | Rôle |
-|---|---|
-| `titled` | Le titre de la page est montré. `true` par défaut. |
-| `renderBlock` | Une fonction qui dessine les blocs de votre choix. |
-
-| Événement | Ce qu’il donne dans `event.detail` |
-|---|---|
-| `vkNavigate` | l’adresse ; annulez-le pour suivre le lien vous-même |
-
 ## React et Vue
 
-En React, `vkOpen` s’écrit `onVkOpen` ; en Vue, `@vk-open`. Les composants s’appellent `VkList`, `VkKanban`, `VkDashboard`, `VkDashboardBuilder`, `VkForm` et `VkPage`.
+En React, `vkOpen` s’écrit `onVkOpen` ; en Vue, `@vk-open`. Les composants s’appellent `VkList`, `VkKanban`, `VkDashboard`, `VkDashboardBuilder` et `VkForm`.

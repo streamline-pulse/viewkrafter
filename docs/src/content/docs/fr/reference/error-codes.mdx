@@ -87,6 +87,11 @@ Tous les codes que `validateView` peut répondre. Ils sont les mêmes en TypeScr
 | Code | Ce qui ne va pas |
 |---|---|
 | `vk.invalid_route` | `route` ne commence pas par `/`. |
-| `vk.missing_blocks` | La page n’a pas de bloc. |
+| `vk.missing_blocks` | La page, ou un bloc qui en contient d’autres, n’a aucun bloc. |
+| `vk.unknown_block_kind` | Personne n’a déclaré cette sorte de bloc. |
+| `vk.missing_property` | Il manque une propriété obligatoire. |
+| `vk.invalid_property` | Une propriété ne contient pas ce qu’elle devrait. |
+| `vk.invalid_expression` | Une expression ne se lit pas, ou emploie un nom interdit. |
+| `vk.duplicate_key` | Deux blocs, onglets, étapes ou sections portent le même nom. |
 | `vk.invalid_element_tag` | `tag` n’est pas le nom d’un élément personnalisé. |
 | `vk.invalid_element_props` | `props` n’est pas un objet. |
