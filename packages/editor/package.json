@@ -1,6 +1,6 @@
 {
   "name": "@streamline-pulse/viewkrafter-editor",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "A visual editor of pages and documents: the JSON and the templates written by hand, composed without code",
   "license": "MIT",
   "type": "module",

@@ -16,7 +16,7 @@
     },
     "docs": {
       "name": "viewkrafter-docs",
-      "version": "0.0.3",
+      "version": "0.0.4",
       "dependencies": {
         "@astrojs/starlight": "^0.41.4",
         "@fontsource-variable/instrument-sans": "^5.2.8",
@@ -47,7 +47,7 @@
     },
     "packages/core": {
       "name": "@streamline-pulse/viewkrafter-core",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "dependencies": {
         "fast-json-patch": "catalog:",
       },
@@ -57,7 +57,7 @@
     },
     "packages/documents": {
       "name": "@streamline-pulse/viewkrafter-documents",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "devDependencies": {
         "@types/bun": "^1.3.14",
         "typescript": "catalog:",
@@ -65,7 +65,7 @@
     },
     "packages/editor": {
       "name": "@streamline-pulse/viewkrafter-editor",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "dependencies": {
         "@streamline-pulse/viewkrafter-core": "workspace:*",
         "@streamline-pulse/viewkrafter-documents": "workspace:*",
@@ -87,7 +87,7 @@
     },
     "packages/kit": {
       "name": "@streamline-pulse/viewkrafter-kit",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "dependencies": {
         "@streamline-pulse/viewkrafter-templates": "workspace:*",
         "lucide": "^1.86.0",
@@ -102,7 +102,7 @@
     },
     "packages/pages": {
       "name": "@streamline-pulse/viewkrafter-pages",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "dependencies": {
         "@streamline-pulse/viewkrafter-core": "workspace:*",
         "@streamline-pulse/viewkrafter-kit": "workspace:*",
@@ -122,7 +122,7 @@
     },
     "packages/react": {
       "name": "@streamline-pulse/viewkrafter-react",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "dependencies": {
         "@stencil/react-output-target": "^1.6.1",
         "@streamline-pulse/viewkrafter-wc": "workspace:*",
@@ -138,7 +138,7 @@
     },
     "packages/templates": {
       "name": "@streamline-pulse/viewkrafter-templates",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "dependencies": {
         "lit-html": "^3.3.1",
       },
@@ -151,7 +151,7 @@
     },
     "packages/tools": {
       "name": "@streamline-pulse/viewkrafter-tools",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "bin": {
         "viewkrafter": "bin/viewkrafter.js",
       },
@@ -171,7 +171,7 @@
     },
     "packages/vue": {
       "name": "@streamline-pulse/viewkrafter-vue",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "dependencies": {
         "@stencil/vue-output-target": "^0.14.1",
         "@streamline-pulse/viewkrafter-wc": "workspace:*",
@@ -186,7 +186,7 @@
     },
     "packages/wc": {
       "name": "@streamline-pulse/viewkrafter-wc",
-      "version": "0.9.0",
+      "version": "0.10.0",
       "dependencies": {
         "@streamline-pulse/viewkrafter-core": "workspace:*",
       },

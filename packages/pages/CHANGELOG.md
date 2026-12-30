@@ -1,5 +1,14 @@
 # @streamline-pulse/viewkrafter-pages
 
+## 0.10.0
+
+### Patch Changes
+
+- @streamline-pulse/viewkrafter-core@0.10.0
+- @streamline-pulse/viewkrafter-kit@0.10.0
+- @streamline-pulse/viewkrafter-templates@0.10.0
+- @streamline-pulse/viewkrafter-wc@0.10.0
+
 ## 0.9.0
 
 ### Minor Changes

@@ -1,5 +1,11 @@
 # @streamline-pulse/viewkrafter-tools
 
+## 0.10.0
+
+### Patch Changes
+
+- @streamline-pulse/viewkrafter-documents@0.10.0
+
 ## 0.9.0
 
 ### Minor Changes
