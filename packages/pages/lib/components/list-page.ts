@@ -165,10 +165,10 @@ vk-list-page { display: block; height: 100%; min-height: 0; min-width: 0; }
 .vk-list-page__cards > [data-current] { background: var(--vk-color-selected); border-radius: var(--vk-radius); }
 .vk-list-page__pages { padding-top: 8px; }
 .vk-list-page__pages > .vk-row { justify-content: flex-end; font-size: var(--vk-font-size-sm); color: var(--vk-color-muted); }
-.vk-list-page__detail { height: 100%; min-height: 0; padding-left: 16px; }
+.vk-list-page__detail { height: 100%; min-height: 0; padding: 12px 16px 0; }
 /* On a phone: the list, or the record. */
 @media (max-width: 640px) {
-  .vk-list-page__detail { padding-left: 0; }
+  .vk-list-page__detail { padding: 0; }
   .vk-split:not(.vk-split--folded) .vk-list-page__main { padding-right: 0; }
   /* One at a time, so the pane there is keeps the height of the page instead of adding to it. */
   .vk-list-page > vk-split, .vk-list-page > vk-split > .vk-split { height: 100%; }
