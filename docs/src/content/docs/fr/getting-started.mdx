@@ -5,6 +5,23 @@ description: "Installer ViewKrafter, brancher vos données et afficher une premi
 
 import { Tabs, TabItem } from '@astrojs/starlight/components'
 
+Ajoutez une vue à votre page, ou commencez un projet entier.
+
+## Commencer un projet entier
+
+```sh
+npx @streamline-pulse/viewkrafter-tools new ma-boutique
+cd ma-boutique
+npm install
+npm run dev
+```
+
+Vous obtenez une petite application qui marche : une liste de commandes avec sa recherche et ses filtres, un enregistrement à côté, une nouvelle commande par étapes, et le reçu de chacune en document. Les données sont inventées et restent dans la page ; votre serveur se branche dans `src/data.ts`.
+
+`npm run check` dit ce qui ne va pas, et [votre éditeur vous aide à écrire](../guides/editor/). Pour changer une page, ouvrez `src/pages/` : [une page en JSON](../pages/json/) dit tout ce qu’elle peut contenir.
+
+La suite de ce guide ajoute une seule vue à une application que vous avez déjà.
+
 ## Installer
 
 <Tabs syncKey="framework">

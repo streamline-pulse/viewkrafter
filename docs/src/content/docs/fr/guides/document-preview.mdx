@@ -31,6 +31,31 @@ Le document est dessiné sur une feuille aussi large que sa page, dans un cadre 
 
 C’est une seule longue feuille : la fin de chaque page est décidée par l’outil qui fabrique le PDF.
 
+## Dans une page en JSON
+
+Un bloc tout prêt montre un document dans [une page](../../pages/json/). Votre application l’ajoute en une ligne, et dit où sont les gabarits :
+
+```ts
+import { documentBlock } from '@streamline-pulse/viewkrafter-documents/block'
+import { addBlockKinds } from '@streamline-pulse/viewkrafter-pages'
+
+addBlockKinds({ document: documentBlock({ library: async () => (await loadEngine()).open({ files }) }) })
+```
+
+```json
+{ "kind": "document", "document": "shop.receipt", "bind": { "order": "record" } }
+```
+
+Ce que donne `bind` est la donnée du document : ici, `order` est l’enregistrement de la page. Le document est redessiné quand elle change, quand la langue change, et quand un autre bloc enregistre quelque chose.
+
+| Option | Ce qu’elle dit |
+|---|---|
+| `library` | Les gabarits, ou une fonction qui les ouvre : elle est appelée la première fois qu’un document se montre |
+| `data` | Ce que le document imprime, quand `bind` ne suffit pas : une fonction qui reçoit `document`, `bound`, `scope`, `locale`, et peut interroger votre serveur |
+| `draw` | La monnaie, les images et les autres options de `library.draw` |
+
+Quand une valeur manque, la personne lit une phrase, et la console dit laquelle. Le PDF, les sceaux et le droit de voir un document restent dans votre application. Ajoutez `"document"` à `kinds` dans `viewkrafter.json` : [`viewkrafter check`](../check/) signale alors un document qui n’existe pas.
+
 ## Les images
 
 Le navigateur vous demande l’adresse de chaque image, comme le serveur :

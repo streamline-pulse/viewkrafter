@@ -6,8 +6,8 @@ description: "viewkrafter check reads your templates without a browser and tells
 A wrong word in a template shows when someone opens the page. `viewkrafter check` finds it before, in the terminal, without a browser:
 
 ```sh
-cargo install viewkrafter --features cli
-viewkrafter check
+npm install -D @streamline-pulse/viewkrafter-tools
+npx viewkrafter check
 ```
 
 ```text
@@ -17,7 +17,7 @@ gifts/basket.xml:7:12: error[no_match]: gifts changes shop.Basket: nothing match
 2 errors, 1 warning (4 templates, 1 change)
 ```
 
-It reads each `.xml` file that holds templates in the current folder, or the files and folders you name. [Pages in JSON](../../pages/json/) are read too: a page in a file `*.page.json`, and [what others change of it](../../pages/changes/) in a file `*.changes.json`.
+It reads each `.xml` file that holds templates in the current folder, or the files and folders you name. Templates written in a `.ts` file, `` static xml = `…` `` and `` addTemplates('shop', `…`) ``, are read there, unless they are put together with `${…}`. [Pages in JSON](../../pages/json/) are read too: a page in a file `*.page.json`, and [what others change of it](../../pages/changes/) in a file `*.changes.json`.
 
 | Level | What it means |
 |---|---|
@@ -25,7 +25,9 @@ It reads each `.xml` file that holds templates in the current folder, or the fil
 | `warning` | The browser draws it, but not what was meant |
 | `note` | Good to know, or the check could not judge |
 
-The browser and the command answer alike: the same cases, more than a thousand, are given to both.
+The browser and the command answer alike: the same cases, more than a thousand, are given to both. [Your editor](../editor/) shows the same mistakes as you type.
+
+Without npm, the same command comes from Rust: `cargo install viewkrafter --features cli`.
 
 ## In your automatic checks
 
@@ -68,7 +70,7 @@ Without settings, a file belongs to the owner its templates name, and rights are
 | `protect` | What must stay, as in `protect(owner, …)` |
 | `prefix` | What the names start with, `vk` when not said |
 | `hidingClasses` | The classes of your project that hide an element |
-| `kinds` | [Your own blocks](../../pages/json/#your-own-blocks), for the pages in JSON |
+| `kinds` | [Your own blocks](../../pages/json/#your-own-blocks), for the pages in JSON; `document` for [that of documents](../document-preview/#in-a-page-in-json) |
 | `kit` | `false` when the page does not use [the components of the kit](../../kit/) |
 
 The components of the kit, those of the pages and the views are known already. To check against the exact version you use, give the description it comes with:
@@ -104,7 +106,7 @@ shop/receipt.xml:9:13: error[bad_expression]: shop.receipt: in "amount(total)": 
 | `bad_template` | `t-else` without a `t-if`, copies that go round in circles |
 | `bad_expression` | An expression does not read, or uses a forbidden name |
 | `cannot_write` | A template may not write this: a script, an `onclick`, an address that runs |
-| `no_template` | No template has that name |
+| `no_template` | No template, or no document, has that name |
 | `no_match` | A change finds nothing to change |
 | `bad_xpath`, `bad_change` | The change itself is badly written |
 | `no_right` | The owner may not change that screen |

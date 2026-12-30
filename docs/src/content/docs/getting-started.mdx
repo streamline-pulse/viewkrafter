@@ -5,6 +5,23 @@ description: "Install ViewKrafter, connect your data and show a first list, in a
 
 import { Tabs, TabItem } from '@astrojs/starlight/components'
 
+Add a view to the page you have, or start a whole project.
+
+## Start a whole project
+
+```sh
+npx @streamline-pulse/viewkrafter-tools new my-shop
+cd my-shop
+npm install
+npm run dev
+```
+
+You get a small application that works: a list of orders with its search and its filters, a record beside it, a new order in steps, and the receipt of each one as a document. The records are made up and stay in the page; `src/data.ts` is where your server goes.
+
+`npm run check` tells what is wrong, and [your editor helps you write](../guides/editor/). To change a page, open `src/pages/`: [a page in JSON](../pages/json/) says all it may hold.
+
+The rest of this guide adds a single view to an application you already have.
+
 ## Install
 
 <Tabs syncKey="framework">

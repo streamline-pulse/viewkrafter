@@ -103,7 +103,9 @@ addBlockKinds({ tracking: { tag: 'order-tracking' } })
 
 `{ "kind": "tracking" }` is now a block like the others. A kind nobody declared is refused.
 
-A [document](../../guides/documents/) comes into a page this way: the element calls `library.draw`, then `show`. The [counter of the example](https://github.com/streamline-pulse/viewkrafter/tree/main/packages/pages/example/counter.ts) puts one beside a dashboard and a form.
+A block of yours may `bind` expressions, as `element` does: your element receives what they give in `bound`.
+
+A [document](../../guides/documents/) comes into a page with a block made ready, [`document`](../../guides/document-preview/#in-a-page-in-json). The [counter of the example](https://github.com/streamline-pulse/viewkrafter/tree/main/packages/pages/example/counter.ts) puts one beside a dashboard and a form.
 
 ## What one block saves, the others show
 

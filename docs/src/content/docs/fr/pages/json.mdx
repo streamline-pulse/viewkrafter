@@ -103,7 +103,9 @@ addBlockKinds({ tracking: { tag: 'order-tracking' } })
 
 `{ "kind": "tracking" }` est maintenant un bloc comme les autres. Une sorte que personne n’a déclarée est refusée.
 
-Un [document](../../guides/documents/) entre ainsi dans une page : l’élément appelle `library.draw`, puis `show`. Le [comptoir de l’exemple](https://github.com/streamline-pulse/viewkrafter/tree/main/packages/pages/example/counter.ts) en place un à côté d’un tableau de bord et d’un formulaire.
+Un bloc à vous peut lier des expressions avec `bind`, comme `element` : votre élément reçoit dans `bound` ce qu’elles donnent.
+
+Un [document](../../guides/documents/) entre dans une page par un bloc tout prêt, [`document`](../../guides/document-preview/#dans-une-page-en-json). Le [comptoir de l’exemple](https://github.com/streamline-pulse/viewkrafter/tree/main/packages/pages/example/counter.ts) en place un à côté d’un tableau de bord et d’un formulaire.
 
 ## Ce qu’un bloc enregistre, les autres le montrent
 

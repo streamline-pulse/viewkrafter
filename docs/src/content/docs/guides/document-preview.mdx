@@ -31,6 +31,31 @@ The document is drawn on a sheet as wide as its page, in a frame where no script
 
 It is one long sheet: where a page ends is decided by the tool that makes the PDF.
 
+## In a page in JSON
+
+A block made ready shows a document in [a page](../../pages/json/). Your application adds it in one line, and says where the templates are:
+
+```ts
+import { documentBlock } from '@streamline-pulse/viewkrafter-documents/block'
+import { addBlockKinds } from '@streamline-pulse/viewkrafter-pages'
+
+addBlockKinds({ document: documentBlock({ library: async () => (await loadEngine()).open({ files }) }) })
+```
+
+```json
+{ "kind": "document", "document": "shop.receipt", "bind": { "order": "record" } }
+```
+
+What `bind` gives is the data of the document: here, `order` is the record of the page. The document is drawn again when they change, when the language changes, and when another block saves something.
+
+| Option | What it says |
+|---|---|
+| `library` | The templates, or a function that opens them: it is called the first time a document shows |
+| `data` | What the document prints, when `bind` is not enough: a function that receives `document`, `bound`, `scope`, `locale`, and may ask your server |
+| `draw` | The currency, the pictures and the other options of `library.draw` |
+
+When a value is missing, the person reads a sentence, and the console says which one. The PDF, the seals and the right to see a document stay in your application. Add `"document"` to `kinds` in `viewkrafter.json`: [`viewkrafter check`](../check/) then tells a document that does not exist.
+
 ## Pictures
 
 The browser asks you for the address of each picture, as the server does:

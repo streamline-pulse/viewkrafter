@@ -84,7 +84,7 @@ export default defineConfig({
         {
           label: 'Your screens',
           translations: { fr: 'Vos écrans' },
-          items: [{ slug: 'guides/templates' }, { slug: 'guides/changes' }, { slug: 'guides/check' }],
+          items: [{ slug: 'guides/templates' }, { slug: 'guides/changes' }, { slug: 'guides/editor' }, { slug: 'guides/check' }],
         },
         {
           label: 'Your documents',

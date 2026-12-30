@@ -193,8 +193,8 @@ becomes `--acme-color-text` the same way.
 an expression that does not read, a change that finds nothing, a property no component has.
 
 ```sh
-cargo install viewkrafter --features cli
-viewkrafter check
+npm install -D @streamline-pulse/viewkrafter-tools
+npx viewkrafter check
 ```
 
 [Check your screens](https://viewkrafter.com/guides/check/) says more. In the page, an expression that does not read is

@@ -1,0 +1,101 @@
+---
+title: "Help in your editor"
+description: "Proposals, words and mistakes where they stand, as you write screens, pages and documents."
+---
+
+A page in JSON or a screen in XML is only text: your editor does not know what may be written there. The tools below teach it. As you type, it proposes, it explains, and it underlines what is wrong.
+
+```sh
+npm install -D @streamline-pulse/viewkrafter-tools
+```
+
+[A project started with `viewkrafter new`](../../getting-started/#start-a-whole-project) has them already.
+
+## VS Code, Cursor and the like
+
+The package carries the extension. Install it once:
+
+```sh
+code --install-extension node_modules/@streamline-pulse/viewkrafter-tools/viewkrafter.vsix
+```
+
+It starts by itself in a folder that holds a `viewkrafter.json` or a page in JSON. Nothing leaves your computer.
+
+## Other editors
+
+Any editor that speaks the language server protocol (LSP) gets the same help from this command, which it starts itself:
+
+```sh
+npx viewkrafter editor
+```
+
+```lua title="Neovim"
+vim.lsp.config('viewkrafter', {
+  cmd = { 'npx', 'viewkrafter', 'editor' },
+  filetypes = { 'xml', 'json', 'typescript' },
+  root_markers = { 'viewkrafter.json' },
+})
+vim.lsp.enable('viewkrafter')
+```
+
+## What it helps with
+
+| Where you write | What it proposes |
+|---|---|
+| A screen | The components, with their properties, the values those take, their events and their places; the `t-` words; your templates |
+| An expression | The names of the loops around, those `t-set` gives, and the fields and methods of your class |
+| A template inside a `.ts` file | The same: `` static xml = `…` `` and `` addTemplates('shop', `…`) `` |
+| A document | The words and [the functions](../document-language/#functions) of documents, and nothing of a screen |
+| A page `*.page.json` | Each kind of block with what it needs, then its members and their values; your templates, documents and elements |
+| Changes `*.changes.json` | The verbs, the pages of the project, and what each part takes |
+| `viewkrafter.json` | Its settings |
+
+Hold the pointer over a word to read what it is for, in English or in French as your editor is. *Go to definition* leads from `shop.Row` to its template, from `<shop-basket>` to what it draws, from `state.lines` to your class.
+
+The mistakes are those of [`viewkrafter check`](../check/), of the whole project, a moment after you stop typing.
+
+## Your own components
+
+A component given to `define` in your project is proposed by its tag. Its properties are proposed too once `viewkrafter.json` [names them](../check/#say-more-about-your-project). Write what each one is for, and the editor says it:
+
+```json title="viewkrafter.json"
+{
+  "components": {
+    "shop-row": {
+      "template": "shop.Row",
+      "props": {
+        "size": { "type": "'sm' | 'lg'", "en": "Smaller or larger", "fr": "Plus petite ou plus grande" }
+      }
+    }
+  }
+}
+```
+
+## Without an extension
+
+A page may name its schema. Every editor that knows JSON Schema then proposes the members, without the names of your project:
+
+```json title="orders.page.json"
+{
+  "$schema": "https://viewkrafter.com/schemas/page.json",
+  "blocks": []
+}
+```
+
+There is one for changes, `changes.json`, and one for `viewkrafter.json`. The package holds them in `schemas/`.
+
+## In your own editor
+
+The same help is a function, for an application that lets people write templates:
+
+```ts
+import { gather, partOf, Service } from '@streamline-pulse/viewkrafter-tools'
+
+const project = gather([['shop/basket.xml', partOf('shop/basket.xml', xml)]], config)
+const help = new Service(project, 'en')
+
+help.complete('shop/basket.xml', text, offset)
+help.hover('shop/basket.xml', text, offset)
+```
+
+It reads the texts it is given and nothing else, in a browser or on a server.
