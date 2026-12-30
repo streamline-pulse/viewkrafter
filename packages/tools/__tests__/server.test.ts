@@ -51,12 +51,26 @@ test('what is wrong shows where it stands, and goes once it is right', async () 
   server.receive('textDocument/didOpen', { textDocument: { uri: uri('/work/shop/a.xml'), text } })
   await later()
   expect(told).toEqual([
-    { uri: uri('/work/shop/a.xml'), diagnostics: [{ range: { start: { line: 1, character: 13 }, end: { line: 1, character: 20 } }, severity: 2, code: 'unknown_property', source: 'viewkrafter', message: 'no property varient ; le plus proche est variant' }] },
+    { uri: uri('/work/shop/a.xml'), diagnostics: [{ range: { start: { line: 1, character: 13 }, end: { line: 1, character: 20 } }, severity: 2, code: 'unknown_property', source: 'viewkrafter', message: 'no property varient; the closest is variant' }] },
   ])
   wrong = false
   server.receive('textDocument/didChange', { textDocument: { uri: uri('/work/shop/a.xml') }, contentChanges: [{ text }] })
   await later()
   expect(told[1]).toEqual({ uri: uri('/work/shop/a.xml'), diagnostics: [] })
+})
+
+test('what was wrong still goes when viewkrafter.json has moved in between', async () => {
+  const files = { '/work/viewkrafter.json': '{}', '/work/shop/a.xml': '', '/work/app/viewkrafter.json': '{}', '/work/app/b.xml': '' }
+  let wrong = true
+  const { server, told } = open(files, () => ({ code: 1, out: wrong ? finding({}) : '{ "findings": [] }', err: '' }))
+  server.receive('textDocument/didOpen', { textDocument: { uri: uri('/work/shop/a.xml'), text: '<t/>' } })
+  await later()
+  expect(told.map((one) => one.diagnostics.length)).toEqual([1])
+  // The settings of another project move: this one is read again too, and its mistakes are not forgotten.
+  wrong = false
+  server.receive('workspace/didChangeWatchedFiles', { changes: [{ uri: uri('/work/app/viewkrafter.json') }] })
+  await later()
+  expect(told.slice(1)).toEqual([{ uri: uri('/work/shop/a.xml'), diagnostics: [] }])
 })
 
 test('a viewkrafter.json that does not read is told in it', async () => {

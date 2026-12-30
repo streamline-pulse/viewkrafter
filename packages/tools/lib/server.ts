@@ -66,8 +66,6 @@ interface Root {
   disk: Disk
   parts: Map<string, { text: string; part: Part }>
   project?: Project
-  /** The files something was said of: they are told when nothing is any more. */
-  told: Set<string>
   timer?: ReturnType<typeof setTimeout>
 }
 
@@ -78,6 +76,8 @@ export class Server {
   /** The texts being written, by their path: they count before those of the disk. */
   readonly #open = new Map<string, string>()
   readonly #roots = new Map<string, Root>()
+  /** The files something was said of, whatever their project: they are told when nothing is any more. */
+  readonly #told = new Set<string>()
   #folders: string[] = []
   #lang: Lang = 'en'
   #snippets = false
@@ -151,9 +151,20 @@ export class Server {
 
   /** A file is not what it was: the project is read and checked again. */
   #moved(path: string): void {
-    if (path.endsWith('/viewkrafter.json')) this.#roots.clear()
-    const root = this.#rootOf(path)
-    if (!root || !kindOfFile(path)) return
+    if (!kindOfFile(path)) return
+    const moved = [path]
+    // Where a project starts may have changed: each one is found, and checked, again.
+    if (path.endsWith('/viewkrafter.json')) {
+      for (const { folder, timer } of this.#roots.values()) {
+        clearTimeout(timer)
+        moved.push(`${folder}/viewkrafter.json`)
+      }
+      this.#roots.clear()
+    }
+    for (const root of new Set(moved.map((one) => this.#rootOf(one)))) if (root) this.#later(root)
+  }
+
+  #later(root: Root): void {
     root.project = undefined
     clearTimeout(root.timer)
     root.timer = setTimeout(() => void this.check(root.folder), this.#options.delay ?? 200)
@@ -167,7 +178,7 @@ export class Server {
     while (folder.length > home.length && !this.#has(folder)) folder = folderOf(folder)
     if (folder.length < home.length) folder = home
     let root = this.#roots.get(folder)
-    if (!root) this.#roots.set(folder, (root = { folder, disk: this.#disk(folder), parts: new Map(), told: new Set() }))
+    if (!root) this.#roots.set(folder, (root = { folder, disk: this.#disk(folder), parts: new Map() }))
     return root
   }
   #has = (folder: string) => this.#open.has(`${folder}/viewkrafter.json`) || this.#options.disk(folder).read('viewkrafter.json') !== undefined
@@ -242,12 +253,20 @@ export class Server {
       const [, line = '1', column = '1'] = /line (\d+) column (\d+)/.exec(stopped) ?? []
       tell('viewkrafter.json', { range: spot(config, Number(line), Number(column)), severity: 1, code: 'project', source: 'viewkrafter', message: stopped })
     }
-    for (const file of new Set([...root.told, ...said.keys()])) this.#options.notify('textDocument/publishDiagnostics', { uri: this.#options.toUri(`${folder}/${file}`), diagnostics: said.get(file) ?? [] })
-    root.told = new Set(said.keys())
+    const publish = (path: string, diagnostics: Diagnostic[]) => this.#options.notify('textDocument/publishDiagnostics', { uri: this.#options.toUri(path), diagnostics })
+    for (const path of this.#told) {
+      if (said.has(path.slice(folder.length + 1)) || this.#rootOf(path) !== root) continue
+      this.#told.delete(path)
+      publish(path, [])
+    }
+    for (const [file, diagnostics] of said) {
+      this.#told.add(`${folder}/${file}`)
+      publish(`${folder}/${file}`, diagnostics)
+    }
   }
 
   #diagnostic(root: Root, { file, line, column, level, code, message, near }: Finding): Diagnostic {
-    const closest = near && !message.includes(near) ? (this.#lang === 'fr' ? ` ; le plus proche est ${near}` : `; the closest is ${near}`) : ''
+    const closest = near && !message.includes(near) ? `; the closest is ${near}` : ''
     return { range: spot(this.#text(root, file) ?? '', line, column), severity: LEVELS[level], code, source: 'viewkrafter', message: `${message}${closest}` }
   }
 }
