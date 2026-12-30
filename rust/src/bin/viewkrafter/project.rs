@@ -22,8 +22,10 @@ struct Config {
     hiding_classes: Vec<String>,
     protect: BTreeMap<String, Protected>,
     components: Known,
-    /// Whether the components of `viewkrafter-kit` are there.
+    /// Whether the components of `viewkrafter-kit` and `viewkrafter-pages` are there.
     kit: bool,
+    /// The kinds of blocks the application draws itself in pages.
+    kinds: Vec<String>,
 }
 
 impl Default for Config {
@@ -37,6 +39,7 @@ impl Default for Config {
             protect: BTreeMap::new(),
             components: Known::Files(vec![]),
             kit: true,
+            kinds: vec![],
         }
     }
 }
@@ -97,10 +100,29 @@ impl<'de> Deserialize<'de> for Owners {
     }
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum Holds {
+    Templates,
+    /// A page written in JSON: `orders.page.json`.
+    Page,
+    /// What changes one: `orders.changes.json`.
+    Changes,
+}
+
+fn holds(path: &Path) -> Holds {
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    match () {
+        () if name.ends_with(".page.json") => Holds::Page,
+        () if name.ends_with(".changes.json") => Holds::Changes,
+        () => Holds::Templates,
+    }
+}
+
 struct File {
     owner: Option<String>,
     path: PathBuf,
-    xml: String,
+    holds: Holds,
+    text: String,
 }
 
 /// The templates of the project, and the names of the files asked about.
@@ -162,7 +184,7 @@ pub fn open(config: Option<&Path>, asked: &[PathBuf]) -> Result<Project, String>
     }
     if wanted.is_empty() {
         return Err(
-            "no template here: a file is an .xml that holds a t-name or a t-inherit".into(),
+            "no template here, nor any page: a file is an .xml that holds a t-name or a t-inherit, a .page.json or a .changes.json".into(),
         );
     }
 
@@ -172,6 +194,7 @@ pub fn open(config: Option<&Path>, asked: &[PathBuf]) -> Result<Project, String>
         rights: config.rights,
         protections: BTreeMap::new(),
         components: BTreeMap::new(),
+        kinds: config.kinds,
     };
     for (owner, Protected { roots, keep }) in config.protect {
         settings
@@ -199,13 +222,21 @@ pub fn open(config: Option<&Path>, asked: &[PathBuf]) -> Result<Project, String>
         settings.components.extend(read);
     }
 
+    let owners: Vec<String> = files.iter().map(|f| owner(f, &files)).collect();
+    // An owner of that name makes its own pages.
+    let own_pages = owners.iter().any(|o| o == "pages");
     let mut templates = match config.kit {
-        true => Templates::with_kit(settings),
+        true if own_pages => Templates::with_kit(settings),
+        true => Templates::with_pages(settings),
         false => Templates::new(settings),
     };
-    let owners: Vec<String> = files.iter().map(|f| owner(f, &files)).collect();
     for (file, owner) in files.iter().zip(&owners) {
-        templates.add(owner, &shown(&file.path), &file.xml);
+        let path = shown(&file.path);
+        match file.holds {
+            Holds::Templates => templates.add(owner, &path, &file.text),
+            Holds::Page => templates.add_page(owner, &path, &file.text),
+            Holds::Changes => templates.add_page_changes(owner, &path, &file.text),
+        }
     }
     Ok(Project {
         templates,
@@ -223,7 +254,8 @@ fn text(path: &Path) -> Result<String, String> {
 fn read(path: PathBuf, owner: Option<&String>) -> Result<File, String> {
     Ok(File {
         owner: owner.cloned(),
-        xml: text(&path)?,
+        text: text(&path)?,
+        holds: holds(&path),
         path,
     })
 }
@@ -233,7 +265,7 @@ fn shown(path: &Path) -> String {
     path.display().to_string()
 }
 
-/// The file itself, or every `.xml` of the folder that holds templates, by name.
+/// The file itself, or every file of the folder that holds templates or a page, by name.
 fn templates_in(path: &Path) -> Result<Vec<PathBuf>, String> {
     if path.is_file() {
         return Ok(vec![path.to_path_buf()]);
@@ -252,10 +284,12 @@ fn templates_in(path: &Path) -> Result<Vec<PathBuf>, String> {
             if !others && !name.starts_with('.') {
                 out.extend(templates_in(&path)?);
             }
+        } else if holds(&path) != Holds::Templates {
+            out.push(path);
         } else if path.extension().is_some_and(|e| e == "xml") {
             let bytes = fs::read(&path).map_err(wrong)?;
-            let holds = |word: &[u8]| bytes.windows(word.len()).any(|w| w == word);
-            if holds(b"t-name") || holds(b"t-inherit") {
+            let has = |word: &[u8]| bytes.windows(word.len()).any(|w| w == word);
+            if has(b"t-name") || has(b"t-inherit") {
                 out.push(path);
             }
         }
@@ -267,7 +301,14 @@ fn templates_in(path: &Path) -> Result<Vec<PathBuf>, String> {
 /// changes some belongs to who names those beside it; beside what it changes, it is its own owner;
 /// else the folder is named after its owner.
 fn owner(file: &File, all: &[File]) -> String {
-    let said = |f: &File| f.owner.clone().or_else(|| named(&f.xml, "t-name="));
+    let said = |f: &File| {
+        let named = || match f.holds {
+            Holds::Templates => named(&f.text, "t-name="),
+            Holds::Page => about(&f.text, "name"),
+            Holds::Changes => None,
+        };
+        f.owner.clone().or_else(named)
+    };
     if let Some(owner) = said(file) {
         return owner;
     }
@@ -275,14 +316,28 @@ fn owner(file: &File, all: &[File]) -> String {
     let near = all.iter().filter(|f| f.path.parent() == folder);
     let beside: BTreeSet<String> = near.filter_map(said).collect();
     let name = |p: Option<&std::ffi::OsStr>| p.map(|n| n.to_string_lossy().into_owned());
-    let itself = || name(file.path.file_stem());
-    let changed = named(&file.xml, "t-inherit=");
+    let itself = || {
+        let stem = name(file.path.file_stem())?;
+        let end = stem.strip_suffix(".changes").or(stem.strip_suffix(".page"));
+        Some(end.unwrap_or(&stem).to_string())
+    };
+    let changed = match file.holds {
+        Holds::Changes => about(&file.text, "page"),
+        _ => named(&file.text, "t-inherit="),
+    };
     let found = match beside.len() {
         0 => name(folder.and_then(Path::file_name)).or_else(itself),
         1 if beside.first() != changed.as_ref() => beside.first().cloned(),
         _ => itself(),
     };
     found.unwrap_or_default()
+}
+
+/// The owner in the name a page file gives to `key`.
+fn about(json: &str, key: &str) -> Option<String> {
+    let read: serde_json::Value = serde_json::from_str(json).ok()?;
+    let (owner, _) = read.get(key)?.as_str()?.split_once('.')?;
+    (!owner.is_empty()).then(|| owner.to_string())
 }
 
 /// The owner in the first name the text gives to `attribute`.

@@ -1,4 +1,5 @@
-//! `viewkrafter check`: what is wrong in the templates of a project, with the file and the line.
+//! `viewkrafter check`: what is wrong in the templates and the pages of a project, with the file
+//! and the line.
 
 mod project;
 
@@ -9,7 +10,8 @@ use std::process::ExitCode;
 use viewkrafter::templates::{Level, Report};
 
 const HELP: &str = "\
-Checks screens written as templates (@streamline-pulse/viewkrafter-templates).
+Checks screens written as templates (@streamline-pulse/viewkrafter-templates), and pages
+written in JSON: *.page.json, and *.changes.json for what other parts change of them.
 
 Usage: viewkrafter check [files or folders] [options]
 
@@ -23,7 +25,7 @@ Options:
   -h, --help
   -V, --version
 
-Exit code: 0 when all is well, 1 when a template is wrong, 2 when the check cannot be done.
+Exit code: 0 when all is well, 1 when a template or a page is wrong, 2 when the check cannot be done.
 ";
 
 #[derive(Default)]
@@ -88,8 +90,12 @@ fn told(report: &Report) -> String {
         true => "nothing wrong".to_string(),
         false => counts.join(", "),
     };
+    let pages = match report.pages {
+        0 => String::new(),
+        n => format!("{}, ", some(n, "page")),
+    };
     out += &format!(
-        "{what} ({}, {})\n",
+        "{what} ({}, {pages}{})\n",
         some(report.templates, "template"),
         some(report.changes.len(), "change")
     );

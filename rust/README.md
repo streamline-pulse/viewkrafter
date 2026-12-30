@@ -1,6 +1,6 @@
 # viewkrafter
 
-ViewKrafter for Rust backends. A view spec (list, form, kanban, dashboard, portal page) is validated on
+ViewKrafter for Rust backends. A view spec (list, form, kanban, dashboard) or a whole page is validated on
 the server before it is stored or installed, with the verdict the other ViewKrafter implementations
 reach on the same spec: same error codes, same JSON paths.
 
@@ -31,6 +31,8 @@ assert_eq!(codes, ["vk.missing_model", "vk.empty_columns"]);
 | Function | Role |
 |---|---|
 | `validate_view(view_type, spec)` | every finding of the spec, not just the first: `ViewError { code, path, message }` |
+| `validate_page(page, options)` | the same for a page, with the kinds of blocks of your application and the check of its expressions |
+| `changed_page(page, changes, options)` | the page once another part of the application has changed it, or why it does not apply |
 | `spec_field_refs(view_type, spec)` | the model fields a list or a form references, for checks against your own models |
 
 The crate knows no data and no model: a spec is self-sufficient, and checking that its fields exist
@@ -52,15 +54,19 @@ belongs to the caller.
   and `chart` (`bar`, `line`, `area`, `pie`, `donut`, `radar`, `table`), a cell's `format` (`number`, `duration`,
   `money`) and `currency`, the `text` of a `text` cell, and a common `period` (a date `field`, 1 to 3660 `days`,
   `compare`).
-- `portal_page`: a `route` starting with `/` and blocks with a `kind`.
+- `page`: blocks of the kinds of [`page.json`](src/page.json), each property checked by what that file says of it,
+  the views it holds included; blocks, tabs, steps and sections have one key each in the whole page. A kind the
+  format does not know is refused unless `PageOptions::kinds` names it.
 - `block`: accepted as is.
 
-Every code is listed in [`parity/cases.json`](../parity/cases.json), the cases all implementations are
-tested against.
+Every code is listed in [`parity/cases.json`](../parity/cases.json) and [`parity/pages.json`](../parity/pages.json), the
+cases all implementations are tested against.
 
 ## Screens written as templates
 
-Screens of [`@streamline-pulse/viewkrafter-templates`](../packages/templates) are checked without a browser:
+Screens of [`@streamline-pulse/viewkrafter-templates`](../packages/templates) are checked without a browser, and so are
+pages written in JSON (`orders.page.json`) and what other parts of the application change of them
+(`orders.changes.json`):
 
 ```sh
 cargo install viewkrafter --features cli
@@ -71,7 +77,8 @@ viewkrafter check
 shop/basket.xml:6:8: error[bad_expression]: shop.Basket: unexpected end of rows.lenght +
 shop/basket.xml:5:31: warning[unknown_property]: shop.Basket: <vk-button> has no property varient; the closest is variant
 gifts/basket.xml:7:12: error[no_match]: gifts changes shop.Basket: nothing matches //vk-buton; the closest is //vk-button
-2 errors, 1 warning (4 templates, 3 changes)
+shop/orders.page.json:12:39: error[no_template]: shop.orders: no template shop.Crad; the closest is shop.Card
+3 errors, 1 warning (4 templates, 1 page, 3 changes)
 ```
 
 An **error** is what a browser refuses or leaves out, a **warning** what it draws without what was meant, a **note** what
@@ -84,7 +91,8 @@ templates name. `viewkrafter.json` says the rest:
   "owners": { "shop": "screens/shop", "gifts": ["plugins/gifts", "plugins/cards.xml"] },
   "rights": { "gifts": ["shop"] },
   "components": { "shop-row": { "template": "shop.Row", "props": ["item"], "events": ["removed"], "slots": [] } },
-  "protect": { "shop": { "roots": ["shop.Page"], "keep": ["shop-exit"] } }
+  "protect": { "shop": { "roots": ["shop.Page"], "keep": ["shop-exit"] } },
+  "kinds": ["tracking"]
 }
 ```
 
@@ -96,8 +104,9 @@ In a program, the same check is `viewkrafter::templates`, with the feature `temp
 ```rust,ignore
 use viewkrafter::templates::{Level, Settings, Templates};
 
-let mut screens = Templates::with_kit(Settings::default());
+let mut screens = Templates::with_pages(Settings::default());
 screens.add("shop", "shop/basket.xml", &shop);
+screens.add_page("shop", "shop/orders.page.json", &orders);
 screens.add("gifts", "gifts/basket.xml", &gifts);
 for finding in screens.check().findings {
     println!("{finding}");

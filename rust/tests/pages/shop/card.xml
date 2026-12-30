@@ -1,0 +1,4 @@
+<t t-name="shop.Card">
+  <vk-list-page name="'shop.clients'" spec="props.spec" serch="['name']"/>
+  <vk-list spec="props.spec" max-colums="3"/>
+</t>

@@ -1,0 +1,4 @@
+{
+  "page": "shop.client",
+  "changes": [{ "remove": "column", "key": "town" }]
+}

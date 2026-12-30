@@ -1,4 +1,4 @@
-//! The command, on the project of `tests/project`.
+//! The command, on the projects of `tests/project` and `tests/pages`.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -166,6 +166,73 @@ fn without_settings_a_file_belongs_to_the_owner_it_names() {
     let note = "stock/a.xml:1:4: note[not_given]: shop.A: not checked: the templates of shop are not here\n";
     assert_eq!(said.out, format!("{note}1 note (0 templates, 1 change)\n"));
     assert_eq!(said.code, 0);
+}
+
+#[test]
+fn pages_written_in_json_are_checked_with_what_changes_them() {
+    let folder = project().with_file_name("pages");
+    let said = run(&folder, &["check"]);
+    let wanted = "\
+shop/broken.page.json:4:5: error[bad_file]: shop: expected `,` or `]`
+shop/card.xml:2:57: warning[unknown_property]: shop.Card: <vk-list-page> has no property serch; the closest is search
+shop/card.xml:3:30: warning[unknown_property]: shop.Card: <vk-list> has no property max-colums; the closest is max-columns
+shop/orders.page.json:9:7: warning[unknown_property]: shop.orders: list has no property serach; the closest is search
+shop/orders.page.json:10:19: error[bad_page]: shop.orders: blocks[0].actions[0].label: `label` is required
+shop/orders.page.json:12:39: error[no_template]: shop.orders: no template shop.Crad; the closest is shop.Card
+shop/orders.page.json:13:84: warning[unknown_property]: shop.orders: <shop-map> has no property place
+shop/orders.page.json:13:93: error[bad_expression]: shop.orders: blocks[2].bind.place: unexpected end of params.place +
+shop/orders.page.json:14:15: error[bad_page]: shop.orders: blocks[3].kind: unknown kind of block: traking; the closest is tracking
+gifts/cards.changes.json:5:34: error[no_match]: gifts changes shop.clients: no column twn; the closest is town
+gifts/town.changes.json:2:11: error[no_page]: gifts changes shop.client: no such page; the closest is shop.clients
+stock/clients.changes.json:1:11: error[no_right]: stock may not change shop.clients: it has no right over shop
+8 errors, 4 warnings (1 template, 2 pages, 3 changes)
+";
+    assert_eq!(said.out, wanted);
+    assert_eq!((said.code, said.err.as_str()), (1, ""));
+}
+
+#[test]
+fn a_page_belongs_to_the_owner_it_names_and_may_be_changed_twice() {
+    let folder = Folder::new(
+        "own-pages",
+        &[
+            (
+                "shop/a.page.json",
+                r#"{ "name": "shop.a", "blocks": [{ "kind": "zone", "key": "z" }] }"#,
+            ),
+            (
+                "gifts/a.changes.json",
+                r#"{ "page": "shop.a", "changes": [{ "add": "block", "into": "z", "value": { "kind": "text", "key": "t", "text": { "en": "Hi" } } }] }"#,
+            ),
+            (
+                "stock/a.changes.json",
+                r#"{ "page": "shop.a", "changes": [{ "remove": "block", "key": "t" }] }"#,
+            ),
+            (
+                "stock/b.changes.json",
+                r#"{ "page": "other.b", "changes": [] }"#,
+            ),
+        ],
+    );
+    let said = run(&folder.0, &["check"]);
+    assert_eq!(
+        said.out,
+        "stock/b.changes.json:1:11: note[not_given]: other.b: not checked: that page is not here\n1 note (0 templates, 1 page, 3 changes)\n"
+    );
+    let said = run(&folder.0, &["check", "--json"]);
+    let report: serde_json::Value = serde_json::from_str(&said.out).expect("json");
+    let changes = report["changes"].as_array().expect("changes").iter();
+    let told: Vec<_> = changes
+        .map(|c| (c["owner"].as_str(), c["status"].as_str()))
+        .collect();
+    assert_eq!(
+        told,
+        [
+            (Some("gifts"), Some("applies")),
+            (Some("stock"), Some("applies")),
+            (Some("stock"), Some("waiting"))
+        ]
+    );
 }
 
 #[test]

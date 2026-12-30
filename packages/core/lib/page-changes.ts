@@ -250,7 +250,9 @@ function apply(root: Json, rootPart: string, change: PageChange, at: number): vo
 
   function assign(on: Json, of: string, next: Json, name: string | undefined): void {
     const { rules } = rulesOf(of, on);
-    for (const [property, given] of Object.entries(next)) {
+    // By name, so that JavaScript and Rust tell the same mistake first.
+    for (const property of Object.keys(next).sort()) {
+      const given = next[property];
       if (property === name || (of === "block" && property === "kind")) fail("bad_change", `set does not change the ${property} of a ${of}`);
       if (has(rules, property) && ruleOf(rules[property]).kind === "list") fail("bad_change", `\`${property}\` holds parts: add, remove or move them`);
       if (given === null) delete on[property];

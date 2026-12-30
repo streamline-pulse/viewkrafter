@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- `validate_page` checks a whole page written in JSON, block by block, with the verdict of `validatePage` in JavaScript:
+  same codes, same paths, same order. `page` replaces the view type `portal_page`, which knew only a route and kinds.
+- `changed_page` and `apply_changes` make the changes another part of the application asks for, by the names of the
+  blocks, columns, actions, tabs or fields: whole or not at all.
+- `viewkrafter check` reads `*.page.json` and `*.changes.json` beside the templates, and knows the components of
+  `viewkrafter-pages` and the views templates may write (`vk-list`, `vk-form`…). `kinds` in `viewkrafter.json` names the
+  blocks of the application.
+
 ## 0.5.0
 
 - `viewkrafter check` (feature `cli`) checks screens written as templates: files that do not read, expressions, changes

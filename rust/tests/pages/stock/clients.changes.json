@@ -1,0 +1,1 @@
+{ "page": "shop.clients", "changes": [{ "set": "block", "key": "clients", "value": { "export": true } }] }

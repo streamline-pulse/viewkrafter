@@ -67,6 +67,8 @@ pub struct Store {
     pub arrivals: Vec<String>,
     /// The files not read to their end.
     pub refused: Vec<Reason>,
+    /// The files that hold no template: pages, and what changes them.
+    others: BTreeSet<usize>,
     /// Names given twice: where the first stood.
     pub again: Vec<(String, At, At)>,
 }
@@ -79,6 +81,14 @@ impl Store {
         if let Err(reason) = self.put(owner, index, xml) {
             self.refused.push(reason);
         }
+    }
+
+    /// Adds the name of a file that holds no template.
+    pub fn add_other(&mut self, owner: &str, file: &str) -> usize {
+        let index = self.files.len();
+        self.files.push((owner.to_string(), file.to_string()));
+        self.others.insert(index);
+        index
     }
 
     fn put(&mut self, owner: &str, file: usize, xml: &str) -> Result<(), Reason> {
@@ -139,9 +149,10 @@ impl Store {
         Ok(())
     }
 
-    /// The owners of whom something is known here.
+    /// The owners of whom templates are known here.
     pub fn knows(&self, owner: &str) -> bool {
-        self.files.iter().any(|(o, _)| o == owner)
+        let mut files = self.files.iter().enumerate();
+        files.any(|(i, (o, _))| o == owner && !self.others.contains(&i))
     }
 
     pub fn no_template(&self, name: &str, at: At) -> Reason {
