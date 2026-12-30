@@ -206,6 +206,10 @@ ${tags} { font-family: var(--vk-font, inherit); }`
   return [every, BASE, ...pieces.values(), CARE].join('')
 }
 
+/** The theme and the rules of these components, for a file: what a page loads with `styles: false`. */
+export const stylesOf = (pieces: readonly { piece: string; css: string }[]): string =>
+  `${THEME}${rulesOf(new Map(pieces.map(({ piece, css }) => [`vk-${piece}`, css] as const)))}`.replace(/\n{2,}/g, '\n').trimStart()
+
 let waiting = false
 
 /** Adds the rules of one component to the shared sheet, which every place that took the styles follows. */

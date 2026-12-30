@@ -60,7 +60,7 @@ export { addIcons, svgIcon } from './icons.ts'
 export type { IconNode } from './icons.ts'
 export { addStatuses, describeStatus } from './statuses.ts'
 export type { StatusInfo, Tone } from './statuses.ts'
-export { addRules, adoptStyles } from './styles.ts'
+export { addRules, adoptStyles, stylesOf } from './styles.ts'
 
 export { formatAgo, formatBytes, formatDate, formatMoment, formatMoney, formatNumber, formatSpan } from './formats.ts'
 export type { Formatter } from './formats.ts'
