@@ -7,9 +7,13 @@ import { has, PAGE_FORMAT, PLACES, ruleOf, rulesOf, validatePage, type PageOptio
 
 /** One change: exactly one of `add`, `remove`, `move`, `set`, which names the kind of part. */
 export interface PageChange {
+  /** Adds a part. */
   add?: string;
+  /** Removes a part. */
   remove?: string;
+  /** Moves a part. */
   move?: string;
+  /** Changes properties of a part. */
   set?: string;
   /** The name of the part it removes, moves or sets. */
   key?: string;
@@ -17,6 +21,7 @@ export interface PageChange {
   value?: Record<string, unknown>;
   /** Where it goes: before or after the part of that name… */
   before?: string;
+  /** The part of that name it follows. */
   after?: string;
   /** …or in a block, a tab, a step or a section, at the end. Also where `key` is sought. */
   into?: string;
