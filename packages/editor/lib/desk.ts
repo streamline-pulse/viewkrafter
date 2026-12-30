@@ -39,14 +39,14 @@ export const deskXml = (name: string, { tools, middle, right, after = '' }: { to
         <vk-button variant="'ghost'" size="'sm'" icon="'undo-2'" label="said('undo')" title="said('undo') + ' (Ctrl Z)'" disabled="!composer.undoable" t-on-click="() => back()"/>
         <vk-button variant="'ghost'" size="'sm'" icon="'redo-2'" label="said('redo')" title="said('redo') + ' (Ctrl Y)'" disabled="!composer.redoable" t-on-click="() => forth()"/>
         <span class="vk-editor__name" t-esc="heading()"/>
-        <vk-button class="vk-editor__faults" variant="'ghost'" size="'sm'" icon="state.faults.length ? 'circle-alert' : 'circle-check'" text="state.faults.length ? said('problems', { n: state.faults.length }) : said('nothing-wrong')" disabled="!state.faults.length" pressed="state.problems" t-on-click="() => state.problems = !state.problems"/>
-        <vk-button variant="'ghost'" size="'sm'" icon="'keyboard'" label="said('shortcuts')" title="said('shortcuts')" t-on-click="() => state.help = true"/>
+        <vk-button class="vk-editor__faults" t-att-data-n="state.faults.length || null" variant="'ghost'" size="'sm'" icon="state.faults.length ? 'circle-alert' : 'circle-check'" text="state.faults.length ? said('problems', { n: state.faults.length }) : said('nothing-wrong')" disabled="!state.faults.length" pressed="state.problems" t-on-click="problems"/>
+        <vk-button class="vk-editor__help" variant="'ghost'" size="'sm'" icon="'keyboard'" label="said('shortcuts')" title="said('shortcuts')" t-on-click="() => state.help = true"/>
         ${tools}
         <t t-slot="actions"/>
         <vk-button t-if="props.savable" size="'sm'" icon="'save'" text="said('save')" t-on-click="save"/>
       </div>
       <vk-alert t-if="composer.broken" tone="'danger'" text="brokenText()"/>
-      <vk-editor-frame t-else="" leftName="said('contents')" rightName="said('settings')" storeKey="props.storeKey || storeName">
+      <vk-editor-frame t-else="" leftName="said('contents')" middleName="said(storeName === 'document' ? 'kind.document' : 'page')" rightName="said('settings')" storeKey="props.storeKey || storeName">
         <t t-set-slot="left">
           <div class="vk-editor__part" t-att-data-open="state.palette ? '' : null" data-part="palette">
             <h2><button type="button" t-att-aria-expanded="state.palette ? 'true' : 'false'" t-on-click="() => state.palette = !state.palette"><vk-icon name="state.palette ? 'chevron-down' : 'chevron-right'"/><span t-esc="said('palette')"/></button>
@@ -82,10 +82,23 @@ export const deskXml = (name: string, { tools, middle, right, after = '' }: { to
 export const DESK_CSS = `
 vk-page-editor, vk-document-editor { display: block; height: 100%; min-height: 0; min-width: 0; }
 .vk-editor { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--vk-color-surface); color: var(--vk-color-text); font-size: var(--vk-font-size); }
-.vk-editor__bar { flex: none; display: flex; align-items: center; gap: 4px; min-height: 3rem; padding: 6px 12px; border-bottom: 1px solid var(--vk-color-border); }
+.vk-editor__bar { container-type: inline-size; flex: none; display: flex; align-items: center; gap: 4px; min-height: 3rem; padding: 6px 12px; border-bottom: 1px solid var(--vk-color-border); }
 .vk-editor__bar > vk-button { flex: none; }
 .vk-editor__name { flex: 1; min-width: 0; padding: 0 8px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vk-editor__widths { display: flex; gap: 2px; margin: 0 6px; }
+/* Where there is little room, what a finger or a small sheet does without goes. */
+@container (max-width: 44rem) {
+  .vk-editor__bar :is(.vk-editor__help, .vk-editor__widths) { display: none; }
+  .vk-editor__bar .vk-editor__name { padding: 0 2px; }
+  .vk-editor__faults .vk-btn { gap: 4px; padding: 0 8px; font-size: 0; }
+  .vk-editor__faults[data-n] .vk-btn::after { content: attr(data-n); font-size: var(--vk-font-size-sm); }
+}
+@container (max-width: 26rem) {
+  .vk-editor__bar .vk-editor__name { visibility: hidden; }
+}
+@media (pointer: coarse) {
+  .vk-editor :is(input:not([type=checkbox], [type=radio]), textarea, select) { font-size: max(1rem, 16px); }
+}
 .vk-editor__part { display: flex; flex-direction: column; flex: none; min-height: 0; }
 .vk-editor__part[data-open] { flex: 1 1 0; }
 .vk-editor__part[data-part=palette][data-open] { flex: 0 1 auto; max-height: 58%; }
@@ -115,6 +128,10 @@ vk-page-editor, vk-document-editor { display: block; height: 100%; min-height: 0
 .vk-editor-mark[data-mark=line] { background: var(--vk-color-ring); }
 .vk-editor-mark[data-mark=line][data-whole] { background: color-mix(in srgb, var(--vk-color-ring) 16%, transparent); border: 2px solid var(--vk-color-ring); }
 .vk-editor-tools { position: absolute; z-index: 3; display: flex; align-items: stretch; height: 1.75rem; max-width: 100%; border-radius: var(--vk-radius); overflow: hidden; background: var(--vk-color-primary); color: var(--vk-color-on-primary); font-size: var(--vk-font-size-sm); font-weight: 600; box-shadow: var(--vk-shadow); --vk-icon-size: 14px; }
+@media (pointer: coarse) {
+  .vk-editor-tools { height: 2.25rem; }
+  .vk-editor-tools button { width: 2.25rem; }
+}
 .vk-editor-tools__grip { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 0 10px 0 6px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .vk-editor-tools__grip > span { max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vk-editor-tools button { display: grid; place-items: center; width: 1.75rem; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
@@ -150,7 +167,8 @@ export class Marks extends EditorPart {
   /** Above what is chosen, or at its top when there is no room: to the right, where less is read. */
   toolsAt(): string {
     const { x, y, w } = this.state.chosen!
-    return `right:calc(100% - ${x + w}px);top:${y >= 24 ? y - 26 : y + 2}px`
+    const tall = (this.refs.tools as HTMLElement | undefined)?.offsetHeight || 28
+    return `right:calc(100% - ${x + w}px);top:${y >= tall - 4 ? y - tall + 2 : y + 2}px`
   }
   covers(x: number, y: number): boolean {
     const { left, right, top, bottom } = this.getBoundingClientRect()
@@ -260,6 +278,7 @@ export abstract class Desk<C extends Composing = Composing> extends EditorPart {
     this.do((composer) => composer.add(kind, to))
     this.say('added', this.calls(this.composing.at))
     this.reveal()
+    this.frame()?.show('middle')
   }
   double(): void {
     this.do((composer) => composer.duplicate())
@@ -280,13 +299,21 @@ export abstract class Desk<C extends Composing = Composing> extends EditorPart {
     this.reveal()
     return true
   }
+  protected frame(): Frame | null {
+    return this.found<Frame>('vk-editor-frame')
+  }
+  /** What is wrong, in place of the settings; and back. */
+  problems(): void {
+    this.state.problems = !this.state.problems
+    if (this.state.problems) this.frame()?.toggle('right', false)
+  }
   correct(fault: ViewError): void {
     this.choose(this.told(fault).path)
     this.settle()
   }
   /** The keyboard goes to the settings of what is chosen: to the first thing to write, when that is asked. */
   settle(first = false): void {
-    this.found<Frame>('vk-editor-frame')?.toggle('right', false)
+    this.frame()?.toggle('right', false)
     setTimeout(() => {
       const field = first ? this.found<HTMLInputElement>('.vk-editor-settings__group :is(input[type=text], input:not([type]), textarea)') : undefined
       field?.select()
@@ -294,7 +321,7 @@ export abstract class Desk<C extends Composing = Composing> extends EditorPart {
     })
   }
   side(side: 'left' | 'right'): void {
-    this.found<Frame>('vk-editor-frame')?.toggle(side, true)
+    this.frame()?.toggle(side, true)
   }
 
   // ---- What is carried ----
@@ -320,6 +347,8 @@ export abstract class Desk<C extends Composing = Composing> extends EditorPart {
         this.say('moved', this.calls(this.composing.at))
         this.reveal()
       },
+      // One from the palette goes to the page, which it hides on a narrow screen.
+      begin: () => kind && this.frame()?.show('middle'),
       click: () => (kind ? this.add(kind) : click?.()),
     })
   }

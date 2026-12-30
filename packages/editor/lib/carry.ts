@@ -4,6 +4,8 @@
 const FAR = 5
 /** Near an edge, what scrolls goes on by itself. */
 const EDGE = 40
+/** How long a finger rests before it carries: one that moves at once scrolls. */
+const REST = 350
 
 export interface Carried<At> {
   /** What is said beside the pointer. */
@@ -15,6 +17,8 @@ export interface Carried<At> {
   /** Shows where it would go, or no longer. */
   mark(at: At | null): void
   drop(at: At): void
+  /** It leaves its place. */
+  begin?(): void
   /** The pointer was let go without going anywhere. */
   click?(): void
 }
@@ -36,13 +40,16 @@ function scrolled(near: Node, x: number, y: number): void {
 }
 
 /** Follows the pointer from the `pointerdown` until it is let go. Escape puts everything back. */
-export function carry<At>(event: PointerEvent, { label, holder, over, mark, drop, click }: Carried<At>): void {
+export function carry<At>(event: PointerEvent, { label, holder, over, mark, drop, begin, click }: Carried<At>): void {
   if (event.button) return
   const start = { x: event.clientX, y: event.clientY }
   let ghost: HTMLElement | undefined
   let at: At | null = null
   let point = start
   let turn: ReturnType<typeof setInterval> | undefined
+  // A grip is only there to be carried by: a finger takes it at once.
+  const grip = event.target instanceof Element && getComputedStyle(event.target.closest('[class*=__grip]') ?? event.target).touchAction === 'none'
+  let ready = event.pointerType !== 'touch' || grip
 
   const look = () => {
     at = over(point.x, point.y)
@@ -54,34 +61,58 @@ export function carry<At>(event: PointerEvent, { label, holder, over, mark, drop
     point = { x: e.clientX, y: e.clientY }
     if (!ghost) {
       if (Math.hypot(point.x - start.x, point.y - start.y) < FAR) return
-      ghost = holder.ownerDocument.createElement('div')
-      ghost.className = 'vk-editor-carried'
-      ghost.textContent = label
-      holder.append(ghost)
-      holder.toggleAttribute('data-carrying', true)
-      turn = setInterval(() => {
-        scrolled(holder, point.x, point.y)
-        look()
-      }, 40)
+      if (!ready) return stop()
+      lift()
     }
     e.preventDefault()
-    ghost.style.transform = `translate(${point.x + 14}px, ${point.y + 10}px)`
+    place()
     look()
+  }
+  const place = () => {
+    ghost!.style.transform = `translate(${point.x + 14}px, ${point.y + 10}px)`
+  }
+  const lift = () => {
+    begin?.()
+    ghost = holder.ownerDocument.createElement('div')
+    ghost.className = 'vk-editor-carried'
+    ghost.textContent = label
+    holder.append(ghost)
+    holder.toggleAttribute('data-carrying', true)
+    turn = setInterval(() => {
+      scrolled(holder, point.x, point.y)
+      look()
+    }, 40)
+  }
+  const rest = ready
+    ? undefined
+    : setTimeout(() => {
+        ready = true
+        lift()
+        place()
+        look()
+      }, REST)
+  /** What is carried does not scroll the page, nor open the menu of the browser. */
+  const hold = (e: Event) => {
+    if (ghost && e.cancelable) e.preventDefault()
   }
   const stop = () => {
     clearInterval(turn)
+    clearTimeout(rest)
     ghost?.remove()
     holder.toggleAttribute('data-carrying', false)
     window.removeEventListener('pointermove', move, true)
     window.removeEventListener('pointerup', up, true)
     window.removeEventListener('pointercancel', stop, true)
     window.removeEventListener('keydown', key, true)
+    window.removeEventListener('touchmove', hold, true)
+    window.removeEventListener('contextmenu', hold, true)
     if (ghost) mark(null)
   }
   const up = (e: PointerEvent) => {
     if (e.pointerId !== event.pointerId) return
     const to = at
-    const carried = ghost !== undefined
+    // A finger that rested, and went nowhere, only pressed.
+    const carried = ghost !== undefined && Math.hypot(e.clientX - start.x, e.clientY - start.y) >= FAR
     stop()
     if (!carried) click?.()
     else if (to !== null) drop(to)
@@ -97,4 +128,6 @@ export function carry<At>(event: PointerEvent, { label, holder, over, mark, drop
   window.addEventListener('pointerup', up, true)
   window.addEventListener('pointercancel', stop, true)
   window.addEventListener('keydown', key, true)
+  window.addEventListener('touchmove', hold, { capture: true, passive: false })
+  window.addEventListener('contextmenu', hold, true)
 }

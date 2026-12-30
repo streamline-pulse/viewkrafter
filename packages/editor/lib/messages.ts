@@ -72,6 +72,7 @@ const SENTENCES: Record<string, Both> = {
   out: ['Move out', 'Sortir'],
   page: ['The page', 'La page'],
   palette: ['Add', 'Ajouter'],
+  shown: ['What is shown', 'Ce qui est montré'],
   'part-add': ['Add to {what}', 'Ajouter à {what}'],
   phone: ['Phone', 'Téléphone'],
   places: ['Places', 'Emplacements'],

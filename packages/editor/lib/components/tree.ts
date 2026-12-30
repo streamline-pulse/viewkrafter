@@ -39,6 +39,7 @@ vk-editor-tree { display: block; }
 .vk-editor-tree__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vk-editor-tree__name[data-list] { color: var(--vk-color-muted); }
 .vk-editor-tree__wrong { flex: none; display: inline-flex; color: var(--vk-color-danger-ink); }
+@media (pointer: coarse) { .vk-editor-tree__row { min-height: 2.75rem; } .vk-editor-tree__fold { width: 28px; height: 2.75rem; } }
 .vk-editor-tree__row[data-drop=in] { box-shadow: inset 0 0 0 2px var(--vk-color-ring); }
 .vk-editor-tree__row:is([data-drop=before], [data-drop=after])::after { content: ''; position: absolute; left: calc(20px + var(--depth) * 14px); right: 4px; height: 3px; border-radius: 2px; background: var(--vk-color-ring); }
 .vk-editor-tree__row[data-drop=before]::after { top: -2px; }
