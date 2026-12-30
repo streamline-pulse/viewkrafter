@@ -12,7 +12,7 @@ export {
   validateView,
 } from "./validate.js";
 export {
-  PAGE_FORMAT,
+  PAGE_FORMAT, PLACES,
   ruleOf,
   validatePage,
   type CardBlock,

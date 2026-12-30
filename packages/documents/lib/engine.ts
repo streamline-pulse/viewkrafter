@@ -247,7 +247,7 @@ export class Library {
     return this.#ask('check') as Report
   }
 
-  /** What a document reads of its data: `buyer.name`, `lines.*.price`. */
+  /** The names a document reads from its data, at their root: `buyer`, `lines`. */
   variables(name: string): string[] {
     return this.#ask('variables', { name }) as string[]
   }

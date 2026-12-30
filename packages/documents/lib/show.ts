@@ -6,6 +6,11 @@ const PER_MM = 96 / 25.4
 export interface ShowOptions {
   /** `fit`, the default: as wide as the frame's own place. Else 1 is the size of the paper. */
   scale?: number | 'fit'
+  /**
+   * The page around may read the sheet, to know where things stand in it: an editor does. Nothing
+   * runs in it all the same, and what is drawn next takes its place without a flash.
+   */
+  readable?: boolean
 }
 
 interface Policy {
@@ -43,12 +48,18 @@ export function fit(frame: HTMLIFrameElement, page: Pick<Page, 'width' | 'height
 export function show(frame: HTMLIFrameElement, drawn: Pick<Drawn, 'html' | 'page'>, options: ShowOptions = {}): void {
   const { margin } = drawn.page
   // No permission is given back: no script, no form, no link that opens elsewhere.
-  frame.setAttribute('sandbox', '')
+  const sandbox = options.readable ? 'allow-same-origin' : ''
+  const known = frame.getAttribute('sandbox') === sandbox && options.readable ? frame.contentDocument : null
+  frame.setAttribute('sandbox', sandbox)
   frame.style.border = '0'
   frame.style.background = '#fff'
   fit(frame, drawn.page, options)
   // The margins of the paper are those of @page, which a screen does not draw.
   const sheet = `<style>@media screen{html{box-sizing:border-box;min-height:100%;padding:${margin ?? '0'};background:#fff}}</style>`
   const head = drawn.html.indexOf('</head>')
-  frame.srcdoc = trusted(head < 0 ? sheet + drawn.html : drawn.html.slice(0, head) + sheet + drawn.html.slice(head))
+  const html = trusted(head < 0 ? sheet + drawn.html : drawn.html.slice(0, head) + sheet + drawn.html.slice(head))
+  if (known?.documentElement && known.URL === 'about:srcdoc' && known.readyState === 'complete') {
+    const next = new DOMParser().parseFromString(html, 'text/html')
+    known.replaceChild(known.adoptNode(next.documentElement), known.documentElement)
+  } else frame.srcdoc = html
 }

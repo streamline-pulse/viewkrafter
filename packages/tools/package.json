@@ -53,6 +53,10 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./json": {
+      "types": "./dist/json.d.ts",
+      "import": "./dist/json.js"
+    },
     "./node": {
       "types": "./dist/node.d.ts",
       "import": "./dist/node.js"

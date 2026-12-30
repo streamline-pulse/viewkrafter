@@ -60,6 +60,28 @@
         "typescript": "catalog:",
       },
     },
+    "packages/editor": {
+      "name": "@streamline-pulse/viewkrafter-editor",
+      "version": "0.8.0",
+      "dependencies": {
+        "@streamline-pulse/viewkrafter-core": "workspace:*",
+        "@streamline-pulse/viewkrafter-documents": "workspace:*",
+        "@streamline-pulse/viewkrafter-kit": "workspace:*",
+        "@streamline-pulse/viewkrafter-pages": "workspace:*",
+        "@streamline-pulse/viewkrafter-templates": "workspace:*",
+        "@streamline-pulse/viewkrafter-tools": "workspace:*",
+        "@streamline-pulse/viewkrafter-wc": "workspace:*",
+        "lucide": "^1.86.0",
+      },
+      "devDependencies": {
+        "@streamline-pulse/formkrafter-wc": "0.45.0",
+        "@types/bun": "^1.3.14",
+        "@types/jsdom": "^21.1.7",
+        "axe-core": "^4.12.1",
+        "jsdom": "^26.1.0",
+        "typescript": "catalog:",
+      },
+    },
     "packages/kit": {
       "name": "@streamline-pulse/viewkrafter-kit",
       "version": "0.8.0",
@@ -571,6 +593,8 @@
     "@streamline-pulse/viewkrafter-core": ["@streamline-pulse/viewkrafter-core@workspace:packages/core"],
 
     "@streamline-pulse/viewkrafter-documents": ["@streamline-pulse/viewkrafter-documents@workspace:packages/documents"],
+
+    "@streamline-pulse/viewkrafter-editor": ["@streamline-pulse/viewkrafter-editor@workspace:packages/editor"],
 
     "@streamline-pulse/viewkrafter-kit": ["@streamline-pulse/viewkrafter-kit@workspace:packages/kit"],
 
