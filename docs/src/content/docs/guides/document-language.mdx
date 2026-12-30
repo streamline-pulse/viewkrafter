@@ -1,0 +1,72 @@
+---
+title: "What a document can say"
+description: "The directives, the expressions and the functions of a document, and what differs from a page."
+---
+
+A document reads the [directives](../templates/) and the expressions of a page, less what only makes sense on a screen, plus functions that write amounts, dates and codes.
+
+## Directives
+
+| What you write | What it does |
+|---|---|
+| `t-out="expr"`, `t-esc="expr"` | Prints the value, as text |
+| `t-out="0"` | In a part: what the document that calls it holds |
+| `t-if`, `t-elif`, `t-else` | Draws a single branch |
+| `t-foreach="lines" t-as="line"` | Repeats, with `line_index`, `line_first` and `line_last` |
+| `t-att-href="expr"` | Computes an attribute; `class` and `style` add up with those written |
+| `t-attf-title="Order {{ number }}"` | The same, inside a text |
+| `t-set="total" t-value="expr"` | Names a value for what follows |
+| `t-call="shop.frame"` | Draws a part here |
+
+There is nothing to click in a document: `t-on-…`, `t-model`, `t-ref`, `t-prop-…` and `t-slot` are refused, as are scripts and `onclick`.
+
+## Expressions
+
+Paths, comparisons, sums, `&&`, `||`, `??`, `?.`, `a ? b : c`, lists, records and `` `text ${value}` `` are written as on a page. In both, `and`, `or`, `not`, `lt`, `lte`, `gt` and `gte` may be written as words, which saves `&lt;` in an attribute:
+
+```xml
+<p t-if="lines.length gt 10 and not paid">…</p>
+```
+
+An assignment, an arrow function or a method such as `name.toUpperCase()` is refused: a document changes nothing, and calls only the functions below.
+
+## Functions
+
+| Function | What it gives |
+|---|---|
+| `currency(amount, 'EUR')` | The amount with the decimals of its currency: `1,250.50 EUR`. A third value says how many decimals |
+| `number(value, 2)` | A number, with that many decimals |
+| `round(value, 2)`, `sum(list, 'field')` | Computed on the digits as written: `0.1 + 0.2` is `0.3` |
+| `date(day, 'long')` | `short` (when nothing says), `long`, `month` or `iso` |
+| `datetime(moment)` | The day and the time |
+| `today()`, `now()` | The moment of the drawing, that your program gives |
+| `upper(text)`, `lower(text)`, `trim(text)` | |
+| `join(list, ', ')`, `len(list)` | |
+| `default(value, other)` | `other` when there is nothing |
+| `eq(a, b)` | Whether they are the same |
+| `qr(text)` | A QR code, as a drawing: `<t t-out="qr(link)"/>` |
+| `image(value)` | A picture your program puts in: `<img t-att-src="image(photo)"/>` |
+| `html(text)` | HTML printed as it is: only for what your own program made |
+| `json(value)` | The value in JSON |
+
+Numbers and days follow the language of the drawing. English and French are known; `Options::language` describes any other.
+
+## What differs from a page
+
+A page shows a program's own values; a document prints data that people typed and that may come from anywhere. In a few cases, the same expression answers differently:
+
+| Expression | On a page | In a document |
+|---|---|---|
+| `lines ? … : …` with an empty list | true | false: there is nothing to print |
+| `'1 000,5' * 2` | `NaN` | `2001`: a number that was typed is read as one |
+| `'10' > '9'` | false | true, for the same reason |
+| `none + 1`, `1 / 0` | `1`, `Infinity` | nothing |
+| `none + 'x'` | `nullx` | `x` |
+| `[1, 2] == [1, 2]` | false | true: what they hold counts |
+| A value absent from the data | `undefined` | stops the document, unless `??`, `default` or a `t-if` takes it |
+
+Every one of these cases is in [`parity/documents.json`](https://github.com/streamline-pulse/viewkrafter/blob/main/parity/documents.json), given to both engines.
+
+## Written in HTML, read as XML
+
+Each tag is closed, and `&` and `<` are written `&amp;` and `&lt;`. `&nbsp;`, `&eacute;` and the other names of HTML are known.

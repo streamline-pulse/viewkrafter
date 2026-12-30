@@ -1,0 +1,73 @@
+---
+title: "Show a document in the browser"
+description: "The engine of the server, compiled to WebAssembly: a preview that shows what will be made."
+---
+
+When someone changes a letter, they want to see it as they type. The package below holds the engine of the server itself, compiled for the browser: there is no second engine, so what is shown is what will be made.
+
+```sh
+npm install @streamline-pulse/viewkrafter-documents
+```
+
+```ts
+import { loadEngine, show } from '@streamline-pulse/viewkrafter-documents'
+
+const engine = await loadEngine()
+const library = engine.open({ files: [{ owner: 'shop', file: 'shop/receipt.xml', xml }] })
+
+const drawn = await library.draw('shop.receipt', data, { locale: 'en' })
+show(document.querySelector('iframe'), drawn)
+```
+
+`draw` throws a `DocumentError` when a value is missing; `error.missing` names it. `library.check()` tells what is wrong in the template before any data is given. `library.close()` gives the memory back.
+
+## What it weighs
+
+The engine weighs WEIGHT.
+
+## What `show` does
+
+The document is drawn on a sheet as wide as its page, in a frame where no script runs. `scale` is `'fit'`, or a number: 1 is the size of the paper.
+
+It is one long sheet: where a page ends is decided by the tool that makes the PDF.
+
+## Pictures
+
+The browser asks you for the address of each picture, as the server does:
+
+```ts
+await library.draw('shop.receipt', data, { picture: (asked) => `/pictures/${asked}` })
+```
+
+`drawn.pictures` lists those that have none. Their place is empty in the preview; on the server, the document would not be made.
+
+## Security policy
+
+A page with a `Content-Security-Policy` needs two things:
+
+- `script-src 'wasm-unsafe-eval'`, so that WebAssembly may be compiled. No text becomes a script.
+- `style-src 'unsafe-inline'`, because the preview reads the styles of the document under the policy of the page.
+
+## Change a template without rewriting it
+
+`edit` changes a template at one place and leaves every other character as it was written, comments and blanks included. An editor is built on it:
+
+```ts
+const { tree } = engine.edit(xml)
+const { xml: changed } = engine.edit(xml, [
+  { do: 'set_attribute', at: [1], name: 'class', value: 'amount' },
+  { do: 'insert', into: [], before: 2, xml: '<p>Thank you.</p>' },
+])
+```
+
+A place is the list of the positions that lead to it from the root. A change that would break what surrounds it is refused.
+
+In Rust, `viewkrafter::templates::Source` does the same.
+
+## Try it
+
+The example of [the package](https://github.com/streamline-pulse/viewkrafter/tree/main/packages/documents) shows a template, its data and the document side by side:
+
+```sh
+bun run engine && bun run example
+```

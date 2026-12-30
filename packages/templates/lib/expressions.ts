@@ -1,7 +1,8 @@
 /**
  * The expressions of templates: a small language read and evaluated here, never handed to `eval`
  * or `Function`. It has paths, calls, operators, arrows, lists, records and assignments, and
- * refuses the names that lead out of the screen or write HTML.
+ * refuses the names that lead out of the screen or write HTML. Documents are written in the same
+ * language (`rust/src/templates/expressions.rs`): what reads here reads there, and says the same.
  */
 
 /** An expression, once read. */
@@ -157,7 +158,7 @@ function tokenize(source: string): Token[] {
       i = end
       continue
     }
-    const name = /^[A-Za-z_$][\w$]*/.exec(rest)
+    const name = NAME.exec(rest)
     if (name) {
       out.push({ t: 'id', v: name[0] })
       i += name[0].length
@@ -170,6 +171,12 @@ function tokenize(source: string): Token[] {
   }
   return out
 }
+
+/** What starts and what goes on in a name, accents included. */
+const NAME = /^[\p{Alphabetic}_$][\p{Alphabetic}\p{N}_$]*/u
+
+/** Words that are operators between two values: XML takes them without escaping. Elsewhere they are names. */
+const WORD_OPERATORS: Record<string, string> = { or: '||', and: '&&', lt: '<', lte: '<=', gt: '>', gte: '>=' }
 
 const PRECEDENCE: Record<string, number> = {
   '??': 1, '||': 2, '&&': 3,
@@ -261,19 +268,20 @@ class Reader {
     let left = this.unary()
     for (;;) {
       const t = this.tokens[this.i]
-      const rank = t?.t === 'op' ? PRECEDENCE[t.v] : undefined
+      const op = t?.t === 'op' ? t.v : t?.t === 'id' && Object.hasOwn(WORD_OPERATORS, t.v) ? WORD_OPERATORS[t.v] : ''
+      const rank = PRECEDENCE[op]
       if (rank === undefined || rank < least) return left
       this.i++
-      left = { k: 'bin', op: t.v, left, right: this.binary(rank + 1) }
+      left = { k: 'bin', op, left, right: this.binary(rank + 1) }
     }
   }
 
   unary(): Expression {
     const t = this.tokens[this.i]
-    const op = (t?.t === 'op' && ['!', '-', '+'].includes(t.v)) || (t?.t === 'id' && t.v === 'typeof')
+    const op = (t?.t === 'op' && ['!', '-', '+'].includes(t.v)) || (t?.t === 'id' && ['typeof', 'not'].includes(t.v))
     if (!op) return this.postfix(this.primary())
     this.i++
-    return { k: 'un', op: t.v, arg: deeper(this.source, () => this.unary()) }
+    return { k: 'un', op: t.v === 'not' ? '!' : t.v, arg: deeper(this.source, () => this.unary()) }
   }
 
   postfix(node: Expression): Expression {

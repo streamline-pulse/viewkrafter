@@ -83,6 +83,11 @@ export default defineConfig({
           items: [{ slug: 'guides/templates' }, { slug: 'guides/changes' }, { slug: 'guides/check' }],
         },
         {
+          label: 'Your documents',
+          translations: { fr: 'Vos documents' },
+          items: [{ slug: 'guides/documents' }, { slug: 'guides/document-language' }, { slug: 'guides/document-preview' }],
+        },
+        {
           label: 'Going further',
           translations: { fr: 'Aller plus loin' },
           items: [{ slug: 'guides/validation' }, { slug: 'guides/theming' }, { slug: 'guides/languages' }],

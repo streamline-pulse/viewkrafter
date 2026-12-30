@@ -1,8 +1,12 @@
-//! The expressions of templates, read as `packages/templates/lib/expressions.ts` reads them.
-//! Nothing is evaluated here: an expression reads, or the reason it does not is told.
+//! The one language of the expressions, of pages and of documents, read as
+//! `packages/templates/lib/expressions.ts` reads it. A page runs them in the browser; a document
+//! runs them in `documents::values`, which takes what only reads. `docs/…/reference/expressions`
+//! is the reference, `parity/templates.json` and `parity/documents.json` its cases.
 
 /// Deeper than anyone writes: what goes past it was made to exhaust who reads it.
 const DEEPEST: usize = 100;
+/// Longer than anyone writes, in characters: what follows itself (`1 + 1 + 1…`) nests too.
+const LONGEST: usize = 8000;
 
 /// Names no expression reads or sets: they lead to code made of text, out of the screen of the
 /// component, or write HTML as is.
@@ -66,17 +70,139 @@ pub fn is_blank(c: char) -> bool {
     (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}'
 }
 
+/// An expression, once read.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Expr {
+    Text(String),
+    Number(f64),
+    Bool(bool),
+    /// `null`, or `undefined`.
+    Nothing,
+    Name(String),
+    /// `of.key`, `of[key]`; `true` when written `?.`.
+    Member(Box<Expr>, Box<Expr>, bool),
+    Call(Box<Expr>, Vec<Expr>, bool),
+    Not(Box<Expr>),
+    Minus(Box<Expr>),
+    Plus(Box<Expr>),
+    TypeOf(Box<Expr>),
+    Binary(Op, Box<Expr>, Box<Expr>),
+    Cond(Box<Expr>, Box<Expr>, Box<Expr>),
+    List(Vec<Expr>),
+    Record(Vec<(Expr, Expr)>),
+    /// A text between backquotes: what is written, and what `${…}` gives.
+    Filled(Vec<Expr>),
+    Arrow(Vec<String>, Box<Expr>),
+    Assign(Box<Expr>, Box<Expr>),
+    Sequence(Vec<Expr>),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Op {
+    Coalesce,
+    Or,
+    And,
+    Equal,
+    Different,
+    /// `===`: of the same kind too.
+    Same,
+    NotSame,
+    Less,
+    LessOrEqual,
+    More,
+    MoreOrEqual,
+    Add,
+    Subtract,
+    Multiply,
+    Divide,
+    Remainder,
+}
+
+impl Op {
+    /// The operator a sign or, between two values, a word stands for.
+    fn of(token: &Token) -> Option<Self> {
+        Some(match token {
+            Token::Operator(sign) => match *sign {
+                "??" => Self::Coalesce,
+                "||" => Self::Or,
+                "&&" => Self::And,
+                "==" => Self::Equal,
+                "!=" => Self::Different,
+                "===" => Self::Same,
+                "!==" => Self::NotSame,
+                "<" => Self::Less,
+                "<=" => Self::LessOrEqual,
+                ">" => Self::More,
+                ">=" => Self::MoreOrEqual,
+                "+" => Self::Add,
+                "-" => Self::Subtract,
+                "*" => Self::Multiply,
+                "/" => Self::Divide,
+                "%" => Self::Remainder,
+                _ => return None,
+            },
+            // XML takes these without escaping.
+            Token::Name(word) => match word.as_str() {
+                "or" => Self::Or,
+                "and" => Self::And,
+                "lt" => Self::Less,
+                "lte" => Self::LessOrEqual,
+                "gt" => Self::More,
+                "gte" => Self::MoreOrEqual,
+                _ => return None,
+            },
+            _ => return None,
+        })
+    }
+
+    fn rank(self) -> u8 {
+        match self {
+            Self::Coalesce => 1,
+            Self::Or => 2,
+            Self::And => 3,
+            Self::Equal | Self::Different | Self::Same | Self::NotSame => 4,
+            Self::Less | Self::LessOrEqual | Self::More | Self::MoreOrEqual => 5,
+            Self::Add | Self::Subtract => 6,
+            Self::Multiply | Self::Divide | Self::Remainder => 7,
+        }
+    }
+}
+
 /// Reads an expression, or says why it does not read.
-pub fn read(source: &str) -> Result<(), String> {
-    parse(&Source::of(source)).map(|_| ())
+pub fn read(source: &str) -> Result<Expr, String> {
+    parse(&Source::of(source))
 }
 
 /// Reads the name of a place (`state.name`), or says why nothing can be kept there.
-pub fn read_place(source: &str) -> Result<(), String> {
-    match parse(&Source::of(source))? {
-        Kind::Place => Ok(()),
-        _ => Err(format!("cannot assign in {source}")),
+pub fn read_place(source: &str) -> Result<Expr, String> {
+    let read = read(source)?;
+    match is_place(&read) {
+        true => Ok(read),
+        false => Err(format!("cannot assign in {source}")),
     }
+}
+
+/// A name or a member: something can be kept there.
+fn is_place(expr: &Expr) -> bool {
+    matches!(expr, Expr::Name(_) | Expr::Member(..))
+}
+
+fn starts_name(c: char) -> bool {
+    c.is_alphabetic() || c == '_' || c == '$'
+}
+
+fn holds_name(c: char) -> bool {
+    c.is_alphanumeric() || c == '_' || c == '$'
+}
+
+/// Whether an expression can read `text` as a name: `S1$amount`, `line`, `montant_payé`.
+pub fn is_name(text: &str) -> bool {
+    const TAKEN: [&str; 6] = ["true", "false", "null", "undefined", "not", "typeof"];
+    let mut chars = text.chars();
+    chars.next().is_some_and(starts_name)
+        && chars.all(holds_name)
+        && !TAKEN.contains(&text)
+        && allowed(text).is_ok()
 }
 
 struct Source {
@@ -108,21 +234,12 @@ impl Source {
     }
 }
 
-/// What the grammar asks of an expression already read.
-#[derive(Debug, Clone, PartialEq)]
-enum Kind {
-    /// A name or a member: something can be kept there.
-    Place,
-    Text(String),
-    Other,
-}
-
 #[derive(Debug, Clone, PartialEq)]
 enum Token {
     Number(String),
     Text(String),
     /// A text between backquotes that holds expressions, read already.
-    Filled,
+    Filled(Vec<Expr>),
     Name(String),
     Operator(&'static str),
 }
@@ -131,7 +248,7 @@ impl Token {
     fn written(&self) -> &str {
         match self {
             Self::Number(v) | Self::Text(v) | Self::Name(v) => v,
-            Self::Filled => "`",
+            Self::Filled(_) => "`",
             Self::Operator(v) => v,
         }
     }
@@ -144,17 +261,28 @@ fn allowed(name: &str) -> Result<(), String> {
     }
 }
 
-fn parse(source: &Source) -> Result<Kind, String> {
+/// The name of a member: one that is written and refused is told as it is read.
+fn named(name: Expr) -> Result<Expr, String> {
+    if let Expr::Text(name) = &name {
+        allowed(name)?;
+    }
+    Ok(name)
+}
+
+fn parse(source: &Source) -> Result<Expr, String> {
+    if source.chars.len() > LONGEST {
+        return Err(format!("an expression is at most {LONGEST} characters"));
+    }
     let mut reader = Reader {
         tokens: tokens(source)?,
         i: 0,
         source,
         depth: 0,
     };
-    let kind = reader.sequence()?;
+    let read = reader.sequence()?;
     match reader.tokens.get(reader.i) {
         Some(t) => Err(format!("unexpected {} in {}", t.written(), source.text)),
-        None => Ok(kind),
+        None => Ok(read),
     }
 }
 
@@ -210,7 +338,7 @@ fn escaped(source: &Source, at: usize) -> (Option<char>, usize) {
 fn text(source: &Source, at: usize) -> Result<(Token, usize), String> {
     let quote = source.chars[at];
     let mut said = String::new();
-    let mut filled = false;
+    let mut parts = vec![];
     let mut i = at + 1;
     while i < source.chars.len() && source.chars[i] != quote {
         if source.chars[i] == '\\' {
@@ -220,8 +348,8 @@ fn text(source: &Source, at: usize) -> Result<(Token, usize), String> {
         } else if quote == '`' && source.sees(i, "${") {
             let end = closing(source, i + 2, 0)?;
             let inside: String = source.chars[i + 2..end].iter().collect();
-            parse(&Source::of(&inside))?;
-            filled = true;
+            parts.push(Expr::Text(std::mem::take(&mut said)));
+            parts.push(parse(&Source::of(&inside))?);
             i = end + 1;
         } else {
             said.push(source.chars[i]);
@@ -231,10 +359,11 @@ fn text(source: &Source, at: usize) -> Result<(Token, usize), String> {
     if i >= source.chars.len() {
         return Err(source.unterminated());
     }
-    Ok(match filled {
-        true => (Token::Filled, i + 1),
-        false => (Token::Text(said), i + 1),
-    })
+    if parts.is_empty() {
+        return Ok((Token::Text(said), i + 1));
+    }
+    parts.push(Expr::Text(said));
+    Ok((Token::Filled(parts), i + 1))
 }
 
 /// Where the brace opened before `at` closes; `depth` counts the texts it stands in.
@@ -311,13 +440,11 @@ fn tokens(source: &Source) -> Result<Vec<Token>, String> {
             let (token, end) = text(source, i)?;
             out.push(token);
             i = end;
-        } else if c.is_ascii_alphabetic() || c == '_' || c == '$' {
-            let name: String = chars[i..]
-                .iter()
-                .take_while(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '$'))
-                .collect();
-            i += name.len();
-            out.push(Token::Name(name));
+        } else if starts_name(c) {
+            let end = chars[i..].iter().position(|c| !holds_name(*c));
+            let end = end.map_or(chars.len(), |end| i + end);
+            out.push(Token::Name(chars[i..end].iter().collect()));
+            i = end;
         } else {
             let op = OPERATORS
                 .into_iter()
@@ -328,19 +455,6 @@ fn tokens(source: &Source) -> Result<Vec<Token>, String> {
         }
     }
     Ok(out)
-}
-
-fn rank(op: &str) -> Option<u8> {
-    Some(match op {
-        "??" => 1,
-        "||" => 2,
-        "&&" => 3,
-        "==" | "!=" | "===" | "!==" => 4,
-        "<" | ">" | "<=" | ">=" => 5,
-        "+" | "-" => 6,
-        "*" | "/" | "%" => 7,
-        _ => return None,
-    })
 }
 
 struct Reader<'s> {
@@ -387,55 +501,57 @@ impl Reader<'_> {
         out
     }
 
-    fn sequence(&mut self) -> Result<Kind, String> {
-        let mut kind = self.assignment()?;
+    fn sequence(&mut self) -> Result<Expr, String> {
+        let mut items = vec![self.assignment()?];
         while self.eat(";") || self.eat(",") {
             if self.i >= self.tokens.len() {
                 break;
             }
-            self.assignment()?;
-            kind = Kind::Other;
+            items.push(self.assignment()?);
         }
-        Ok(kind)
+        Ok(match items.len() {
+            1 => items.remove(0),
+            _ => Expr::Sequence(items),
+        })
     }
 
-    fn assignment(&mut self) -> Result<Kind, String> {
+    fn assignment(&mut self) -> Result<Expr, String> {
         self.deeper(|r| {
-            if r.arrow()? {
-                r.assignment()?;
-                return Ok(Kind::Other);
+            if let Some(takes) = r.arrow()? {
+                return Ok(Expr::Arrow(takes, Box::new(r.assignment()?)));
             }
             let left = r.conditional()?;
             if !r.eat("=") {
                 return Ok(left);
             }
-            if left != Kind::Place {
+            if !is_place(&left) {
                 return Err(format!("cannot assign in {}", r.source.text));
             }
-            r.assignment()?;
-            Ok(Kind::Other)
+            Ok(Expr::Assign(Box::new(left), Box::new(r.assignment()?)))
         })
     }
 
-    /// Reads what an arrow takes and its `=>`; false, and nothing read, when no arrow starts here.
-    fn arrow(&mut self) -> Result<bool, String> {
+    /// Reads what an arrow takes and its `=>`; none, and nothing read, when no arrow starts here.
+    fn arrow(&mut self) -> Result<Option<Vec<String>>, String> {
         let name = |at: usize| match self.tokens.get(at) {
-            Some(Token::Name(name)) => Some(name.as_str()),
+            Some(Token::Name(name)) => Some(name.clone()),
             _ => None,
         };
         if let Some(first) = name(self.i) {
             if self.sees_at(self.i + 1, "=>") {
-                allowed(first)?;
+                allowed(&first)?;
                 self.i += 2;
-                return Ok(true);
+                return Ok(Some(vec![first]));
             }
         }
         if !self.sees_at(self.i, "(") {
-            return Ok(false);
+            return Ok(None);
         }
         let mut at = self.i + 1;
+        let mut takes = vec![];
         while let Some(found) = name(at) {
-            allowed(found)?;
+            allowed(&found)?;
+            takes.push(found);
             at += 1;
             if !self.sees_at(at, ",") {
                 break;
@@ -443,142 +559,140 @@ impl Reader<'_> {
             at += 1;
         }
         if !self.sees_at(at, ")") || !self.sees_at(at + 1, "=>") {
-            return Ok(false);
+            return Ok(None);
         }
         self.i = at + 2;
-        Ok(true)
+        Ok(Some(takes))
     }
 
-    fn conditional(&mut self) -> Result<Kind, String> {
+    fn conditional(&mut self) -> Result<Expr, String> {
         let test = self.binary(1)?;
         if !self.eat("?") {
             return Ok(test);
         }
-        self.assignment()?;
+        let yes = self.assignment()?;
         self.expect(":")?;
-        self.assignment()?;
-        Ok(Kind::Other)
+        let no = self.assignment()?;
+        Ok(Expr::Cond(Box::new(test), Box::new(yes), Box::new(no)))
     }
 
-    fn binary(&mut self, least: u8) -> Result<Kind, String> {
+    fn binary(&mut self, least: u8) -> Result<Expr, String> {
         let mut left = self.unary()?;
         loop {
-            let found = match self.tokens.get(self.i) {
-                Some(Token::Operator(op)) => rank(op).filter(|r| *r >= least),
-                _ => None,
-            };
-            let Some(found) = found else {
+            let found = self.tokens.get(self.i).and_then(Op::of);
+            let Some(op) = found.filter(|op| op.rank() >= least) else {
                 return Ok(left);
             };
             self.i += 1;
-            self.binary(found + 1)?;
-            left = Kind::Other;
+            let right = self.binary(op.rank() + 1)?;
+            left = Expr::Binary(op, Box::new(left), Box::new(right));
         }
     }
 
-    fn unary(&mut self) -> Result<Kind, String> {
-        let op = match self.tokens.get(self.i) {
-            Some(Token::Operator(op)) => ["!", "-", "+"].contains(op),
-            Some(Token::Name(name)) => name == "typeof",
-            _ => false,
+    fn unary(&mut self) -> Result<Expr, String> {
+        let made: fn(Box<Expr>) -> Expr = match self.tokens.get(self.i) {
+            Some(Token::Operator("!")) => Expr::Not,
+            Some(Token::Operator("-")) => Expr::Minus,
+            Some(Token::Operator("+")) => Expr::Plus,
+            Some(Token::Name(name)) if name == "not" => Expr::Not,
+            Some(Token::Name(name)) if name == "typeof" => Expr::TypeOf,
+            _ => {
+                let first = self.primary()?;
+                return self.postfix(first);
+            }
         };
-        if !op {
-            let first = self.primary()?;
-            return self.postfix(first);
-        }
         self.i += 1;
-        self.deeper(Self::unary)?;
-        Ok(Kind::Other)
+        Ok(made(Box::new(self.deeper(Self::unary)?)))
     }
 
-    fn postfix(&mut self, mut kind: Kind) -> Result<Kind, String> {
+    fn postfix(&mut self, mut node: Expr) -> Result<Expr, String> {
         loop {
             let optional = self.eat("?.");
             if self.eat("(") {
-                self.list(")")?;
-                kind = Kind::Other;
+                node = Expr::Call(Box::new(node), self.list(")")?, optional);
             } else if self.eat("[") {
-                self.key()?;
+                let key = named(self.assignment()?)?;
                 self.expect("]")?;
-                kind = Kind::Place;
+                node = Expr::Member(Box::new(node), Box::new(key), optional);
             } else if optional || self.eat(".") {
-                match self.next()? {
-                    Token::Name(name) => allowed(&name)?,
-                    _ => return Err(format!("expected a name in {}", self.source.text)),
-                }
-                kind = Kind::Place;
+                let Token::Name(name) = self.next()? else {
+                    return Err(format!("expected a name in {}", self.source.text));
+                };
+                let key = named(Expr::Text(name))?;
+                node = Expr::Member(Box::new(node), Box::new(key), optional);
             } else {
-                return Ok(kind);
+                return Ok(node);
             }
-        }
-    }
-
-    /// The name of a member between brackets: one that is written out is judged now.
-    fn key(&mut self) -> Result<(), String> {
-        match self.assignment()? {
-            Kind::Text(name) => allowed(&name),
-            _ => Ok(()),
         }
     }
 
     /// What stands between commas, up to `end`.
-    fn list(&mut self, end: &str) -> Result<(), String> {
+    fn list(&mut self, end: &str) -> Result<Vec<Expr>, String> {
+        let mut out = vec![];
         while !self.eat(end) {
-            self.assignment()?;
+            out.push(self.assignment()?);
             if self.eat(",") {
                 continue;
             }
-            return self.expect(end);
+            self.expect(end)?;
+            break;
         }
-        Ok(())
+        Ok(out)
     }
 
-    fn primary(&mut self) -> Result<Kind, String> {
-        let token = self.next()?;
-        match &token {
-            Token::Number(_) | Token::Filled => Ok(Kind::Other),
-            Token::Text(said) => Ok(Kind::Text(said.clone())),
-            Token::Name(name) if ["true", "false", "null", "undefined"].contains(&&**name) => {
-                Ok(Kind::Other)
-            }
-            Token::Name(name) => allowed(name).map(|()| Kind::Place),
+    fn primary(&mut self) -> Result<Expr, String> {
+        Ok(match self.next()? {
+            Token::Number(n) => Expr::Number(n.parse().map_err(|_| format!("{n} is no number"))?),
+            Token::Text(said) => Expr::Text(said),
+            Token::Filled(parts) => Expr::Filled(parts),
+            Token::Name(name) => match name.as_str() {
+                "true" => Expr::Bool(true),
+                "false" => Expr::Bool(false),
+                "null" | "undefined" => Expr::Nothing,
+                _ => {
+                    allowed(&name)?;
+                    Expr::Name(name)
+                }
+            },
             Token::Operator("(") => {
                 let inner = self.sequence()?;
                 self.expect(")")?;
-                Ok(inner)
+                inner
             }
-            Token::Operator("[") => self.list("]").map(|()| Kind::Other),
-            Token::Operator("{") => self.record().map(|()| Kind::Other),
-            Token::Operator(op) => Err(format!("unexpected {op} in {}", self.source.text)),
-        }
+            Token::Operator("[") => Expr::List(self.list("]")?),
+            Token::Operator("{") => Expr::Record(self.record()?),
+            Token::Operator(op) => return Err(format!("unexpected {op} in {}", self.source.text)),
+        })
     }
 
-    fn record(&mut self) -> Result<(), String> {
+    fn record(&mut self) -> Result<Vec<(Expr, Expr)>, String> {
+        let mut out = vec![];
         while !self.eat("}") {
             if self.eat("[") {
-                self.key()?;
+                let key = named(self.assignment()?)?;
                 self.expect("]")?;
                 self.expect(":")?;
-                self.assignment()?;
+                out.push((key, self.assignment()?));
             } else {
                 let word = self.next()?;
-                if matches!(word, Token::Operator(_) | Token::Filled) {
+                if matches!(word, Token::Operator(_) | Token::Filled(_)) {
                     return Err(format!("bad key in {}", self.source.text));
                 }
-                if !matches!(word, Token::Number(_)) {
-                    allowed(word.written())?;
-                }
+                let key = named(Expr::Text(word.written().to_string()))?;
                 if self.eat(":") {
-                    self.assignment()?;
-                } else if !matches!(word, Token::Name(_)) {
+                    out.push((key, self.assignment()?));
+                } else if let Token::Name(name) = word {
+                    out.push((key, Expr::Name(name)));
+                } else {
                     return Err(format!("expected : in {}", self.source.text));
                 }
             }
             if self.eat(",") {
                 continue;
             }
-            return self.expect("}");
+            self.expect("}")?;
+            break;
         }
-        Ok(())
+        Ok(out)
     }
 }

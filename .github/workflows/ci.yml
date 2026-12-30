@@ -18,6 +18,14 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # The engine of the documents is Rust: the tests of its package run it.
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Compile the engine of the documents
+        run: bun run --cwd packages/documents engine
+
       - name: Build packages
         run: bun run build
 
@@ -43,7 +51,7 @@ jobs:
 
       - name: Lint
         working-directory: rust
-        run: cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo clippy --all-targets --all-features -- -D warnings
+        run: cargo fmt --check && cargo fmt --check --manifest-path wasm/Cargo.toml && cargo clippy --all-targets -- -D warnings && cargo clippy --all-targets --all-features -- -D warnings
 
       - name: Test
         working-directory: rust

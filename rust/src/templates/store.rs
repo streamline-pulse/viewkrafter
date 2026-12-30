@@ -22,7 +22,7 @@ pub struct Reason {
 }
 
 impl Reason {
-    fn new(code: Code, at: At, message: String) -> Self {
+    pub fn new(code: Code, at: At, message: String) -> Self {
         Self {
             code,
             message,
@@ -617,7 +617,7 @@ pub fn changed_by(
     owner: &str,
     name: &str,
     element: &Element,
-    changes: &[Rc<Element>],
+    changes: &[impl AsRef<Element>],
 ) -> Result<(Element, Vec<Touch>), Reason> {
     let mut making = Making {
         root: element.clone(),
@@ -626,7 +626,7 @@ pub fn changed_by(
         touches: vec![],
     };
     for change in changes {
-        for operation in change.elements() {
+        for operation in change.as_ref().elements() {
             if operation.tag != "xpath" {
                 let what = format!(" with <{}>: use <xpath>", operation.tag);
                 return Err(making.wrong(operation.at, &what));
@@ -855,7 +855,7 @@ impl Making<'_> {
 }
 
 /// What every browser takes as the name of an attribute.
-fn is_attribute_name(name: &str) -> bool {
+pub fn is_attribute_name(name: &str) -> bool {
     let part = |p: &str| {
         p.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
             && p.chars()

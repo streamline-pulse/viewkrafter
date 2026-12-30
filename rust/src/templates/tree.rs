@@ -1,6 +1,6 @@
 //! A template as it is searched, changed and read: a tree that knows where each part was written.
 
-use std::cell::Cell;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// Deeper than any screen: a file made to exhaust the stack stops here.
 const DEEPEST: usize = 200;
@@ -59,12 +59,10 @@ impl Node {
     }
 }
 
+/// One count for every thread: what one of them read may be changed by another.
 pub fn fresh() -> usize {
-    thread_local!(static LAST: Cell<usize> = const { Cell::new(0) });
-    LAST.with(|last| {
-        last.set(last.get() + 1);
-        last.get()
-    })
+    static LAST: AtomicUsize = AtomicUsize::new(0);
+    LAST.fetch_add(1, Ordering::Relaxed) + 1
 }
 
 impl Element {
@@ -159,6 +157,19 @@ impl Element {
         })
     }
 
+    /// Elements are told by their name alone, as HTML tells them.
+    #[cfg(feature = "documents")]
+    fn forget_space(&mut self) {
+        if !self.tag.contains(':') {
+            self.space = None;
+        }
+        for child in &mut self.children {
+            if let Node::Element(el) = child {
+                el.forget_space();
+            }
+        }
+    }
+
     /// Whether the place of a change lies inside.
     pub fn has_place(&self) -> bool {
         self.children.iter().any(|c| match c {
@@ -208,6 +219,73 @@ impl Element {
         })
     }
 
+    /// Written as XML that reads the same: what the template holds, and nothing of how its changes
+    /// came to it.
+    #[cfg(feature = "documents")]
+    pub fn written(&self) -> String {
+        let mut out = String::new();
+        self.write(&mut out, &self.prefixes());
+        out
+    }
+
+    /// What each prefix used here stands for.
+    #[cfg(feature = "documents")]
+    fn prefixes(&self) -> std::collections::BTreeMap<String, String> {
+        let mut out = std::collections::BTreeMap::new();
+        for el in self.all() {
+            let own = el.attributes.iter().map(|a| (&a.name, &a.space));
+            for (name, space) in own.chain([(&el.tag, &el.space)]) {
+                if let (Some((prefix, _)), Some(space)) = (name.split_once(':'), space) {
+                    if prefix != "xml" {
+                        out.insert(format!("xmlns:{prefix}"), space.clone());
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    #[cfg(feature = "documents")]
+    fn write(&self, out: &mut String, spaces: &std::collections::BTreeMap<String, String>) {
+        let text = |s: &str| {
+            s.replace('&', "&amp;")
+                .replace('<', "&lt;")
+                .replace('>', "&gt;")
+                .replace('\r', "&#13;")
+        };
+        let value = |s: &str| {
+            text(s)
+                .replace('"', "&quot;")
+                .replace('\n', "&#10;")
+                .replace('\t', "&#9;")
+        };
+        let is_mark = |name: &str| {
+            name.strip_prefix(super::reading::BY)
+                .is_some_and(|rest| rest.is_empty() || rest.starts_with('-'))
+        };
+        out.push('<');
+        out.push_str(&self.tag);
+        let own = self.attributes.iter().filter(|a| !is_mark(&a.name));
+        let own = own.map(|a| (&a.name, &a.value));
+        for (name, given) in spaces.iter().chain(own) {
+            out.push_str(&format!(" {name}=\"{}\"", value(given)));
+        }
+        if self.children.is_empty() {
+            out.push_str("/>");
+            return;
+        }
+        out.push('>');
+        for child in &self.children {
+            match child {
+                Node::Element(el) => el.write(out, &Default::default()),
+                Node::Text(t) => out.push_str(&text(t)),
+                Node::Comment(c) => out.push_str(&format!("<!--{c}-->")),
+                Node::Place => {}
+            }
+        }
+        out.push_str(&format!("</{}>", self.tag));
+    }
+
     /// Written the one way every implementation writes it: attributes by name, no comment, no blank text.
     pub fn shown(&self) -> String {
         let escape = |s: &str| {
@@ -237,13 +315,14 @@ impl Element {
 
 /// Reads a file as a browser reads it, or says where it stops and why.
 pub fn read(xml: &str, file: usize) -> Result<Element, (At, String)> {
+    read_as(xml, &Lines::of(xml, file))
+}
+
+/// Reads `xml`, a file or what was made of it: `lines` tells where each part was written.
+pub fn read_as(xml: &str, lines: &Lines) -> Result<Element, (At, String)> {
     let doc = roxmltree::Document::parse(xml).map_err(|e| {
         let pos = e.pos();
-        let at = At {
-            file,
-            line: pos.row,
-            column: pos.col,
-        };
+        let at = lines.at(offset(xml, pos.row, pos.col));
         let why = e.to_string();
         let why = match e {
             roxmltree::Error::DtdDetected => "a document type has no place in templates".into(),
@@ -254,25 +333,51 @@ pub fn read(xml: &str, file: usize) -> Result<Element, (At, String)> {
         };
         (at, why)
     })?;
-    let lines = Lines::of(xml, file);
-    element(doc.root_element(), xml, &lines, 0)
+    element(doc.root_element(), xml, lines, 0)
 }
 
-struct Lines<'x> {
+/// Where a line and a column stand in a text.
+fn offset(text: &str, line: u32, column: u32) -> usize {
+    let before = text.split_inclusive('\n').take(line as usize - 1);
+    let start: usize = before.map(str::len).sum();
+    let mut letters = text[start..].char_indices().map(|(i, _)| i);
+    start + letters.nth(column as usize - 1).unwrap_or(text.len() - start)
+}
+
+pub struct Lines<'x> {
+    /// The file as it is written.
     xml: &'x str,
     starts: Vec<usize>,
     file: usize,
+    /// Where what is read stops standing where it was written: from there, and the place in the
+    /// file, one after the other.
+    shifts: Vec<(usize, usize)>,
 }
 
 impl<'x> Lines<'x> {
-    fn of(xml: &'x str, file: usize) -> Self {
+    pub fn of(xml: &'x str, file: usize) -> Self {
         let starts = std::iter::once(0)
             .chain(xml.match_indices('\n').map(|(i, _)| i + 1))
             .collect();
-        Self { xml, starts, file }
+        Self {
+            xml,
+            starts,
+            file,
+            shifts: vec![],
+        }
     }
 
-    fn at(&self, offset: usize) -> At {
+    /// Where in the file stands what is read at `offset`.
+    pub fn offset(&self, offset: usize) -> usize {
+        let known = self.shifts.partition_point(|(read, _)| *read <= offset);
+        match known.checked_sub(1).map(|i| self.shifts[i]) {
+            Some((read, written)) => written + offset - read,
+            None => offset,
+        }
+    }
+
+    pub fn at(&self, offset: usize) -> At {
+        let offset = self.offset(offset);
         let line = self.starts.partition_point(|s| *s <= offset);
         let before = &self.xml[self.starts[line - 1]..offset];
         At {
@@ -349,4 +454,168 @@ fn element(
         }
     }
     Ok(out)
+}
+
+/// The names HTML gives characters, that XML knows only by number.
+#[cfg(feature = "documents")]
+const NAMED: [(&str, char); 114] = [
+    ("nbsp", '\u{a0}'),
+    ("ensp", '\u{2002}'),
+    ("emsp", '\u{2003}'),
+    ("thinsp", '\u{2009}'),
+    ("narrownbsp", '\u{202f}'),
+    ("trade", '\u{2122}'),
+    ("euro", '\u{20ac}'),
+    ("lsquo", '\u{2018}'),
+    ("rsquo", '\u{2019}'),
+    ("ldquo", '\u{201c}'),
+    ("rdquo", '\u{201d}'),
+    ("ndash", '\u{2013}'),
+    ("mdash", '\u{2014}'),
+    ("hellip", '\u{2026}'),
+    ("bull", '\u{2022}'),
+    ("oelig", '\u{153}'),
+    ("OElig", '\u{152}'),
+    ("lsaquo", '\u{2039}'),
+    ("rsaquo", '\u{203a}'),
+    ("iexcl", '\u{a1}'),
+    ("cent", '\u{a2}'),
+    ("pound", '\u{a3}'),
+    ("curren", '\u{a4}'),
+    ("yen", '\u{a5}'),
+    ("brvbar", '\u{a6}'),
+    ("sect", '\u{a7}'),
+    ("uml", '\u{a8}'),
+    ("copy", '\u{a9}'),
+    ("ordf", '\u{aa}'),
+    ("laquo", '\u{ab}'),
+    ("not", '\u{ac}'),
+    ("shy", '\u{ad}'),
+    ("reg", '\u{ae}'),
+    ("macr", '\u{af}'),
+    ("deg", '\u{b0}'),
+    ("plusmn", '\u{b1}'),
+    ("sup2", '\u{b2}'),
+    ("sup3", '\u{b3}'),
+    ("acute", '\u{b4}'),
+    ("micro", '\u{b5}'),
+    ("para", '\u{b6}'),
+    ("middot", '\u{b7}'),
+    ("cedil", '\u{b8}'),
+    ("sup1", '\u{b9}'),
+    ("ordm", '\u{ba}'),
+    ("raquo", '\u{bb}'),
+    ("frac14", '\u{bc}'),
+    ("frac12", '\u{bd}'),
+    ("frac34", '\u{be}'),
+    ("iquest", '\u{bf}'),
+    ("Agrave", '\u{c0}'),
+    ("Aacute", '\u{c1}'),
+    ("Acirc", '\u{c2}'),
+    ("Atilde", '\u{c3}'),
+    ("Auml", '\u{c4}'),
+    ("Aring", '\u{c5}'),
+    ("AElig", '\u{c6}'),
+    ("Ccedil", '\u{c7}'),
+    ("Egrave", '\u{c8}'),
+    ("Eacute", '\u{c9}'),
+    ("Ecirc", '\u{ca}'),
+    ("Euml", '\u{cb}'),
+    ("Igrave", '\u{cc}'),
+    ("Iacute", '\u{cd}'),
+    ("Icirc", '\u{ce}'),
+    ("Iuml", '\u{cf}'),
+    ("ETH", '\u{d0}'),
+    ("Ntilde", '\u{d1}'),
+    ("Ograve", '\u{d2}'),
+    ("Oacute", '\u{d3}'),
+    ("Ocirc", '\u{d4}'),
+    ("Otilde", '\u{d5}'),
+    ("Ouml", '\u{d6}'),
+    ("times", '\u{d7}'),
+    ("Oslash", '\u{d8}'),
+    ("Ugrave", '\u{d9}'),
+    ("Uacute", '\u{da}'),
+    ("Ucirc", '\u{db}'),
+    ("Uuml", '\u{dc}'),
+    ("Yacute", '\u{dd}'),
+    ("THORN", '\u{de}'),
+    ("szlig", '\u{df}'),
+    ("agrave", '\u{e0}'),
+    ("aacute", '\u{e1}'),
+    ("acirc", '\u{e2}'),
+    ("atilde", '\u{e3}'),
+    ("auml", '\u{e4}'),
+    ("aring", '\u{e5}'),
+    ("aelig", '\u{e6}'),
+    ("ccedil", '\u{e7}'),
+    ("egrave", '\u{e8}'),
+    ("eacute", '\u{e9}'),
+    ("ecirc", '\u{ea}'),
+    ("euml", '\u{eb}'),
+    ("igrave", '\u{ec}'),
+    ("iacute", '\u{ed}'),
+    ("icirc", '\u{ee}'),
+    ("iuml", '\u{ef}'),
+    ("eth", '\u{f0}'),
+    ("ntilde", '\u{f1}'),
+    ("ograve", '\u{f2}'),
+    ("oacute", '\u{f3}'),
+    ("ocirc", '\u{f4}'),
+    ("otilde", '\u{f5}'),
+    ("ouml", '\u{f6}'),
+    ("divide", '\u{f7}'),
+    ("oslash", '\u{f8}'),
+    ("ugrave", '\u{f9}'),
+    ("uacute", '\u{fa}'),
+    ("ucirc", '\u{fb}'),
+    ("uuml", '\u{fc}'),
+    ("yacute", '\u{fd}'),
+    ("thorn", '\u{fe}'),
+    ("yuml", '\u{ff}'),
+];
+
+/// What XML reads of `xml`, and where each part of it was written: the names HTML gives
+/// characters are read, and a document type at the start is left out.
+#[cfg(feature = "documents")]
+pub fn prepared(xml: &str, file: usize) -> (String, Lines<'_>) {
+    let mut lines = Lines::of(xml, file);
+    let mut read = String::with_capacity(xml.len());
+    let blank = ['\u{feff}', ' ', '\t', '\r', '\n'];
+    let start = xml.len() - xml.trim_start_matches(blank).len();
+    let mut from = start;
+    let typed = xml[start..].get(..9);
+    if typed.is_some_and(|t| t.eq_ignore_ascii_case("<!doctype")) {
+        let end = xml[start..].find('>').map(|end| start + end + 1);
+        let rest = &xml[end.unwrap_or(xml.len())..];
+        from = xml.len() - rest.trim_start_matches(blank).len();
+    }
+    lines.shifts.push((0, from));
+    for (at, _) in xml.match_indices('&') {
+        let after = &xml[at + 1..];
+        let end = after.find(|c: char| !c.is_ascii_alphanumeric());
+        let end = end.filter(|end| at >= from && after[*end..].starts_with(';'));
+        let named = end.and_then(|end| {
+            let known = NAMED.iter().find(|(name, _)| *name == &after[..end]);
+            known.map(|(_, c)| (*c, at + 1 + end + 1))
+        });
+        if let Some((c, next)) = named {
+            read.push_str(&xml[from..at]);
+            read.push(c);
+            from = next;
+            lines.shifts.push((read.len(), from));
+        }
+    }
+    read.push_str(&xml[from..]);
+    (read, lines)
+}
+
+/// Reads a document. People copy what they write from HTML: the names it gives characters are
+/// read, a document type is left out, and what is drawn in SVG is found by its plain name.
+#[cfg(feature = "documents")]
+pub fn read_document(xml: &str, file: usize) -> Result<Element, (At, String)> {
+    let (read, lines) = prepared(xml, file);
+    let mut root = read_as(&read, &lines)?;
+    root.forget_space();
+    Ok(root)
 }

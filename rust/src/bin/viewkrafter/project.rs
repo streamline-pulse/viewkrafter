@@ -6,7 +6,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::de::{Deserialize, Deserializer, MapAccess, Visitor};
-use viewkrafter::templates::{components, Protection, Settings, Templates};
+use viewkrafter::documents::Library;
+use viewkrafter::templates::{components, Protection, Report, Settings, Templates};
 
 pub const CONFIG: &str = "viewkrafter.json";
 
@@ -18,6 +19,8 @@ struct Config {
     prefix: String,
     /// The files and folders of each owner, in the order a page adds them.
     owners: Owners,
+    /// The same, for documents: `viewkrafter::documents`.
+    documents: Owners,
     rights: Option<BTreeMap<String, BTreeSet<String>>>,
     hiding_classes: Vec<String>,
     protect: BTreeMap<String, Protected>,
@@ -32,6 +35,7 @@ impl Default for Config {
             _schema: None,
             prefix: "vk".into(),
             owners: Owners::default(),
+            documents: Owners::default(),
             rights: None,
             hiding_classes: vec![],
             protect: BTreeMap::new(),
@@ -101,12 +105,28 @@ struct File {
     owner: Option<String>,
     path: PathBuf,
     xml: String,
+    /// Whether it is for documents or for pages, when that is known.
+    document: Option<bool>,
 }
 
 /// The templates of the project, and the names of the files asked about.
 pub struct Project {
-    pub templates: Templates,
-    pub files: BTreeSet<String>,
+    templates: Templates,
+    documents: Library,
+    files: BTreeSet<String>,
+}
+
+impl Project {
+    /// What is wrong in the files asked about, pages first.
+    pub fn check(&self) -> Report {
+        let mut out = self.templates.check();
+        let documents = self.documents.check();
+        out.templates += documents.templates;
+        out.findings.extend(documents.findings);
+        out.changes.extend(documents.changes);
+        out.findings.retain(|f| self.files.contains(&f.file));
+        out
+    }
 }
 
 /// Reads the project. `asked` are the files and folders of the command line; when there are none,
@@ -131,10 +151,12 @@ pub fn open(config: Option<&Path>, asked: &[PathBuf]) -> Result<Project, String>
     }
 
     let mut files: Vec<File> = vec![];
-    for (owner, paths) in &config.owners.0 {
-        for path in paths {
-            for path in templates_in(&base.join(path))? {
-                files.push(read(path, Some(owner))?);
+    for (owners, document) in [(&config.owners, false), (&config.documents, true)] {
+        for (owner, paths) in &owners.0 {
+            for path in paths {
+                for path in templates_in(&base.join(path))? {
+                    files.push(read(path, Some(owner), Some(document))?);
+                }
             }
         }
     }
@@ -151,20 +173,27 @@ pub fn open(config: Option<&Path>, asked: &[PathBuf]) -> Result<Project, String>
                 Some(known) => wanted.insert(shown(&known.path)),
                 None => {
                     wanted.insert(shown(&path));
-                    files.push(read(path, None)?);
+                    files.push(read(path, None, None)?);
                     true
                 }
             };
         }
     }
+    sort(&mut files);
     if asked.is_empty() {
         wanted = files.iter().map(|f| shown(&f.path)).collect();
     }
+    wanted.retain(|name| files.iter().any(|f| shown(&f.path) == *name));
     if wanted.is_empty() {
         return Err(
-            "no template here: a file is an .xml that holds a t-name or a t-inherit".into(),
+            "no template here: a file is an .xml that holds a t-name, a t-inherit or a <document>"
+                .into(),
         );
     }
+    let mut documents = match &config.rights {
+        Some(rights) => Library::with_rights(rights.clone()),
+        None => Library::new(),
+    };
 
     let mut settings = Settings {
         prefix: config.prefix,
@@ -205,10 +234,14 @@ pub fn open(config: Option<&Path>, asked: &[PathBuf]) -> Result<Project, String>
     };
     let owners: Vec<String> = files.iter().map(|f| owner(f, &files)).collect();
     for (file, owner) in files.iter().zip(&owners) {
-        templates.add(owner, &shown(&file.path), &file.xml);
+        match file.document {
+            Some(true) => documents.add(owner, &shown(&file.path), &file.xml),
+            _ => templates.add(owner, &shown(&file.path), &file.xml),
+        }
     }
     Ok(Project {
         templates,
+        documents,
         files: wanted,
     })
 }
@@ -220,12 +253,65 @@ fn text(path: &Path) -> Result<String, String> {
     Ok(text.trim_start_matches('\u{feff}').to_string())
 }
 
-fn read(path: PathBuf, owner: Option<&String>) -> Result<File, String> {
+fn read(path: PathBuf, owner: Option<&String>, document: Option<bool>) -> Result<File, String> {
+    let xml = text(&path)?;
+    let document = document.or_else(|| tags(&xml).take(2).any(|t| t == "document").then_some(true));
     Ok(File {
         owner: owner.cloned(),
-        xml: text(&path)?,
+        xml,
         path,
+        document,
     })
+}
+
+/// The names of the tags a file opens, one after the other.
+fn tags(xml: &str) -> impl Iterator<Item = &str> {
+    let mut rest = xml;
+    std::iter::from_fn(move || loop {
+        rest = &rest[rest.find('<')? + 1..];
+        if let Some(comment) = rest.strip_prefix("!--") {
+            rest = &comment[comment.find("-->")?..];
+        } else if rest.starts_with(|c: char| c.is_alphabetic()) {
+            let end = rest.find(|c: char| c.is_whitespace() || matches!(c, '/' | '>'));
+            return Some(&rest[..end.unwrap_or(rest.len())]);
+        }
+    })
+}
+
+/// Tells the files of documents from those of pages: a part a document calls and a change of a
+/// document say nothing of it themselves. What is of neither goes.
+fn sort(files: &mut Vec<File>) {
+    loop {
+        let mut called = BTreeSet::new();
+        let mut known = BTreeSet::new();
+        for file in files.iter().filter(|f| f.document == Some(true)) {
+            called.extend(names(&file.xml, "t-call="));
+            known.extend(names(&file.xml, "t-name="));
+            known.insert(after_file(file, files));
+        }
+        let found = files.iter().position(|f| {
+            let given = || names(&f.xml, "t-name=").chain([after_file(f, files)]);
+            f.document.is_none()
+                && (given().any(|name| called.contains(&name))
+                    || names(&f.xml, "t-inherit=").any(|name| known.contains(&name)))
+        });
+        match found {
+            Some(i) => files[i].document = Some(true),
+            None => break,
+        }
+    }
+    files.retain(|f| f.document.is_some() || is_named(f.xml.as_bytes()));
+}
+
+/// The name of a document that gives itself none.
+fn after_file(file: &File, all: &[File]) -> String {
+    let stem = file.path.file_stem().unwrap_or_default();
+    format!("{}.{}", owner(file, all), stem.to_string_lossy())
+}
+
+fn is_named(xml: &[u8]) -> bool {
+    let holds = |word: &[u8]| xml.windows(word.len()).any(|w| w == word);
+    holds(b"t-name") || holds(b"t-inherit")
 }
 
 fn shown(path: &Path) -> String {
@@ -254,8 +340,9 @@ fn templates_in(path: &Path) -> Result<Vec<PathBuf>, String> {
             }
         } else if path.extension().is_some_and(|e| e == "xml") {
             let bytes = fs::read(&path).map_err(wrong)?;
-            let holds = |word: &[u8]| bytes.windows(word.len()).any(|w| w == word);
-            if holds(b"t-name") || holds(b"t-inherit") {
+            let first = std::str::from_utf8(&bytes).ok().and_then(|xml| tags(xml).next());
+            // A part of documents may be named after its file.
+            if is_named(&bytes) || matches!(first, Some("document" | "t")) {
                 out.push(path);
             }
         }
@@ -287,10 +374,16 @@ fn owner(file: &File, all: &[File]) -> String {
 
 /// The owner in the first name the text gives to `attribute`.
 fn named(xml: &str, attribute: &str) -> Option<String> {
-    xml.split(attribute).skip(1).find_map(|rest| {
-        let quote = rest.chars().next().filter(|c| matches!(c, '"' | '\''))?;
-        let name = rest[1..].split(quote).next()?;
+    names(xml, attribute).find_map(|name| {
         let (owner, _) = name.split_once('.')?;
         (!owner.is_empty()).then(|| owner.to_string())
+    })
+}
+
+/// The names the text gives to `attribute`.
+fn names<'x>(xml: &'x str, attribute: &'x str) -> impl Iterator<Item = String> + 'x {
+    xml.split(attribute).skip(1).filter_map(|rest| {
+        let quote = rest.chars().next().filter(|c| matches!(c, '"' | '\''))?;
+        rest[1..].split(quote).next().map(str::to_string)
     })
 }

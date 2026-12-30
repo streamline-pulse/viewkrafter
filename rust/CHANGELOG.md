@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- `viewkrafter::documents` (feature `documents`) draws certificates, letters, receipts and invoices written as templates:
+  one page of HTML, with its size, its margins, its pictures, its amounts, its days and its QR codes. A value that is
+  missing stops the document and is named.
+- `viewkrafter check` checks documents too, and `viewkrafter.json` takes `documents`.
+- `viewkrafter::templates::Source` reads a template and changes it at one place, every other character kept.
+- Expressions: `and`, `or`, `not`, `lt`, `lte`, `gt` and `gte` may be written as words, and names may hold any letter.
+- The elements of a library whose templates were read on several threads could be taken for one another.
+
 ## 0.5.0
 
 - `viewkrafter check` (feature `cli`) checks screens written as templates: files that do not read, expressions, changes

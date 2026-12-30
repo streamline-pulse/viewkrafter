@@ -1,5 +1,7 @@
 #![doc = include_str!("../README.md")]
 
+#[cfg(feature = "documents")]
+pub mod documents;
 #[cfg(feature = "templates")]
 pub mod templates;
 mod validate;

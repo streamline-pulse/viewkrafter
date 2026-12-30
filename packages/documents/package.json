@@ -1,0 +1,55 @@
+{
+  "name": "@streamline-pulse/viewkrafter-documents",
+  "version": "0.7.0",
+  "description": "Documents written as XML templates, shown in the browser as the server draws them: the Rust engine of viewkrafter, compiled to WebAssembly",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "sideEffects": false,
+  "keywords": [
+    "templates",
+    "documents",
+    "invoices",
+    "certificates",
+    "preview",
+    "webassembly"
+  ],
+  "files": [
+    "dist",
+    "engine.wasm",
+    "LICENSE"
+  ],
+  "scripts": {
+    "engine": "bun scripts/engine.ts",
+    "build": "rm -rf dist && tsc -p .",
+    "prepublishOnly": "cp ../../LICENSE . && bun run engine && bun run build",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "bun test && bun run typecheck",
+    "example": "bun example/server.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.14",
+    "typescript": "catalog:"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./engine.wasm": "./engine.wasm"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/streamline-pulse/viewkrafter.git",
+    "directory": "packages/documents"
+  },
+  "homepage": "https://github.com/streamline-pulse/viewkrafter/tree/main/packages/documents#readme",
+  "bugs": {
+    "url": "https://github.com/streamline-pulse/viewkrafter/issues"
+  }
+}
