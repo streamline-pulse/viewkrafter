@@ -163,13 +163,3 @@ near.observe(parts)
 tabs('install', (chosen) => {
   for (const panel of document.querySelectorAll<HTMLElement>('[data-panel]')) panel.hidden = panel.dataset.panel !== chosen
 })
-
-document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
-  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
-  document.documentElement.dataset.theme = theme
-  try {
-    localStorage.setItem('starlight-theme', theme)
-  } catch {
-    // Without storage, the choice holds for this page only.
-  }
-})

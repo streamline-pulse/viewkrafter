@@ -5,6 +5,8 @@ description: "Composer une page ou un document sans écrire de code, dans votre 
 
 Une personne qui n’écrit pas de code peut composer une page, ou un courrier, et le voir tel qu’il sera. L’éditeur ci-dessous est un composant que vous placez dans votre application. Il lit et rend le même JSON et les mêmes gabarits que ceux écrits à la main : il n’y a pas d’autre format, et ce que la personne ne touche pas reste tel quel, à la lettre.
 
+**[L’essayer tout de suite](../../try/)**, page et document, avec les commandes d’une boutique inventée.
+
 ![L’éditeur de pages : à gauche les blocs à ajouter et la structure, au milieu la page, à droite les réglages du bloc choisi.](../../../../assets/visual-page-fr.png)
 
 ```sh
@@ -47,6 +49,8 @@ La page est dessinée avec les données de votre application, par [la même sour
 | `languages` | Les langues de ses textes ; sinon celles de l’hôte |
 | `savable` | Montre le bouton qui enregistre |
 | `storeKey` | Le nom sous lequel le navigateur garde la largeur des panneaux |
+
+Pour mettre un autre texte dans l’éditeur, donnez-lui de nouvelles propriétés : `editor.props = { ...editor.props, source: autre }`. Rendez-lui `source` tel que `change` le donne, sinon le texte du départ serait pris pour celui qu’il a déjà.
 
 Une sorte de bloc que [votre application a ajoutée](../../pages/json/) est proposée à côté des autres :
 
@@ -121,6 +125,10 @@ Tout peut se faire au clavier, et le bouton qui porte un clavier donne la liste 
 | Suppr | Le supprimer |
 
 Sur un Mac, ⌘ remplace Ctrl.
+
+## Sur un téléphone
+
+Quand la place manque, ce que l’on peut ajouter, la page et les réglages se montrent un à la fois, avec un bouton pour chacun en bas. Le doigt fait défiler ; il porte ce sur quoi il reste posé un instant, ou ce qu’il prend par sa poignée. Deux appuis sur des mots les ouvrent sur la feuille.
 
 ## Dans un shadow root
 

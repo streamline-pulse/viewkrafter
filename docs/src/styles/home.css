@@ -2,9 +2,6 @@
   background: var(--band);
   color: #fff;
 }
-.top .ic:hover {
-  background: rgb(255 255 255 / 0.13);
-}
 .hero h1 {
   max-width: 15ch;
   padding-top: clamp(2.5rem, 5vw, 4.5rem);
@@ -218,4 +215,16 @@
     padding: 0.15rem 0;
     border: 0;
   }
+}
+.shot {
+  display: block;
+  margin-top: 2.5rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
 }

@@ -7,13 +7,17 @@
     "schemas": "mkdir -p public/schemas && cp ../packages/tools/schemas/*.json public/schemas/",
     "dev": "bun run schemas && astro dev",
     "build": "bun run schemas && astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test:browser": "bun browser/try.ts"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.41.4",
     "@fontsource-variable/instrument-sans": "^5.2.8",
     "@fontsource-variable/jetbrains-mono": "^5.2.8",
+    "@streamline-pulse/formkrafter-wc": "0.45.0",
     "@streamline-pulse/viewkrafter-core": "workspace:*",
+    "@streamline-pulse/viewkrafter-documents": "workspace:*",
+    "@streamline-pulse/viewkrafter-editor": "workspace:*",
     "@streamline-pulse/viewkrafter-kit": "workspace:*",
     "@streamline-pulse/viewkrafter-pages": "workspace:*",
     "@streamline-pulse/viewkrafter-templates": "workspace:*",

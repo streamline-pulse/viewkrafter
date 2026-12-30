@@ -72,3 +72,17 @@ vk-dashboard-builder fieldset {
   border: 1px solid var(--line);
   border-radius: 8px;
 }
+
+.top .ic:hover {
+  background: rgb(255 255 255 / 0.13);
+}
+/* On a phone, the line of links holds what is needed first: the rest is at the bottom of the page. */
+@media (max-width: 480px) {
+  .top nav {
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .top nav a[href*='github.com'] {
+    display: none;
+  }
+}

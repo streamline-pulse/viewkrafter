@@ -1,0 +1,168 @@
+/* The page keeps the size of the window: only what is long in the editor scrolls. */
+body:has(.trial) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+body:has(.trial) .top {
+  position: static;
+  flex: none;
+}
+body:has(.trial) .top .w {
+  max-width: none;
+  min-height: 3.5rem;
+}
+.trial {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.trial-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1.25rem;
+  padding: 0.75rem 1.5rem 0;
+}
+.trial-head h1 {
+  font-size: 1.35rem;
+  letter-spacing: -0.015em;
+}
+.trial-head p {
+  margin-right: auto;
+  color: var(--mut);
+  font-size: 0.95rem;
+}
+.trial-head a {
+  font-size: 0.95rem;
+}
+.trial-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1.5rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+}
+.trial-room {
+  flex: 1;
+}
+.trial-bar .seg button,
+.trial-act,
+.trial-bar select {
+  min-height: 2.4rem;
+  font: 600 0.95rem var(--sans);
+}
+.trial-bar .seg [aria-pressed='true'],
+.trial-act[aria-pressed='true'] {
+  background: var(--sel);
+}
+.trial-act,
+.trial-bar select {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: inherit;
+  cursor: pointer;
+}
+.trial-act:hover {
+  background: color-mix(in srgb, var(--sel) 60%, transparent);
+}
+.trial [hidden] {
+  display: none;
+}
+.trial-place,
+.trial-code {
+  flex: 1;
+  min-height: 0;
+}
+.trial-wait {
+  padding: 1.5rem;
+  color: var(--mut);
+}
+.trial-code {
+  display: flex;
+  flex-direction: column;
+  background: var(--ink);
+}
+.trial-code label {
+  padding: 0.9rem 1.5rem 0;
+  color: #aab6bc;
+  font-size: 0.92rem;
+}
+.trial-code textarea {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  padding: 0.7rem 1.5rem 1.25rem;
+  overflow: auto;
+  border: 0;
+  background: none;
+  color: #e9edf0;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  tab-size: 2;
+  resize: none;
+  white-space: pre;
+}
+.trial-code textarea:focus {
+  outline: 2px solid #f2a283;
+  outline-offset: -4px;
+}
+.trial-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 720px), (max-height: 560px) {
+  body:has(.trial) .top .w {
+    flex-wrap: nowrap;
+    min-height: 3rem;
+    padding-top: 0;
+  }
+  body:has(.trial) .top nav,
+  .trial-head a {
+    display: none;
+  }
+  .trial-head h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .trial-head {
+    padding: 0.4rem 0.75rem 0;
+  }
+  .trial-head p {
+    font-size: 0.8rem;
+  }
+  .trial-bar {
+    gap: 0.35rem;
+    padding: 0.35rem 0.75rem 0.45rem;
+  }
+  .trial-room {
+    display: none;
+  }
+  .trial-bar select {
+    flex: 1 1 8rem;
+  }
+  .trial-act {
+    flex: 1 1 auto;
+    padding: 0 0.5rem;
+  }
+  .trial-code textarea {
+    font-size: 16px;
+  }
+}

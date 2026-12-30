@@ -1,12 +1,12 @@
 ---
-import Mark from './Mark.astro'
+import { Picture } from 'astro:assets'
+import Shell from './Shell.astro'
+import pageEn from '../assets/visual-page-en.png'
+import pageFr from '../assets/visual-page-fr.png'
 import { validateView } from '@streamline-pulse/viewkrafter-core'
 import type { Lang } from '../lib/orders'
 import { INSTALL } from '../lib/install'
-import '../styles/krafter.css'
-import '../styles/theme.css'
 import '../styles/home.css'
-import '@streamline-pulse/viewkrafter-wc/styles.css'
 
 interface Props {
   lang: Lang
@@ -36,57 +36,7 @@ const description = say(
 )
 ---
 
-<!doctype html>
-<html lang={lang}>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={new URL(base, Astro.site)} />
-    <link rel="canonical" href={new URL(base, Astro.site)} />
-    <link rel="alternate" hreflang="en" href={new URL('/', Astro.site)} />
-    <link rel="alternate" hreflang="fr" href={new URL('/fr/', Astro.site)} />
-    <link rel="icon" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <script is:inline>
-      // The same choice as the documentation, kept under the same name.
-      ;(() => {
-        const stored = typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme')
-        const theme = stored || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-        document.documentElement.dataset.theme = theme === 'dark' ? 'dark' : 'light'
-      })()
-    </script>
-  </head>
-  <body>
-    <header class="top">
-      <div class="w">
-        <a class="name" href={base}><Mark />ViewKrafter</a>
-        <nav>
-          <a href="#install">{say('Install', 'Installer')}</a>
-          <a href={`${base}overview/`}>Documentation</a>
-          <a href={github}>GitHub</a>
-        </nav>
-        <div class="tools">
-          <a
-            class="ic"
-            href={fr ? '/' : '/fr/'}
-            hreflang={fr ? 'en' : 'fr'}
-            lang={fr ? 'en' : 'fr'}
-            aria-label={fr ? 'English version' : 'Version française'}>{fr ? 'EN' : 'FR'}</a
-          >
-          <button class="ic" type="button" data-theme-toggle aria-label={say('Change theme', 'Changer de thème')}>
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <circle cx="12" cy="12" r="8.5"></circle>
-              <path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor"></path>
-            </svg>
-          </button>
-        </div>
-      </div>
-    </header>
+<Shell lang={lang} title={title} description={description}>
     <div class="hero">
       <div class="w">
         <h1>{say('Lists, kanbans and dashboards, written in JSON.', 'Listes, kanbans et tableaux de bord, écrits en JSON.')}</h1>
@@ -101,7 +51,7 @@ const description = say(
           </p>
           <div>
             <a class="btn" href="#install">{say('Install', 'Installer')}</a>
-            <a class="lk" href="#try">{say('Change the example', 'Changer l’exemple')}</a>
+            <a class="lk" href={`${base}try/`}>{say('Try the visual editor', 'Essayer l’éditeur visuel')}</a>
           </div>
         </div>
         <div class="try" id="try">
@@ -177,6 +127,27 @@ const description = say(
             }
           </p>
           <div class="box builder" data-view="builder"></div>
+        </div>
+      </section>
+
+      <section class="sec next">
+        <div class="w">
+          <h2 style="max-width: 22ch">{say('Whole pages and documents, too.', 'Des pages entières et des documents aussi.')}</h2>
+          <p class="lead">
+            {
+              say(
+                'A second editor composes the screens of your application, and the letters and receipts it makes, without writing code. It is open here, with the records of a made-up shop.',
+                'Un second éditeur compose les écrans de votre application, et les courriers et reçus qu’elle fabrique, sans écrire de code. Il est ouvert ici, avec les commandes d’une boutique inventée.',
+              )
+            }
+          </p>
+          <a class="shot" href={`${base}try/`}>
+            <Picture src={fr ? pageFr : pageEn} widths={[640, 1100, 1440]} sizes="(max-width: 82rem) 100vw, 80rem" formats={['webp']} alt={say('The editor: what may be added on the left, the page in the middle, its settings on the right.', 'L’éditeur : à gauche ce que l’on peut ajouter, au milieu la page, à droite ses réglages.')} />
+          </a>
+          <p class="links">
+            <a class="btn" href={`${base}try/`}>{say('Try it', 'L’essayer')}</a>
+            <a class="lk" href={`${base}guides/visual-editor/`}>{say('Put it in your application', 'Le mettre dans votre application')}</a>
+          </p>
         </div>
       </section>
 
@@ -316,5 +287,4 @@ const description = say(
     <script>
       import '../lib/home'
     </script>
-  </body>
-</html>
+</Shell>
