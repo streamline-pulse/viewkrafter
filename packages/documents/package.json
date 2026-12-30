@@ -1,6 +1,6 @@
 {
   "name": "@streamline-pulse/viewkrafter-documents",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Documents written as XML templates, shown in the browser as the server draws them: the Rust engine of viewkrafter, compiled to WebAssembly",
   "license": "MIT",
   "type": "module",

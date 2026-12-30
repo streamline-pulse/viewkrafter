@@ -1,6 +1,6 @@
 {
   "name": "@streamline-pulse/viewkrafter-pages",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Whole pages for work screens, drawn by viewkrafter-kit: a list with its search and filters, a record with its tabs and history, a step-by-step assistant, a settings page, and pages described in JSON",
   "license": "MIT",
   "type": "module",

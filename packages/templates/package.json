@@ -1,6 +1,6 @@
 {
   "name": "@streamline-pulse/viewkrafter-templates",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Screens written as XML templates: safe expressions without eval, components, tracked state, and changes between parts of an application that never break a page",
   "license": "MIT",
   "type": "module",
