@@ -1,5 +1,18 @@
 # viewkrafter-docs
 
+## 0.0.4
+
+### Patch Changes
+
+- Updated dependencies [eedf5e7]
+  - @streamline-pulse/viewkrafter-editor@0.10.0
+  - @streamline-pulse/viewkrafter-core@0.10.0
+  - @streamline-pulse/viewkrafter-documents@0.10.0
+  - @streamline-pulse/viewkrafter-kit@0.10.0
+  - @streamline-pulse/viewkrafter-pages@0.10.0
+  - @streamline-pulse/viewkrafter-templates@0.10.0
+  - @streamline-pulse/viewkrafter-wc@0.10.0
+
 ## 0.0.3
 
 ### Patch Changes
