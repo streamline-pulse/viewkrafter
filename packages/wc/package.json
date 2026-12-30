@@ -1,6 +1,6 @@
 {
   "name": "@streamline-pulse/viewkrafter-wc",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "type": "module",
   "description": "ViewKrafter web components (Stencil): lists, kanbans, dashboards and forms from JSON view specs",
   "main": "dist/components/index.js",
