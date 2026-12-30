@@ -103,6 +103,14 @@ addBlockKinds({ tracking: { tag: 'order-tracking' } })
 
 `{ "kind": "tracking" }` est maintenant un bloc comme les autres. Une sorte que personne n’a déclarée est refusée.
 
+Un [document](../../guides/documents/) entre ainsi dans une page : l’élément appelle `library.draw`, puis `show`. Le [comptoir de l’exemple](https://github.com/streamline-pulse/viewkrafter/tree/main/packages/pages/example/counter.ts) en place un à côté d’un tableau de bord et d’un formulaire.
+
+## Ce qu’un bloc enregistre, les autres le montrent
+
+Quand un formulaire, une liste, un enregistrement ou un kanban enregistre quelque chose, les autres blocs de la page relisent leurs données. Un élément à vous les suit s’il a une méthode `reload`.
+
+Pour ce qui se passe ailleurs, sur le serveur ou sur un autre écran, donnez `live` à une liste ou à un enregistrement, et appelez `publish` de [l’hôte](../../kit/host/).
+
 ## Vérifier une page
 
 `checkPage(spec)` répond toutes les erreurs avec leur place, comme [`validateView`](../../guides/validation/) pour une vue. [`viewkrafter check`](../../guides/check/) lit chaque `*.page.json` de votre projet et donne la ligne. Un serveur Rust donne la même réponse avec `validate_page`.

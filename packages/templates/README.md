@@ -220,10 +220,10 @@ is imported (`bun run size`):
 
 | Import | With lit-html | Without |
 | --- | --- | --- |
-| Everything | 22.2 kB | 17.7 kB |
-| A component | 20.8 kB | 16.5 kB |
+| Everything | 23.3 kB | 18.9 kB |
+| A component | 21.7 kB | 17.4 kB |
 | Templates only | 3.5 kB | 3.5 kB |
-| Expressions only | 3.8 kB | 3.8 kB |
+| Expressions only | 3.9 kB | 3.9 kB |
 | State only | 0.6 kB | 0.6 kB |
 
 ## Parity

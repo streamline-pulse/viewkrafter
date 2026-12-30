@@ -47,6 +47,7 @@ Une page qui a une `Content-Security-Policy` a besoin de deux choses :
 
 - `script-src 'wasm-unsafe-eval'`, pour que WebAssembly puisse être compilé. Aucun texte ne devient un script.
 - `style-src 'unsafe-inline'`, parce que l’aperçu lit les styles du document sous la politique de la page.
+- `trusted-types viewkrafter-documents`, si elle demande des Trusted Types : c’est le nom sous lequel `show` donne le document à son cadre.
 
 ## Changer un gabarit sans le réécrire
 

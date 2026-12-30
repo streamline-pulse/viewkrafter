@@ -40,7 +40,8 @@ addPage('shop.orders', {
 
 `<vk-page name="'shop.orders'"/>`, in a template, draws it. [`example`](example) is a small application made of pages, most in
 JSON, one in a template, two changed by another part of the application: `bun run build`, `bun run example`, then open
-`http://localhost:4323`.
+`http://localhost:4323`. Its [`/counter`](example/counter.ts) brings a dashboard, a form of FormKrafter and a document of
+`viewkrafter-documents` together in one page (`bun run --cwd ../documents engine` first): what the form saves, the two others show.
 
 ## What it holds
 
@@ -68,13 +69,13 @@ Minified and compressed (`bun run size`). The code of a view comes the first tim
 
 | What | At once, with the kit | The pages alone | Later, for the views |
 | --- | --- | --- | --- |
-| Every page | 80.3 kB | 26.4 kB | 37.7 kB |
-| A list | 65.7 kB | 15.9 kB | 37.7 kB |
-| A record | 57.8 kB | 12.3 kB | — |
-| Steps | 53.5 kB | 10.5 kB | — |
-| Settings | 53.2 kB | 9.5 kB | — |
+| Every page | 81.0 kB | 27.0 kB | 37.8 kB |
+| A list | 66.0 kB | 16.0 kB | 37.8 kB |
+| A record | 58.1 kB | 12.4 kB | — |
+| Steps | 53.8 kB | 10.7 kB | — |
+| Settings | 53.4 kB | 9.6 kB | — |
 
-`styles.css`, for a page that loads the styles itself, holds those of the kit too: 9.2 kB.
+`styles.css`, for a page that loads the styles itself, holds those of the kit too: 9.3 kB.
 
 ## Tests
 

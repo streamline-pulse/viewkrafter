@@ -103,6 +103,14 @@ addBlockKinds({ tracking: { tag: 'order-tracking' } })
 
 `{ "kind": "tracking" }` is now a block like the others. A kind nobody declared is refused.
 
+A [document](../../guides/documents/) comes into a page this way: the element calls `library.draw`, then `show`. The [counter of the example](https://github.com/streamline-pulse/viewkrafter/tree/main/packages/pages/example/counter.ts) puts one beside a dashboard and a form.
+
+## What one block saves, the others show
+
+When a form, a list, a record or a kanban saves something, the other blocks of the page read their records again. An element of yours follows them if it has a `reload` method.
+
+For what happens elsewhere, on the server or on another screen, give `live` to a list or a record, and call `publish` of [the host](../../kit/host/).
+
 ## Check a page
 
 `checkPage(spec)` answers every error with its place, as [`validateView`](../../guides/validation/) does for a view. [`viewkrafter check`](../../guides/check/) reads each `*.page.json` of your project and gives the line. A Rust server gives the same answer with `validate_page`.

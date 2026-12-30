@@ -43,10 +43,11 @@ await library.draw('shop.receipt', data, { picture: (asked) => `/pictures/${aske
 
 ## Security policy
 
-A page with a `Content-Security-Policy` needs two things:
+A page with a `Content-Security-Policy` needs two things, and a third if it asks for Trusted Types:
 
 - `script-src 'wasm-unsafe-eval'`, so that WebAssembly may be compiled. No text becomes a script.
 - `style-src 'unsafe-inline'`, because the preview reads the styles of the document under the policy of the page.
+- `trusted-types viewkrafter-documents`, the name under which `show` gives the document to its frame.
 
 ## Change a template without rewriting it
 

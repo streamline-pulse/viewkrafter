@@ -83,12 +83,12 @@ icons, of which only those drawn are downloaded. Minified and compressed, styles
 
 | What | With what draws it | The kit alone |
 | --- | --- | --- |
-| The whole kit | 46.5 kB | 26.1 kB |
-| A button | 28.6 kB | 7.9 kB |
-| A table | 32.6 kB | 12.0 kB |
-| A dialog, its fields and choices | 32.8 kB | 12.3 kB |
+| The whole kit | 47.6 kB | 26.2 kB |
+| A button | 29.6 kB | 7.9 kB |
+| A table | 33.6 kB | 12.1 kB |
+| A dialog, its fields and choices | 33.8 kB | 12.3 kB |
 
-`styles.css`, for a page that loads it itself, is 7.0 kB.
+`styles.css`, for a page that loads it itself, is 7.1 kB.
 
 ## Tests
 
