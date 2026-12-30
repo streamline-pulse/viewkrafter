@@ -1,0 +1,11 @@
+{
+  "name": "shop.clients",
+  "blocks": [
+    {
+      "kind": "list",
+      "key": "clients",
+      "spec": { "model": "client", "columns": [{ "field": "name" }, { "field": "town" }] }
+    },
+    { "kind": "tracking" }
+  ]
+}

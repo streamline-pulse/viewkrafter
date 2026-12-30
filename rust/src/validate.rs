@@ -78,7 +78,7 @@ pub fn validate_view(view_type: &str, spec: &Value) -> Result<(), Vec<ViewError>
         "form" => validate_form(object, &mut errors),
         "kanban" => validate_kanban(object, &mut errors),
         "dashboard" => validate_dashboard(object, &mut errors),
-        "portal_page" => validate_portal_page(object, &mut errors),
+        "page" => return crate::page::validate_page(spec, &crate::page::PageOptions::default()),
         "block" => {}
         other => errors.push(ViewError::new(
             "vk.unknown_view_type",
@@ -117,7 +117,7 @@ fn validate_label(path: String, value: &Value, errors: &mut Vec<ViewError>) {
     }
 }
 
-fn is_filled(value: Option<&Value>) -> bool {
+pub(crate) fn is_filled(value: Option<&Value>) -> bool {
     value.is_some_and(|v| v.as_str().is_some_and(|s| !s.trim().is_empty()))
 }
 
@@ -597,74 +597,6 @@ fn validate_measure(measure: &Value, path: &str, errors: &mut Vec<ViewError>) {
             "vk.unknown_measure",
             format!("{path}.agg"),
             format!("agg must be one of {}", MEASURES.join(", ")),
-        )),
-    }
-}
-
-/// A custom element name: lowercase, starting with a letter, with a hyphen.
-fn is_element_tag(tag: &str) -> bool {
-    tag.starts_with(|c: char| c.is_ascii_lowercase())
-        && tag.contains('-')
-        && tag
-            .chars()
-            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || matches!(c, '-' | '.' | '_'))
-}
-
-fn validate_element_block(block: &Value, path: &str, errors: &mut Vec<ViewError>) {
-    if !block
-        .get("tag")
-        .and_then(Value::as_str)
-        .is_some_and(is_element_tag)
-    {
-        errors.push(ViewError::new(
-            "vk.invalid_element_tag",
-            format!("{path}.tag"),
-            "an element block requires a custom element `tag` (lowercase, with a hyphen)",
-        ));
-    }
-    if block
-        .get("props")
-        .is_some_and(|p| !p.is_object() && !p.is_null())
-    {
-        errors.push(ViewError::new(
-            "vk.invalid_element_props",
-            format!("{path}.props"),
-            "the `props` of an element block is an object",
-        ));
-    }
-}
-
-fn validate_portal_page(object: &serde_json::Map<String, Value>, errors: &mut Vec<ViewError>) {
-    match object.get("route").and_then(Value::as_str) {
-        Some(route) if route.starts_with('/') => {}
-        _ => errors.push(ViewError::new(
-            "vk.invalid_route",
-            "$.route",
-            "a portal page requires a `route` starting with `/`",
-        )),
-    }
-    match object.get("blocks") {
-        Some(Value::Array(blocks)) if !blocks.is_empty() => {
-            for (i, block) in blocks.iter().enumerate() {
-                if !block
-                    .get("kind")
-                    .is_some_and(|k| k.as_str().is_some_and(|s| !s.trim().is_empty()))
-                {
-                    errors.push(ViewError::new(
-                        "vk.missing_kind",
-                        format!("$.blocks[{i}].kind"),
-                        "a block requires a non-empty `kind`",
-                    ));
-                }
-                if block.get("kind").and_then(Value::as_str) == Some("element") {
-                    validate_element_block(block, &format!("$.blocks[{i}]"), errors);
-                }
-            }
-        }
-        _ => errors.push(ViewError::new(
-            "vk.missing_blocks",
-            "$.blocks",
-            "a portal page requires a non-empty `blocks` array",
         )),
     }
 }

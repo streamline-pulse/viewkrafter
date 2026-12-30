@@ -1,0 +1,74 @@
+---
+title: "Montrer un document dans le navigateur"
+description: "Le moteur du serveur, compilé en WebAssembly : un aperçu qui montre ce qui sera fabriqué."
+---
+
+Quand quelqu’un change un courrier, il veut le voir pendant qu’il écrit. Le paquet ci-dessous contient le moteur du serveur lui-même, compilé pour le navigateur : il n’y a pas de second moteur, donc ce qui est montré est ce qui sera fabriqué.
+
+```sh
+npm install @streamline-pulse/viewkrafter-documents
+```
+
+```ts
+import { loadEngine, show } from '@streamline-pulse/viewkrafter-documents'
+
+const engine = await loadEngine()
+const library = engine.open({ files: [{ owner: 'shop', file: 'shop/receipt.xml', xml }] })
+
+const drawn = await library.draw('shop.receipt', data, { locale: 'fr' })
+show(document.querySelector('iframe'), drawn)
+```
+
+`draw` lève une `DocumentError` quand une valeur manque ; `error.missing` la nomme. `library.check()` dit ce qui ne va pas dans le gabarit avant toute donnée. `library.close()` rend la mémoire.
+
+## Ce qu’il pèse
+
+Le moteur pèse 640 ko, et 206 ko sur le réseau avec Brotli (252 ko avec gzip). Il est chargé une fois, quand vous appelez `loadEngine` : une page qui ne montre aucun document ne le paie pas.
+
+## Ce que fait `show`
+
+Le document est dessiné sur une feuille aussi large que sa page, dans un cadre où aucun script ne tourne. `scale` vaut `'fit'`, ou un nombre : 1 est la taille du papier.
+
+C’est une seule longue feuille : la fin de chaque page est décidée par l’outil qui fabrique le PDF.
+
+## Les images
+
+Le navigateur vous demande l’adresse de chaque image, comme le serveur :
+
+```ts
+await library.draw('shop.receipt', data, { picture: (asked) => `/pictures/${asked}` })
+```
+
+`drawn.pictures` liste celles qui n’en ont pas. Leur place est vide dans l’aperçu ; sur le serveur, le document ne serait pas fabriqué.
+
+## La politique de sécurité
+
+Une page qui a une `Content-Security-Policy` a besoin de deux choses :
+
+- `script-src 'wasm-unsafe-eval'`, pour que WebAssembly puisse être compilé. Aucun texte ne devient un script.
+- `style-src 'unsafe-inline'`, parce que l’aperçu lit les styles du document sous la politique de la page.
+- `trusted-types viewkrafter-documents`, si elle demande des Trusted Types : c’est le nom sous lequel `show` donne le document à son cadre.
+
+## Changer un gabarit sans le réécrire
+
+`edit` change un gabarit à un endroit et laisse tous les autres caractères comme ils étaient, commentaires et blancs compris. Un éditeur se construit dessus :
+
+```ts
+const { tree } = engine.edit(xml)
+const { xml: changed } = engine.edit(xml, [
+  { do: 'set_attribute', at: [1], name: 'class', value: 'amount' },
+  { do: 'insert', into: [], before: 2, xml: '<p>Merci.</p>' },
+])
+```
+
+Un endroit est la liste des positions qui y mènent depuis la racine. Un changement qui casserait ce qui l’entoure est refusé.
+
+En Rust, `viewkrafter::templates::Source` fait la même chose.
+
+## L’essayer
+
+L’exemple [du paquet](https://github.com/streamline-pulse/viewkrafter/tree/main/packages/documents) montre un gabarit, ses données et le document côte à côte :
+
+```sh
+bun run engine && bun run example
+```

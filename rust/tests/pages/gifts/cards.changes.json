@@ -1,0 +1,7 @@
+{
+  "page": "shop.clients",
+  "changes": [
+    { "add": "column", "value": { "field": "gifts" }, "after": "name" },
+    { "remove": "column", "key": "twn" }
+  ]
+}

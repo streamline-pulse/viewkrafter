@@ -1,12 +1,14 @@
 ---
-import { reference } from '../../../packages/kit/gallery/reference.ts'
+import { reference as kit } from '../../../packages/kit/gallery/reference.ts'
+import { reference as pages } from '../../../packages/pages/gallery/reference.ts'
 
 interface Props {
-  /** A component of the kit, without its prefix. */
+  /** A component of the kit or of the pages, without its prefix. */
   name: string
 }
 
 const { name } = Astro.props
+const reference = { ...kit, ...pages }
 const french = Astro.currentLocale === 'fr'
 const say = (en: string, fr: string) => (french ? fr : en)
 const { props, events, slots } = reference[name]

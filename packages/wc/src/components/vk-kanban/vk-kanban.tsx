@@ -110,9 +110,9 @@ export class VkKanban {
               onDragOver={movable ? (e: DragEvent) => e.preventDefault() : undefined}
               onDrop={movable ? () => this.drop(column.value) : undefined}
             >
-              <h3>
+              <h2>
                 {column.label} <span class="vk-badge badge">{column.rows.length}</span>
-              </h3>
+              </h2>
               {column.rows.map((row) => (
                 <article
                   class="vk-card kanban-card"

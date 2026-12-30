@@ -64,29 +64,44 @@ pub(crate) fn read(written: &BTreeMap<String, Value>) -> Result<Components, Stri
         .collect()
 }
 
+/// A library of components, as a script writes it: `kit.json`, `pages.json`.
 #[derive(Deserialize)]
-struct Kit {
+struct Library {
     templates: BTreeMap<String, String>,
     components: BTreeMap<String, Value>,
+    /// The elements of `viewkrafter-wc`: they keep their name whatever the prefix is.
+    #[serde(default)]
+    views: BTreeMap<String, Value>,
 }
+
+/// Components, and their templates.
+pub(crate) type Shipped = (Components, Vec<String>);
 
 /// The components of `viewkrafter-kit` and their templates, under `prefix`.
-pub(crate) fn kit(prefix: &str) -> (Components, Vec<String>) {
-    let kit: Kit =
-        serde_json::from_str(include_str!("kit.json")).expect("the kit is written by a script");
-    let components = read(&kit.components).expect("the kit is written by a script");
-    let own = |name: &str| with_prefix(name, prefix);
-    (
-        components
-            .into_iter()
-            .map(|(tag, c)| (own(&tag), c))
-            .collect(),
-        kit.templates.values().map(|xml| own(xml)).collect(),
-    )
+pub(crate) fn kit(prefix: &str) -> Shipped {
+    library(include_str!("kit.json"), prefix)
 }
 
-/// A source written with `vk-`, under another prefix; as `withPrefix` does.
-fn with_prefix(source: &str, prefix: &str) -> String {
+/// The components of `viewkrafter-pages`, the views templates may write, and their templates.
+pub(crate) fn pages(prefix: &str) -> Shipped {
+    library(include_str!("pages.json"), prefix)
+}
+
+fn library(json: &str, prefix: &str) -> Shipped {
+    const WRITTEN: &str = "a library is written by a script";
+    let library: Library = serde_json::from_str(json).expect(WRITTEN);
+    let views: Vec<&str> = library.views.keys().map(String::as_str).collect();
+    let own = |source: &str| with_prefix(source, prefix, &views);
+    let components = read(&library.components).expect(WRITTEN).into_iter();
+    let mut known: Components = components.map(|(tag, c)| (own(&tag), c)).collect();
+    known.extend(read(&library.views).expect(WRITTEN));
+    let templates = library.templates.values().map(|xml| own(xml)).collect();
+    (known, templates)
+}
+
+/// A source written with `vk-`, under another prefix, the names `kept` left as they are; as
+/// `withPrefix` does.
+fn with_prefix(source: &str, prefix: &str, kept: &[&str]) -> String {
     if prefix == "vk" {
         return source.to_string();
     }
@@ -100,7 +115,12 @@ fn with_prefix(source: &str, prefix: &str) -> String {
                 .strip_suffix("--")
                 .is_some_and(|b| !b.ends_with(in_name));
         let next = source[at + 3..].chars().next();
-        if starts && next.is_some_and(|c| c.is_ascii_lowercase() || matches!(c, '\'' | '"')) {
+        let end = source[at..].find(|c| !in_name(c));
+        let name = &source[at..end.map_or(source.len(), |end| at + end)];
+        if starts
+            && !kept.contains(&name)
+            && next.is_some_and(|c| c.is_ascii_lowercase() || matches!(c, '\'' | '"'))
+        {
             out.push_str(&source[from..at]);
             out.push_str(prefix);
             from = at + 2;
@@ -116,10 +136,10 @@ mod tests {
 
     #[test]
     fn the_prefix_goes_where_a_name_starts() {
-        let source = "<vk-card class=\"vk-card a-vk-b\" style=\"var(--vk-gap) x--vk-y\"/> [class^='vk-'] vk-1";
+        let source = "<vk-list/><vk-list-page/><vk-card class=\"vk-card a-vk-b\" style=\"var(--vk-gap) x--vk-y\"/> [class^='vk-'] vk-1";
         assert_eq!(
-            with_prefix(source, "pu"),
-            "<pu-card class=\"pu-card a-vk-b\" style=\"var(--pu-gap) x--vk-y\"/> [class^='pu-'] vk-1"
+            with_prefix(source, "pu", &["vk-list"]),
+            "<vk-list/><pu-list-page/><pu-card class=\"pu-card a-vk-b\" style=\"var(--pu-gap) x--vk-y\"/> [class^='pu-'] vk-1"
         );
     }
 

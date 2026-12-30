@@ -1,0 +1,16 @@
+{
+  "name": "shop.orders",
+  "label": { "en": "Orders", "fr": "Commandes" },
+  "blocks": [
+    {
+      "kind": "list",
+      "key": "orders",
+      "spec": { "model": "order", "columns": [{ "field": "number" }] },
+      "serach": ["number"],
+      "actions": [{ "key": "print" }]
+    },
+    { "kind": "template", "template": "shop.Crad" },
+    { "kind": "element", "tag": "shop-map", "props": { "zoomLevel": 3 }, "bind": { "place": "params.place +" } },
+    { "kind": "traking", "key": "where" }
+  ]
+}

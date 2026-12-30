@@ -1,61 +1,114 @@
 ---
-title: "Pages"
-description: "Une page faite de blocs : des textes, des liens, des listes et vos propres éléments."
+title: "Des pages entières"
+description: "Les pages dont sont faits les écrans de travail : une liste, un enregistrement, des étapes, des réglages. En JSON, ou dans vos gabarits."
 ---
 
-`<vk-page>` montre une page faite de blocs, décrite comme toute autre vue.
+import PageExample from '../../../../components/PageExample.astro'
 
-```ts
-import '@streamline-pulse/viewkrafter-wc/components/vk-page'
+La plupart des écrans de travail sont l’une de ces quatre pages : une liste où chercher, un enregistrement à lire et à modifier, des étapes à remplir, des réglages à enregistrer. `viewkrafter-pages` les dessine en entier, avec vos données, vos droits et votre langue.
 
-const page = document.querySelector('vk-page')
-page.source = orders
-page.spec = {
-  route: '/orders',
-  label: { en: 'Orders', fr: 'Commandes' },
-  blocks: [
-    { kind: 'text', text: { en: 'The orders of the day.', fr: 'Les commandes du jour.' } },
-    { kind: 'records', model: 'order' },
-    { kind: 'link', to: '/orders/new', label: { en: 'New order', fr: 'Nouvelle commande' } },
-  ],
-}
+<PageExample height={32} blocks={[{ kind: 'list', key: 'orders', label: { en: 'Orders', fr: 'Commandes' }, spec: { model: 'shop.order', columns: [{ field: 'number' }, { field: 'client' }, { field: 'status' }, { field: 'amount' }], pagination: { size: 10 } }, search: ['number', 'client'], facets: [{ field: 'status', as: 'tabs' }], create: { fields: [{ name: 'client' }, { name: 'amount' }] }, open: 'sheet', record: { facts: [{ field: 'client' }, { field: 'amount' }, { field: 'date' }], edit: [{ name: 'client' }, { name: 'amount' }], history: true } }]} />
+
+Cette page est réelle : cherchez, filtrez, ouvrez une commande, modifiez-la, créez-en une. Ce que vous voyez dessous est tout ce qui a été écrit.
+
+## Installer
+
+```sh
+npm install @streamline-pulse/viewkrafter-pages
 ```
 
-## Les blocs
+```ts title="app.ts"
+import '@streamline-pulse/viewkrafter-wc/styles.css'
+import { configure } from '@streamline-pulse/viewkrafter-templates'
+import { addPage, createPagesHost, definePages } from '@streamline-pulse/viewkrafter-pages'
+import orders from './shop/orders.page.json'
+import { source } from './source'
 
-| `kind` | Ce qu’il montre |
-|---|---|
-| `text` | Le `text`, dans la langue de la page |
-| `link` | Un lien vers `to`, avec son `label` |
-| `records` | Les enregistrements d’un `model`, en courte liste |
-| `element` | Tout élément personnalisé de votre page, par son `tag`, avec `props` pour propriétés |
-
-Le `tag` d’un bloc `element` est un nom d’élément personnalisé : en minuscules, avec un tiret.
-
-```json
-{ "kind": "element", "tag": "order-map", "props": { "zoom": 12 } }
-```
-
-## Dessiner un bloc vous-même
-
-`renderBlock` voit chaque bloc en premier. Rendez un élément pour le montrer, `null` pour laisser le bloc de côté, ou `undefined` pour laisser faire la page.
-
-```ts
-page.renderBlock = (block) => {
-  if (block.kind !== 'banner') return undefined
-  const banner = document.createElement('div')
-  banner.className = 'banner'
-  return banner
-}
-```
-
-## Suivre un lien sans recharger
-
-Annulez `vkNavigate` et donnez l’adresse à votre routeur :
-
-```ts
-page.addEventListener('vkNavigate', (event) => {
-  event.preventDefault()
-  router.push(event.detail)
+configure({
+  host: createPagesHost({
+    data: source,
+    can: (right) => rights.has(right),
+    navigate: (to) => router.push(to),
+  }),
 })
+definePages()
+
+addPage('shop.orders', orders)
 ```
+
+```html title="index.html"
+<vk-page></vk-page>
+<script type="module">
+  document.querySelector('vk-page').props = { name: 'shop.orders' }
+</script>
+```
+
+Dans un gabarit, la même page s’écrit `<vk-page name="'shop.orders'"/>`.
+
+## Ce que les pages demandent à votre application
+
+| Service | Ce qu’il donne | Sans lui |
+|---|---|---|
+| `data` | Les enregistrements : [votre source de données](../data-source/) | Chaque page reçoit les siens, par `load` ou `rows` |
+| `can(right)` | Si la personne a ce droit. Pour un modèle : `order:create`, `order:update`, `order:delete` | Ce que dit le modèle, sinon oui |
+| `navigate`, `notify`, `locale`, `t` | [Comme pour les composants](../../kit/host/) | Une valeur de départ pour chacun |
+
+Un bouton auquel la personne n’a pas droit n’est pas dessiné. Votre serveur vérifie quand même chaque demande : un écran ne protège rien.
+
+## Les quatre pages
+
+| Page | Ce qu’elle apporte |
+|---|---|
+| [Une liste](../../pages/list/) | Recherche, filtres, pagination, création, un menu par ligne, des actions sur plusieurs, un enregistrement qui s’ouvre à côté |
+| [Un enregistrement](../../pages/record/) | Son titre et son statut, ce qu’on peut faire, des onglets, son historique, sa modification dans une fenêtre |
+| [Des étapes](../../pages/steps/) | Une étape à la fois, vérifiée avant la suivante, un brouillon, un récapitulatif |
+| [Des réglages](../../pages/settings/) | Des sections, une barre qui apparaît dès que quelque chose a changé |
+
+Chacune s’écrit [en JSON](../../pages/json/), ou comme un composant dans votre propre gabarit. Les noms sont les mêmes.
+
+## La page garde sa taille
+
+Une page remplit la place que vous lui donnez et ne la dépasse jamais. Seul ce qui est long défile : les lignes d’une liste, le corps d’un enregistrement. Le titre, la recherche et les boutons restent visibles. Donnez-lui une hauteur :
+
+```css
+main { height: 100dvh; }
+```
+
+## Dans votre propre gabarit
+
+Quand le JSON ne suffit pas, écrivez la page vous-même. Les composants prennent les mêmes propriétés, et laissent des emplacements à remplir :
+
+```xml
+<t t-name="shop.Clients">
+  <vk-list-page label="{ fr: 'Clients' }" spec="spec" search="['name', 'email']">
+    <t t-set-slot="row">
+      <button type="button" t-on-click="slotProps.open"><t t-esc="slotProps.row.name"/></button>
+    </t>
+    <t t-set-slot="detail">
+      <h2 t-esc="slotProps.record.name"/>
+      <vk-list spec="ordersOf(slotProps.record)"/>
+    </t>
+  </vk-list-page>
+</t>
+```
+
+Les vues s’y écrivent aussi : `vk-list`, `vk-kanban`, `vk-dashboard`, `vk-dashboard-builder` et `vk-form` prennent d’elles-mêmes les données, les droits, la langue et le thème de votre application. Leur code est téléchargé la première fois qu’on en dessine une.
+
+```xml
+<vk-kanban spec="{ model: 'order', group_by: 'status', card: { title: 'number' } }" t-on-vkOpen="(ev) => open(ev.detail)"/>
+```
+
+## Quelques-unes seulement
+
+```ts
+import { definePieces } from '@streamline-pulse/viewkrafter-kit'
+import { ListPage } from '@streamline-pulse/viewkrafter-pages'
+
+definePieces([ListPage])
+```
+
+## Pour continuer
+
+- [Une page en JSON](../../pages/json/) : tous les blocs qu’une page peut contenir.
+- [Changer la page d’un autre](../../pages/changes/) : ajouter à une page sans toucher à son fichier.
+- [Vérifier vos écrans](../check/) : les pages sont vérifiées avec vos gabarits.

@@ -1,0 +1,135 @@
+---
+title: "Écrire un document"
+description: "Attestations, courriers, reçus et factures écrits en gabarits, dessinés en HTML par votre serveur et prêts pour un PDF."
+---
+
+Une attestation, un courrier, un reçu ou une facture s’écrit comme [un écran](../templates/) : un gabarit XML, avec les mêmes expressions. Votre serveur en fait une page HTML ; le PDF est fabriqué à partir de cette page, avec l’outil de votre choix.
+
+```sh
+cargo add viewkrafter --features documents
+```
+
+## Un premier document
+
+```xml title="documents/shop/receipt.xml"
+<document page="A5" margin="14mm" t-filename="'Reçu ' + number">
+  <h1>Reçu <t t-out="number"/></h1>
+  <p>Reçu de <t t-out="buyer.name"/> le <t t-out="date(paid_on, 'long')"/>.</p>
+  <table>
+    <tr t-foreach="lines" t-as="line">
+      <td t-out="line.label"/>
+      <td t-out="currency(line.amount, 'EUR')"/>
+    </tr>
+  </table>
+</document>
+```
+
+```rust
+use viewkrafter::documents::{Library, Options};
+
+let mut library = Library::new();
+library.add("shop", "shop/receipt.xml", &xml);
+
+let options = Options { locale: "fr".into(), ..Options::default() };
+let receipt = library.draw("shop.receipt", &data, &options)?;
+// receipt.html, receipt.filename, receipt.page
+```
+
+Un document porte le nom de son propriétaire et de son fichier : `shop.receipt`. Un `t-name` sur sa racine donne un autre nom.
+
+## La page
+
+| Sur `<document>` | Ce que cela dit |
+|---|---|
+| `page` | `A3`, `A4` (par défaut), `A5`, `Letter`, `Legal`, `Tabloid`, ou une largeur et une hauteur : `210mm 99mm` |
+| `orientation` | `portrait` ou `landscape` |
+| `margin` | Une à quatre longueurs : `14mm`, `20mm 15mm` |
+| `lang` | La langue de la page, si ce n’est pas celle du dessin |
+| `t-filename` | Le nom du fichier |
+| `t-foot` | Un texte au pied de chaque page, avant son numéro |
+| `strict` | `false` pour accepter qu’une valeur imprimée soit absente |
+
+## Une valeur qui manque arrête le document
+
+Un document ne se fabrique pas avec un trou. Quand une valeur à imprimer n’est pas dans les données, rien n’est dessiné, et vous savez laquelle :
+
+```rust
+let failure = library.draw("shop.receipt", &data, &options).unwrap_err();
+assert_eq!(failure.missing.as_deref(), Some("buyer.name"));
+```
+
+Une valeur qui peut manquer se dit dans le gabarit : `t-if="buyer.phone"`, `default(note, '—')` ou `note ?? ''`. Une valeur présente et `null` n’imprime rien.
+
+## Un cadre pour tous vos documents
+
+Une partie commence par `<t>`. Elle tient ce que plusieurs documents partagent, et `t-out="0"` marque la place de leur contenu :
+
+```xml title="documents/shop/frame.xml"
+<t>
+  <html>
+    <head>
+      <title t-out="title"/>
+      <style>body { font: 10.5pt/1.5 Georgia, serif; }</style>
+    </head>
+    <body>
+      <header t-out="seller.name"/>
+      <main t-out="0"/>
+      <footer id="mentions"/>
+    </body>
+  </html>
+</t>
+```
+
+```xml
+<document page="A5">
+  <t t-call="shop.frame">
+    <t t-set="title" t-value="'Reçu ' + number"/>
+    <h1>Reçu <t t-out="number"/></h1>
+  </t>
+</document>
+```
+
+## Changer le document d’une autre partie
+
+Comme pour [les écrans](../changes/), une partie de votre application change le document d’une autre sans le copier :
+
+```xml title="documents/gifts/receipt.xml"
+<t t-inherit="shop.receipt">
+  <xpath expr="//table" position="after">
+    <p t-if="card">Avec une carte cadeau : <t t-out="card.message"/></p>
+  </xpath>
+</t>
+```
+
+`position` vaut `inside`, `before`, `after`, `replace`, `attributes` ou `move`. Un changement qui ne trouve plus sa place est mis de côté, le document est dessiné sans lui, et `receipt.set_aside` dit pourquoi. `Library::with_rights` dit qui peut changer les documents de qui.
+
+Un gabarit écrit par vos utilisateurs dans l’application s’ajoute avec un rang, et passe après ceux des fichiers :
+
+```rust
+// Le rang 1 change ce que donnent les fichiers, le rang 2 change le résultat.
+library.add_version("north", 1, "shop.receipt", &xml)?;
+```
+
+`receipt.used` liste chaque gabarit et chaque changement dont vient un document : gardez-le avec le document pour savoir, plus tard, ce qui l’a fait.
+
+## Ce qui reste à vous
+
+Le moteur lit des gabarits et des données, et donne du HTML. Le reste appartient à votre application :
+
+| À faire | Ce que donne le moteur |
+|---|---|
+| Fabriquer le PDF | `html`, `page.css()`, déjà dans la page, et `page.millimetres()` |
+| Lire les images | `pictures.asked()` liste ce que `image(…)` a reçu ; vous décidez qui peut lire quoi, puis `fill(&addresses)` les met en place |
+| Poser un cachet ou une marque | `put_first`, `put_last` et `add_style` |
+| Réunir plusieurs documents | `join(&pages)` |
+| Signer, conserver, donner accès | Rien : le moteur n’ouvre aucun fichier et n’atteint aucun réseau |
+
+## Limites
+
+Un gabarit tient au plus 256 ko, une expression 4 ko, une page 32 Mo avec ses images. Une boucle parcourt au plus 10 000 éléments, et les balises s’emboîtent sur 200 niveaux. Au-delà, le document est refusé et le message dit quelle limite est atteinte.
+
+## Continuer
+
+- [Ce que dit un document](../document-language/) : directives, fonctions, et ce qui diffère d’une page.
+- [Le montrer dans le navigateur](../document-preview/) pendant la saisie.
+- [Vérifier vos documents](../check/) avant que quelqu’un en ait besoin.

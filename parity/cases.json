@@ -102,8 +102,8 @@
       ]
     },
     {
-      "name": "portal-page-invalid-route-and-kind",
-      "view_type": "portal_page",
+      "name": "page-invalid-route-and-kind",
+      "view_type": "page",
       "spec": {
         "route": "shop",
         "blocks": [
@@ -194,23 +194,22 @@
       "expect": "ok"
     },
     {
-      "name": "portal-page-valid",
-      "view_type": "portal_page",
+      "name": "page-valid",
+      "view_type": "page",
       "spec": {
         "route": "/shop",
         "blocks": [
           {
-            "kind": "hero",
-            "props": {
-              "title": {
-                "fr": "Boutique"
-              }
+            "kind": "text",
+            "text": {
+              "fr": "Boutique"
             }
           },
           {
-            "kind": "form",
-            "props": {
-              "spec": "formkrafter:spec/newsletter"
+            "kind": "link",
+            "to": "/catalogue",
+            "label": {
+              "fr": "Catalogue"
             }
           }
         ]
@@ -650,8 +649,8 @@
       ]
     },
     {
-      "name": "portal-page-invalid-no-blocks",
-      "view_type": "portal_page",
+      "name": "page-invalid-no-blocks",
+      "view_type": "page",
       "spec": {
         "route": "/"
       },
@@ -734,8 +733,8 @@
       ]
     },
     {
-      "name": "portal page with an element block",
-      "view_type": "portal_page",
+      "name": "page with an element block",
+      "view_type": "page",
       "spec": {
         "route": "/espace",
         "blocks": [
@@ -756,7 +755,7 @@
     },
     {
       "name": "element block without a custom element tag",
-      "view_type": "portal_page",
+      "view_type": "page",
       "spec": {
         "route": "/espace",
         "blocks": [
@@ -781,7 +780,7 @@
     },
     {
       "name": "element block with props that are not an object",
-      "view_type": "portal_page",
+      "view_type": "page",
       "spec": {
         "route": "/espace",
         "blocks": [

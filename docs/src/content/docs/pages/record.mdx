@@ -1,0 +1,36 @@
+---
+title: "A record page"
+description: "One record: its status, what can be done, its tabs, its history, its change in a window."
+---
+
+import PageExample from '../../../components/PageExample.astro'
+import KitReference from '../../../components/KitReference.astro'
+
+<PageExample height={30} params={{ id: 2 }} blocks={[{ kind: 'record', key: 'order', model: 'shop.order', of: 'params.id', title: { en: 'Order {number}', fr: 'Commande {number}' }, status: 'status', facts: [{ field: 'client' }, { field: 'email' }, { field: 'amount' }, { field: 'date' }], edit: [{ name: 'client' }, { name: 'email' }, { name: 'amount' }], history: true, actions: [{ key: 'pay', label: { en: 'Mark as paid', fr: 'Marquer payée' }, tone: 'primary', set: { status: 'paid' }, when: "record.status === 'sent'" }, { key: 'cancel', label: { en: 'Cancel', fr: 'Annuler' }, tone: 'danger', set: { status: 'cancelled' }, when: "record.status === 'sent'", ask: [{ name: 'note', type: 'longtext', label: { en: 'Reason', fr: 'Raison' }, required: true }] }] }]} />
+
+Change the order, mark it as paid, then open its history: what you did is there.
+
+## Which record
+
+`of` is an expression that gives its key: `params` is what your application read in the address: `<vk-page name="'shop.order'" params="{ id: 7 }"/>`. The page says by itself that a record does not exist, or that the person may not see it.
+
+## What it shows
+
+| Part | What it holds |
+|---|---|
+| `title` | A text with fields of the record: `{number}`, `{client.name}` |
+| `status` | The field of its status, drawn beside the title |
+| `facts` | What is known of it, written as the model says: amounts, dates, choices |
+| `tabs` | Other tabs, each made of [blocks](../json/) |
+| `aside` | Blocks beside, under the rest on a small screen |
+| `history` | What happened to it, from `history` of the data source |
+
+The title, the status, the actions and the tabs stay in sight; what is under them scrolls.
+
+## Change it
+
+`edit` names the fields a window changes. Only those that changed are sent. A field the server refuses is told under it, when the answer holds `errors` by field.
+
+## Reference
+
+<KitReference name="record-page" />

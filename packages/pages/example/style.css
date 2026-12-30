@@ -1,0 +1,154 @@
+/* The whole look of the project: two colours. Everything else follows, views included. */
+:root {
+  --vk-color-primary: #1f5d4c;
+  --vk-color-accent: #c98a1b;
+}
+
+[data-vk-theme='dark'] {
+  --vk-color-primary: #8fd0ba;
+  --vk-color-accent: #f0b95a;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-vk-theme='auto'] {
+    --vk-color-primary: #8fd0ba;
+    --vk-color-accent: #f0b95a;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--vk-color-surface);
+  color: var(--vk-color-text);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+/* The page keeps the size of the window: what is long scrolls inside. */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.app__top {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--vk-color-border);
+}
+
+.app__top nav {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.app__top nav a {
+  padding: 6px 10px;
+  border-radius: var(--vk-radius);
+  color: var(--vk-color-muted);
+  font-size: 0.9375rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.app__top nav a[aria-current] {
+  background: var(--vk-color-selected);
+  color: var(--vk-color-text);
+  font-weight: 600;
+}
+
+.app__top nav a:focus-visible {
+  outline: 2px solid var(--vk-color-ring);
+  outline-offset: -2px;
+}
+
+.app__own {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+}
+
+.app main {
+  flex: 1;
+  min-height: 0;
+  padding: 20px;
+}
+
+.client {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--vk-color-border);
+  border-radius: var(--vk-radius);
+  background: var(--vk-color-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.client:hover {
+  background: var(--vk-color-hover);
+}
+
+.client[aria-pressed='true'] {
+  background: var(--vk-color-selected);
+}
+
+.client:focus-visible {
+  outline: 2px solid var(--vk-color-ring);
+  outline-offset: 2px;
+}
+
+.client > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.client small {
+  display: block;
+  color: var(--vk-color-muted);
+}
+
+.client__name {
+  margin: 0 0 12px;
+  font-size: 1.125rem;
+}
+
+@media (max-width: 640px) {
+  .app main {
+    padding: 14px;
+  }
+
+  .app__top {
+    padding: 8px 14px;
+  }
+
+  .app__top nav {
+    order: 3;
+    flex: 1 0 100%;
+  }
+}
+
+/* The counter: a page alone in the window. */
+.alone {
+  height: 100dvh;
+  box-sizing: border-box;
+  padding: 20px;
+}
+
+.sheet {
+  overflow: hidden;
+  border: 1px solid var(--vk-color-border);
+  border-radius: var(--vk-radius);
+  background: #fff;
+}

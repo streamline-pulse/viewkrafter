@@ -90,7 +90,14 @@ export class VkForm {
   private async mount() {
     if (!this.holder || !this.loaded) return;
     if (!this.form || this.form.tagName.toLowerCase() !== this.renderer) {
-      const form = document.createElement(this.renderer) as RenderedForm;
+      const { renderer } = this;
+      // Given to an element its code does not know yet, `readOnly` and `showSubmit` are lost as it starts.
+      if (!customElements.get(renderer)) {
+        await customElements.whenDefined(renderer);
+        // Another drawing did it, asks for another renderer, or the view is gone.
+        if (renderer !== this.renderer || !this.holder || this.form?.tagName.toLowerCase() === renderer) return;
+      }
+      const form = document.createElement(renderer) as RenderedForm;
       form.addEventListener('formSubmit', (event) => {
         event.stopPropagation();
         const detail = (event as CustomEvent<{ data?: Row; isValid?: boolean }>).detail ?? {};

@@ -2,7 +2,7 @@
 
 # ViewKrafter
 
-Declarative views as portable JSON specs: lists, forms, kanbans, dashboards and portal pages. A spec
+Declarative views as portable JSON specs: lists, forms, kanbans, dashboards and whole pages. A spec
 names its model, its columns or fields, its filters, its order and its layout; the data comes from
 the application. The same spec is validated identically wherever it is stored or rendered.
 
@@ -14,11 +14,13 @@ the application. The same spec is validated identically wherever it is stored or
 | Implementation | Package | What it holds |
 |---|---|---|
 | TypeScript core | [`@streamline-pulse/viewkrafter-core`](packages/core) | Validation, queries, form composition, edits with undo/redo |
-| Web Components | [`@streamline-pulse/viewkrafter-wc`](packages/wc) | `vk-list`, `vk-kanban`, `vk-dashboard`, `vk-dashboard-builder`, `vk-form`, `vk-page` |
+| Web Components | [`@streamline-pulse/viewkrafter-wc`](packages/wc) | `vk-list`, `vk-kanban`, `vk-dashboard`, `vk-dashboard-builder`, `vk-form` |
 | React, Vue | [`@streamline-pulse/viewkrafter-react`](packages/react), [`-vue`](packages/vue) | Generated from the Web Components |
 | Templates | [`@streamline-pulse/viewkrafter-templates`](packages/templates) | Screens written as XML templates, components, and changes between parts of an application |
 | Components | [`@streamline-pulse/viewkrafter-kit`](packages/kit) | Thirty components for work screens, drawn by the templates, and one theme of CSS variables |
-| Rust | [`viewkrafter`](rust) on crates.io | Spec validation, and `viewkrafter check` for screens written as templates |
+| Pages | [`@streamline-pulse/viewkrafter-pages`](packages/pages) | A list, a record, steps, settings: whole, in JSON or in a template, and open to changes |
+| Documents | [`@streamline-pulse/viewkrafter-documents`](packages/documents) | Certificates, letters and invoices written as templates, shown in the browser by the Rust engine compiled to WebAssembly |
+| Rust | [`viewkrafter`](rust) on crates.io | Validation of specs and pages, documents written as templates, and `viewkrafter check` for all that a project writes |
 
 ## Usage
 
@@ -49,8 +51,8 @@ list.addEventListener('vkOpen', (e) => open(e.detail))
   `densityToggle` to let the person switch (`vkLayout`, `vkDensity`).
 - `searchable` (fields) and `facets` (`{ field, label?, options? }`): a search box, ignoring case and
   accents, and a list of values per field. Given rows are searched in every field and each value shows
-  its count; through a data source the search filters the first field with `contains` and a facet with
-  `eq`. `vkFilter` gives `{ search, facets }`; `clearFilters()` empties them.
+  its count; a data source that says `searches` is asked for the words in all of them, another for the first
+  field with `contains`, and a facet with `eq`. `vkFilter` gives `{ search, facets }`; `clearFilters()` empties them.
 - `columnMenu`: a menu hiding or showing columns. `pageSizes`: the sizes the person picks from, with
   "11–20 of 42" and the first and last pages; given rows are then paged too.
 - While the first page loads, skeleton rows; a failure offers to try again; an empty list says whether the
@@ -73,7 +75,10 @@ YALA Events, [Tilenya](https://tilenya.com) and [Streamline Pulse](https://strea
 [`parity/cases.json`](parity/cases.json) holds the specs every implementation is tested against, each
 with its expected verdict: `"ok"`, or the error codes it must produce. A rule changes in every
 implementation and in these cases at once. [`parity/templates.json`](parity/templates.json) and
-[`parity/kit.json`](parity/kit.json) do the same for the templates, in TypeScript, in Rust and in real browsers.
+[`parity/kit.json`](parity/kit.json) do the same for the templates, in TypeScript, in Rust and in real browsers, and
+[`parity/pages.json`](parity/pages.json) for pages and their changes.
+[`parity/documents.json`](parity/documents.json) does it for the documents, in Rust and in WebAssembly, and lists where a document
+answers otherwise than a page.
 
 ## License
 

@@ -66,7 +66,10 @@ const DERIVED = `
   --vk-control-sm: 2rem;
   --vk-layer: 50;`
 
-const DARK_AT = `.dark, [data-vk-theme='dark']`
+/** Without the colours of FormKrafter: under a name it does not know, those the page holds are its light ones. */
+const DARK_OWN = DARK.replace(/var\(--fk-[\w-]+, (#\w+)\)/g, '$1')
+
+const DARK_AT = `.dark, [data-fk-theme='dark'], [data-vk-theme='dark']`
 
 /** Every colour, size and corner of the kit, light and dark. */
 export const THEME = `
@@ -76,28 +79,32 @@ export const THEME = `
 }
 /* A light part of a dark page. */
 :where(.light, [data-vk-theme='light']) { color-scheme: light; }
-:where(${DARK_AT}) {${DARK}
+:where([data-vk-theme='dark']) {${DARK_OWN}
+}
+:where(.dark, [data-fk-theme='dark']) {${DARK}
+}
+:where(${DARK_AT}) {
   --vk-color-on-primary: #10181d;
   --vk-color-on-danger: #10181d;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
-  :where([data-vk-theme='auto']) {${DARK}
+  :where([data-vk-theme='auto']) {${DARK_OWN}
     --vk-color-on-primary: #10181d;
     --vk-color-on-danger: #10181d;
     color-scheme: dark;
   }
 }
-:where(:root, .light, .dark, [data-vk-theme]) {${DERIVED}
+:where(:root, .light, .dark, [data-fk-theme], [data-vk-theme]) {${DERIVED}
 }
 @supports (color: color(from red xyz-d65 calc(x * clamp(0, y, 1)) y z)) {
-  :where(:root, .light, .dark, [data-vk-theme]) {
+  :where(:root, .light, .dark, [data-fk-theme], [data-vk-theme]) {
     --vk-color-on-primary: ${readable('primary')};
     --vk-color-on-danger: ${readable('danger')};
   }
 }
 @media (pointer: coarse) {
-  :where(:root, .light, .dark, [data-vk-theme]) {
+  :where(:root, .light, .dark, [data-fk-theme], [data-vk-theme]) {
     --vk-control: 2.75rem;
     --vk-control-sm: 2.5rem;
   }
@@ -108,7 +115,7 @@ export const THEME = `
  * The views of `viewkrafter-wc` draw some elements under the same class names. `kitOnly` limits
  * a rule to what the kit draws, or the page itself writes, and leaves theirs alone.
  */
-const VIEWS = ['vk-list', 'vk-kanban', 'vk-dashboard', 'vk-dashboard-builder', 'vk-form', 'vk-page']
+const VIEWS = ['vk-list', 'vk-kanban', 'vk-dashboard', 'vk-dashboard-builder', 'vk-form']
 export const kitOnly = (within: string): string => `:where(${within}, :not(${VIEWS.map((view) => `${view} *`).join(', ')}))`
 
 /** What screens write by themselves with the kit: rows, stacks, fields, long texts. */
@@ -205,6 +212,10 @@ export function rulesOf(pieces: ReadonlyMap<string, string>): string {
 ${tags} { font-family: var(--vk-font, inherit); }`
   return [every, BASE, ...pieces.values(), CARE].join('')
 }
+
+/** The theme and the rules of these components, for a file: what a page loads with `styles: false`. */
+export const stylesOf = (pieces: readonly { piece: string; css: string }[]): string =>
+  `${THEME}${rulesOf(new Map(pieces.map(({ piece, css }) => [`vk-${piece}`, css] as const)))}`.replace(/\n{2,}/g, '\n').trimStart()
 
 let waiting = false
 

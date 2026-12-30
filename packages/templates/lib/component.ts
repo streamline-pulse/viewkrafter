@@ -1,6 +1,7 @@
 import { html, render as draw } from 'lit-html'
+import type { Adoption } from './adopt.ts'
 import { rebuilt, recover, type Failure } from './changes.ts'
-import { compiled, markComponentTag, SLOT_OWNER, SLOTS, type Slots } from './compile.ts'
+import { compiled, markAdopted, markComponentTag, SLOT_OWNER, SLOTS, type Slots } from './compile.ts'
 import { COMPONENT, type Scope } from './expressions.ts'
 import { hostOf, provideHost, RequestError, type Confirmation, type Host } from './host.ts'
 import { forget, observe, reactive } from './reactive.ts'
@@ -463,6 +464,16 @@ export function define(tag: string, cls: ComponentClass): ComponentClass {
   // Templates that used the tag before it was known took it for a plain element.
   if (markComponentTag(tag)) redraw()
   return cls
+}
+
+/**
+ * Lets templates write an element of another library as they write a component: its attributes are
+ * expressions, given to its properties. The page, or `component` of the host, loads its code.
+ */
+export function adopt(tag: string, adoption: Adoption = {}): void {
+  if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)+$/.test(tag)) throw new Error(`${tag} is no name of an element of a library`)
+  if (registry('components').has(tag)) throw new Error(`<${tag}> is a component already`)
+  if (markAdopted(tag, adoption)) redraw()
 }
 
 export interface Mounted<C extends Component = Component> {

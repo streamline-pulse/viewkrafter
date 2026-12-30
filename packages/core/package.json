@@ -21,7 +21,8 @@
   "scripts": {
     "build": "rm -rf dist && bun build lib/index.ts --outdir dist --format esm --external fast-json-patch --sourcemap=linked && tsc -p . --emitDeclarationOnly",
     "prepublishOnly": "cp ../../LICENSE . && bun run build",
-    "test": "bun test"
+    "test": "bun test",
+    "parity": "WRITE=1 bun test __tests__/pages.test.ts"
   },
   "dependencies": {
     "fast-json-patch": "catalog:"

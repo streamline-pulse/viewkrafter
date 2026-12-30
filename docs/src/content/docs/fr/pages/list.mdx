@@ -1,0 +1,55 @@
+---
+title: "Une page de liste"
+description: "Des enregistrements à chercher, filtrer, créer, ouvrir et modifier, sur une page qui garde sa taille."
+---
+
+import PageExample from '../../../../components/PageExample.astro'
+import KitReference from '../../../../components/KitReference.astro'
+
+<PageExample height={34} blocks={[{ kind: 'list', key: 'orders', label: { en: 'Orders', fr: 'Commandes' }, spec: { model: 'shop.order', columns: [{ field: 'number' }, { field: 'client' }, { field: 'status' }, { field: 'amount' }], pagination: { size: 10 } }, search: ['number', 'client'], facets: [{ field: 'status', as: 'tabs' }, { field: 'client' }], create: { fields: [{ name: 'client' }, { name: 'email' }, { name: 'amount' }] }, bulk: [{ key: 'paid', label: { en: 'Mark as paid', fr: 'Marquer payées' }, set: { status: 'paid' } }], menu: [{ key: 'remove', label: { en: 'Delete', fr: 'Supprimer' }, remove: true, when: "record.status === 'draft'", confirm: { en: 'Delete {number}?', fr: 'Supprimer {number} ?' } }], open: 'sheet', record: { facts: [{ field: 'client' }, { field: 'email' }, { field: 'amount' }, { field: 'date' }], history: true } }]} />
+
+`spec` est la description d’[une liste](../../guides/lists/) : son modèle, ses colonnes, son ordre. Le reste est ce qu’une page ajoute autour.
+
+## Chercher et filtrer
+
+`search` nomme les champs où porte la recherche. `facets` nomme ceux sur lesquels on filtre : un choix, ou des onglets avec `"as": "tabs"`. Leurs valeurs viennent du modèle, ou de `options`.
+
+Avec `"address": true`, la recherche, la page et l’enregistrement ouvert restent dans l’adresse : on peut recharger, revenir en arrière, ou envoyer le lien.
+
+## Créer
+
+| `create` | Ce que fait le bouton |
+|---|---|
+| `{ "fields": [...] }` | Ouvre une fenêtre avec ces champs |
+| `{ "to": "/orders/new" }` | Ouvre la page d’une création plus longue |
+
+Le bouton n’est là que pour qui a le droit de créer.
+
+## Ouvrir un enregistrement
+
+| `open` | Où il se montre |
+|---|---|
+| `split` | À côté de la liste ; seul, sur un téléphone |
+| `sheet` | Dans un panneau au-dessus de la page |
+| `window` | Dans une fenêtre |
+| `page` | Sur sa propre page, à l’adresse `to` : `/orders/{id}` |
+
+`record` dit ce qu’il montre : les mêmes parties qu’[une page d’enregistrement](../record/).
+
+## Agir sur un, ou sur plusieurs
+
+`menu` est le menu de chaque ligne. `bulk` ajoute une case à cocher, et ce qu’on peut faire de tout ce qui est coché, sur toutes les pages de la liste si la personne le demande. [Les actions](../json/#les-actions) s’écrivent partout de la même façon.
+
+## D’où viennent les enregistrements
+
+| Propriété | Quand |
+|---|---|
+| rien | La [source de données](../../guides/data-source/) de votre application répond, pour le modèle de `spec` |
+| `load(sought)` | Une fonction à vous : elle reçoit `search`, `filters`, `order`, `page`, `size` et répond `{ items, total }` |
+| `rows` | Vous les avez tous : la page les cherche, les trie et les découpe |
+
+`load` lit aussi les serveurs qui répondent page après page sans total : donnez alors `more` ou `next`.
+
+## Référence
+
+<KitReference name="list-page" />

@@ -10,7 +10,6 @@ import { defineCustomElement as defineVkDashboardBuilder } from '@streamline-pul
 import { defineCustomElement as defineVkForm } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-form.js';
 import { defineCustomElement as defineVkKanban } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-kanban.js';
 import { defineCustomElement as defineVkList } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-list.js';
-import { defineCustomElement as defineVkPage } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-page.js';
 
 
 
@@ -128,18 +127,6 @@ export const VkList: StencilVueComponent<JSX.VkList> = /*@__PURE__*/ defineConta
   'vkDensity',
   'vkExport',
   'vkFilter'
-]);
-
-
-export const VkPage: StencilVueComponent<JSX.VkPage> = /*@__PURE__*/ defineContainer<JSX.VkPage>('vk-page', defineVkPage, [
-  'spec',
-  'source',
-  'locale',
-  'titled',
-  'renderBlock',
-  'vkNavigate'
-], [
-  'vkNavigate'
 ]);
 
 

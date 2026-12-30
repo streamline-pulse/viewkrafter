@@ -23,14 +23,19 @@
 //! An error is what a browser refuses or leaves out; a warning, what it draws without what was
 //! meant; a note, what this check could not judge. A browser and this crate answer the same cases:
 //! `parity/templates.json` and `parity/kit.json`.
+//!
+//! Pages written in JSON are read with them, and what other parts of the application change of them:
+//! see [`Templates::add_page`] and [`Templates::add_page_changes`].
 
 mod conflicts;
-mod expressions;
+pub(crate) mod expressions;
 mod library;
 mod near;
-mod reading;
-mod store;
-mod tree;
+mod pages;
+pub(crate) mod reading;
+mod source;
+pub(crate) mod store;
+pub(crate) mod tree;
 mod xpath;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -39,10 +44,17 @@ use serde::Serialize;
 
 pub use conflicts::{Conflict, Kind};
 pub use library::{components, Component, Components};
+pub use source::{Piece, Source, Unreadable, Written};
 
+use pages::Pages;
 use reading::{is_foreign, Around, Fault, Read};
 use store::{owner_of, Reason, Run, Store, Unit};
 use tree::At;
+
+/// What is wrong in an expression, as a browser says it: `None` when it is one.
+pub fn check_expression(source: &str) -> Option<String> {
+    expressions::read(source).err()
+}
 
 /// What the check knows of the project besides its templates.
 #[derive(Debug, Clone)]
@@ -57,6 +69,8 @@ pub struct Settings {
     pub protections: BTreeMap<String, Protection>,
     /// The components of the project.
     pub components: Components,
+    /// The kinds of blocks the application draws itself in pages: `addBlockKinds`.
+    pub kinds: Vec<String>,
 }
 
 impl Default for Settings {
@@ -67,6 +81,7 @@ impl Default for Settings {
             rights: None,
             protections: BTreeMap::new(),
             components: Components::new(),
+            kinds: vec![],
         }
     }
 }
@@ -146,8 +161,12 @@ pub enum Code {
     GivenTwice,
     /// Two owners change the same thing.
     Conflict,
-    /// The templates of that owner were not given.
+    /// The templates of that owner, or that page, were not given.
     NotGiven,
+    /// The page does not hold: a property is missing, or is not what the format says.
+    BadPage,
+    /// No page has that name.
+    NoPage,
 }
 
 impl std::fmt::Display for Code {
@@ -204,7 +223,7 @@ pub struct Change {
     pub owner: String,
     pub template: String,
     pub files: Vec<String>,
-    /// How many `<xpath>` it has.
+    /// How many `<xpath>` it has; for a page, how many changes.
     pub count: usize,
     pub status: Status,
 }
@@ -223,9 +242,11 @@ pub enum Status {
 pub struct Report {
     /// How many templates were read, those of the kit left out.
     pub templates: usize,
+    /// How many pages written in JSON were read.
+    pub pages: usize,
     /// In the order of the files and of their lines.
     pub findings: Vec<Finding>,
-    /// What each owner changes of the templates of the others.
+    /// What each owner changes of the templates of the others, and of pages.
     pub changes: Vec<Change>,
     pub conflicts: Vec<Conflict>,
 }
@@ -241,8 +262,9 @@ impl Report {
 pub struct Templates {
     store: Store,
     settings: Settings,
-    /// The files of the kit come first.
+    /// The files of the kit and of the pages come first.
     kit: usize,
+    pages: Pages,
 }
 
 impl Templates {
@@ -251,26 +273,65 @@ impl Templates {
             store: Store::default(),
             settings,
             kit: 0,
+            pages: Pages::default(),
         }
     }
 
     /// With the components of `@streamline-pulse/viewkrafter-kit` and their templates. A component
     /// of the settings that has the tag of one of the kit takes its place.
-    pub fn with_kit(mut settings: Settings) -> Self {
-        let (mut known, templates) = library::kit(&settings.prefix);
-        known.append(&mut settings.components);
-        settings.components = known;
-        let mut out = Self::new(settings);
-        for xml in &templates {
-            out.store.add("kit", "viewkrafter-kit", xml);
+    pub fn with_kit(settings: Settings) -> Self {
+        let kit = library::kit(&settings.prefix);
+        Self::with(settings, [("kit", "viewkrafter-kit", kit)])
+    }
+
+    /// With the kit, the components of `@streamline-pulse/viewkrafter-pages`, and the views of
+    /// `viewkrafter-wc` that its templates may write.
+    pub fn with_pages(settings: Settings) -> Self {
+        let kit = library::kit(&settings.prefix);
+        let pages = library::pages(&settings.prefix);
+        let libraries = [
+            ("kit", "viewkrafter-kit", kit),
+            ("pages", "viewkrafter-pages", pages),
+        ];
+        Self::with(settings, libraries)
+    }
+
+    fn with<const N: usize>(
+        mut settings: Settings,
+        libraries: [(&str, &str, library::Shipped); N],
+    ) -> Self {
+        let mut all = Components::new();
+        let mut sources = vec![];
+        for (owner, file, (known, templates)) in libraries {
+            all.extend(known);
+            sources.extend(templates.into_iter().map(|xml| (owner, file, xml)));
         }
-        out.kit = templates.len();
+        all.append(&mut settings.components);
+        settings.components = all;
+        let mut out = Self::new(settings);
+        for (owner, file, xml) in &sources {
+            out.store.add(owner, file, xml);
+        }
+        out.kit = sources.len();
         out
     }
 
     /// Adds a file of `owner`: `addTemplates(owner, xml)`. `file` is only told in the findings.
     pub fn add(&mut self, owner: &str, file: &str, xml: &str) {
         self.store.add(owner, file, xml);
+    }
+
+    /// Adds a page written in JSON; its `name` is that of `addPage`. `owner` is whose file it is.
+    pub fn add_page(&mut self, owner: &str, file: &str, json: &str) {
+        let index = self.store.add_other(owner, file);
+        self.pages.add(owner, index, json, false);
+    }
+
+    /// Adds what `owner` changes of a page: `{ "page": "shop.orders", "changes": [...] }`, given to
+    /// `changePage(owner, page, changes)`. It applies whole or not at all.
+    pub fn add_page_changes(&mut self, owner: &str, file: &str, json: &str) {
+        let index = self.store.add_other(owner, file);
+        self.pages.add(owner, index, json, true);
     }
 
     /// The template `name` once every change is made, written one way: attributes by name, no
@@ -298,6 +359,7 @@ impl Templates {
             store: &self.store,
             settings: &self.settings,
             kit: self.kit,
+            pages: &self.pages,
             findings: vec![],
             out: BTreeSet::new(),
             aside: BTreeMap::new(),
@@ -310,6 +372,7 @@ struct Check<'s> {
     store: &'s Store,
     settings: &'s Settings,
     kit: usize,
+    pages: &'s Pages,
     findings: Vec<(At, Finding)>,
     /// What is left out because what it draws does not hold.
     out: BTreeSet<Unit>,
@@ -355,13 +418,20 @@ impl<'s> Check<'s> {
         let mut changes = self.changes();
         let conflicts = self.conflicts();
         self.protected();
+        let on_pages = self.pages();
         self.findings.sort_by_key(|(at, f)| (*at, f.level));
         let mut seen = BTreeSet::new();
         // What a template has wrong, its copies have too.
-        self.findings.retain(|(at, f)| seen.insert((*at, f.code)));
+        self.findings.retain(|(at, f)| {
+            // Two properties may be missing at the same place of a page.
+            let words = (f.code == Code::BadPage).then(|| f.message.clone());
+            seen.insert((*at, f.code, words))
+        });
         changes.retain(|c| owner_of(&c.template) != c.owner);
+        changes.extend(on_pages);
         Report {
             templates: store.names.iter().filter(|n| !self.of_the_kit(n)).count(),
+            pages: self.pages.count(),
             findings: self.findings.into_iter().map(|(_, f)| f).collect(),
             changes,
             conflicts,

@@ -1,0 +1,31 @@
+---
+title: "A page of steps"
+description: "A long request, one step at a time: checked as it goes, kept as a draft, read again before it is sent."
+---
+
+import PageExample from '../../../components/PageExample.astro'
+import KitReference from '../../../components/KitReference.astro'
+
+<PageExample height={34} blocks={[{ kind: 'steps', key: 'order', label: { en: 'New order', fr: 'Nouvelle commande' }, model: 'shop.order', summary: true, submit: { en: 'Take the order', fr: 'Prendre la commande' }, done: { en: 'Order taken', fr: 'Commande prise' }, steps: [{ key: 'who', label: { en: 'Client', fr: 'Client' }, fields: [{ name: 'client' }, { name: 'gift', label: { en: 'It is a gift', fr: 'C’est un cadeau' } }] }, { key: 'card', label: { en: 'Card', fr: 'Carte' }, when: 'values.gift', fields: [{ name: 'note', label: { en: 'What the card says', fr: 'Ce que dit la carte' }, required: true }] }, { key: 'what', label: { en: 'Amount', fr: 'Montant' }, fields: [{ name: 'amount' }, { name: 'date' }] }] }]} />
+
+Tick « It is a gift »: a step appears. Leave the client empty: the page does not go on, and leads to the field.
+
+## The steps
+
+Each step has a `key`, a `label` and `fields`. With `when`, it is there only while the condition holds: `values` is what was filled so far. A step may hold [blocks](../json/) too.
+
+What a hidden step holds is neither checked nor sent.
+
+## Send
+
+With a `model`, the last button creates a record through your data source, then opens `to`: `/orders/{id}`. Without one, your application receives what was filled, by `act`.
+
+When the server refuses a field, the page goes back to the step that holds it.
+
+## A draft
+
+`"draft": "new-order"` keeps what is filled in this tab of the browser, until it is sent. A secret or a file is never kept.
+
+## Reference
+
+<KitReference name="steps-page" />

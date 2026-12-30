@@ -1,15 +1,15 @@
 /** What a browser alone can say: contrasts, sizes, the real keyboard, what lies over what. */
 import type { Look, Tab } from './chrome.ts'
+import { Fail } from './drive.ts'
 
-export class Fail extends Error {}
 type Open = (query: string, look?: Look) => Promise<void>
 type Check = (tab: Tab, open: Open) => Promise<void>
 
-const same = (got: unknown, wanted: unknown, what: string) => {
+export const same = (got: unknown, wanted: unknown, what: string) => {
   const [a, b] = [JSON.stringify(got), JSON.stringify(wanted)]
   if (a !== b) throw new Fail(`${what}: ${a}, not ${b}`)
 }
-const yes = (got: unknown, what: string) => {
+export const yes = (got: unknown, what: string) => {
   if (!got) throw new Fail(what)
 }
 
@@ -18,19 +18,19 @@ interface Fault {
   what: string
   where: string[]
 }
-async function accessible(tab: Tab, when: string, within = 'body'): Promise<void> {
+export async function accessible(tab: Tab, when: string, within = 'body'): Promise<void> {
   const faults = await tab.run<Fault[]>(`page.faults(${JSON.stringify(within)})`)
   if (faults.length) throw new Fail(`${when}\n${faults.map((f) => `  ${f.rule}: ${f.what}\n${f.where.slice(0, 6).map((w) => `    ${w}`).join('\n')}`).join('\n')}`)
 }
-const inside = async (tab: Tab, when: string) => same(await tab.run('page.wide()'), [], `${when}, past the edge`)
+export const inside = async (tab: Tab, when: string) => same(await tab.run('page.wide()'), [], `${when}, past the edge`)
 
-const text = (tab: Tab, selector: string) => tab.run<string>(`document.querySelector(${JSON.stringify(selector)})?.textContent.replace(/\\s+/g, ' ').trim() ?? null`)
-const there = (tab: Tab, selector: string) => tab.run<boolean>(`Boolean(document.querySelector(${JSON.stringify(selector)}))`)
-const focus = (tab: Tab, selector: string) => tab.run(`document.querySelector(${JSON.stringify(selector)}).focus()`)
-const holds = (tab: Tab, selector: string) => tab.run<boolean>(`Boolean(document.querySelector(${JSON.stringify(selector)})?.contains(document.activeElement))`)
-const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+export const text = (tab: Tab, selector: string) => tab.run<string>(`document.querySelector(${JSON.stringify(selector)})?.textContent.replace(/\\s+/g, ' ').trim() ?? null`)
+export const there = (tab: Tab, selector: string) => tab.run<boolean>(`Boolean(document.querySelector(${JSON.stringify(selector)}))`)
+export const focus = (tab: Tab, selector: string) => tab.run(`document.querySelector(${JSON.stringify(selector)}).focus()`)
+export const holds = (tab: Tab, selector: string) => tab.run<boolean>(`Boolean(document.querySelector(${JSON.stringify(selector)})?.contains(document.activeElement))`)
+export const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
-const phone: Look = { width: 375, height: 760, phone: true }
+export const phone: Look = { width: 375, height: 760, phone: true }
 
 /** Every example, then those that open something, opened. */
 const reads = (lang: string, look: Look, theme: string): Check => async (tab, open) => {
@@ -252,7 +252,8 @@ export const checks: Record<string, Check> = {
       document.body.append(view)
       const read = () => page.drawn('vk-list, vk-list *', true)
       const both = read()
-      document.adoptedStyleSheets = []
+      // The theme stays: the views take it, by design. The rules of the components go.
+      document.adoptedStyleSheets = document.adoptedStyleSheets.slice(0, 1)
       const without = read()
       return both.flatMap((one, n) => (one === without[n] ? [] : [one + '\\n  → without the kit ' + without[n]]))
     })()`

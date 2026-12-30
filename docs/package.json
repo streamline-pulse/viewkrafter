@@ -14,6 +14,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.2.8",
     "@streamline-pulse/viewkrafter-core": "workspace:*",
     "@streamline-pulse/viewkrafter-kit": "workspace:*",
+    "@streamline-pulse/viewkrafter-pages": "workspace:*",
     "@streamline-pulse/viewkrafter-templates": "workspace:*",
     "@streamline-pulse/viewkrafter-wc": "workspace:*",
     "astro": "^7.1.3",

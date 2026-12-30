@@ -1,9 +1,17 @@
 #![doc = include_str!("../README.md")]
 
+#[cfg(feature = "documents")]
+pub mod documents;
+mod names;
+mod page;
 #[cfg(feature = "templates")]
 pub mod templates;
 mod validate;
 
+pub use page::{
+    apply_changes, changed_page, validate_page, ExpressionCheck, PageChangeError, PageOptions,
+    PagePart,
+};
 pub use validate::{spec_field_refs, validate_view, SUPPORTED_VERSION};
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]

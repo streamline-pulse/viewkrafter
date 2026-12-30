@@ -17,6 +17,7 @@ import {
   listQuery,
   matchesFacets,
   matchesSearch,
+  searchedQuery,
   nextOrder,
   rangeText,
   sameOrder,
@@ -225,9 +226,9 @@ export class VkList {
         });
         const counting = this.showTotal || this.pageSizes?.length ? this.countKey(meta.model) : undefined;
         const [result, counted] = await Promise.all([
-          source.query(query),
+          source.query(searchedQuery(query, source, this.searchable, this.search)),
           counting !== undefined && this.counted?.key !== counting
-            ? source.query(countQuery(meta.model, this.spec, filters)).then(countOf)
+            ? source.query(searchedQuery(countQuery(meta.model, this.spec, filters), source, this.searchable, this.search)).then(countOf)
             : Promise.resolve(this.counted?.total),
         ]);
         const total = result.total ?? counted;
@@ -246,18 +247,16 @@ export class VkList {
   }
 
   private countKey(model: string): string {
-    return JSON.stringify([model, this.spec?.filters ?? [], this.activeFilters() ?? []]);
+    return JSON.stringify([model, this.spec?.filters ?? [], this.activeFilters() ?? [], this.searchable, this.search.trim()]);
   }
 
   private size(): number {
     return this.chosenSize ?? this.pageSize ?? this.spec?.pagination?.size ?? this.pageSizes?.[0] ?? DEFAULT_PAGE_SIZE;
   }
 
-  /** The host's filters, then the search and the facets the person chose, for a data source. */
+  /** The host's filters, then the facets the person chose, for a data source. */
   private activeFilters(): QueryFilter[] | undefined {
     const own: QueryFilter[] = [];
-    const text = this.search.trim();
-    if (text && this.searchable?.length) own.push({ field: this.searchable[0], operator: 'contains', value: text });
     for (const [field, value] of Object.entries(this.chosen)) if (value !== '') own.push({ field, operator: 'eq', value });
     return own.length ? [...(this.filters ?? []), ...own] : this.filters;
   }
@@ -563,7 +562,11 @@ export class VkList {
           <tr>
             {checks && <th class="vk-narrow">{this.selectable === 'multiple' ? this.selectAll(keys) : null}</th>}
             {columns.map((c) => this.header(c))}
-            {menus && <th class="vk-narrow" aria-label={wordsFor(this.locale).actions} />}
+            {menus && (
+              <th class="vk-narrow">
+                <span class="vk-unseen">{wordsFor(this.locale).actions}</span>
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>

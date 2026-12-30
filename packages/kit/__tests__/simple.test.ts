@@ -154,16 +154,16 @@ describe('pager', () => {
 
 describe('search', () => {
   test('tells what is typed once the person stops, at once on Enter, and once', async () => {
-    const page = await show(`<form t-on-submit="() => state.sent = true"><vk-search value="state.q" delay="20" t-on-search="(ev) => heard(ev.detail)"/></form>`, { q: '', sent: false }, { heard: (q: string) => heard.push(q) })
+    const page = await show(`<form t-on-submit="() => state.sent = true"><vk-search value="state.q" delay="300" t-on-search="(ev) => heard(ev.detail)"/></form>`, { q: '', sent: false }, { heard: (q: string) => heard.push(q) })
     const field = find<HTMLInputElement>(page, 'input')
     await type(field, 'ch')
     await type(field, 'chain')
     expect(heard).toEqual([])
-    await later(30)
+    await later(360)
     expect(heard).toEqual(['chain'])
     await type(field, 'saddle')
     expect(await press('Enter', field)).toBe(false)
-    await later(30)
+    await later(360)
     expect(heard).toEqual(['chain', 'saddle'])
     // What browsers send by themselves stays inside.
     field.dispatchEvent(new Event('search', { bubbles: true }))

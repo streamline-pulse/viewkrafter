@@ -1,0 +1,214 @@
+{
+  "parts": {
+    "page": {
+      "name": "template",
+      "route": "route",
+      "label": "label",
+      "description": "label",
+      "needs": "text",
+      "actions": "list:action",
+      "blocks": "list:block!",
+      "aside": "list:block"
+    },
+    "block": {
+      "key": "key",
+      "label": "label",
+      "needs": "text",
+      "when": "expression"
+    },
+    "action": {
+      "key": "key!",
+      "label": "label!",
+      "icon": "text",
+      "tone": "one:primary|danger",
+      "needs": "text",
+      "when": "expression",
+      "blocked": "expression",
+      "why": "label",
+      "to": "address",
+      "set": "object",
+      "remove": "flag",
+      "confirm": "label",
+      "explain": "label",
+      "ask": "list:field",
+      "done": "label"
+    },
+    "field": {
+      "name": "text!",
+      "type": "text",
+      "label": "label",
+      "help": "label",
+      "required": "flag",
+      "readonly": "flag",
+      "sensitive": "flag",
+      "options": "options",
+      "when": "expression",
+      "tag": "tag"
+    },
+    "fact": {
+      "field": "text!",
+      "label": "label",
+      "format": "text",
+      "when": "expression"
+    },
+    "facet": {
+      "field": "text!",
+      "label": "label",
+      "options": "options",
+      "as": "one:tabs|select"
+    },
+    "tab": {
+      "key": "key!",
+      "label": "label!",
+      "needs": "text",
+      "when": "expression",
+      "count": "expression",
+      "blocks": "list:block!"
+    },
+    "step": {
+      "key": "key!",
+      "label": "label!",
+      "description": "label",
+      "when": "expression",
+      "fields": "list:field",
+      "blocks": "list:block"
+    },
+    "section": {
+      "key": "key!",
+      "label": "label!",
+      "description": "label",
+      "needs": "text",
+      "when": "expression",
+      "fields": "list:field!"
+    },
+    "creation": {
+      "label": "label",
+      "to": "address",
+      "fields": "list:field",
+      "done": "label"
+    },
+    "record": {
+      "title": "label",
+      "status": "text",
+      "facts": "list:fact",
+      "actions": "list:action",
+      "tabs": "list:tab",
+      "edit": "list:field",
+      "history": "flag",
+      "after": "list:block",
+      "before": "list:block",
+      "aside": "list:block"
+    }
+  },
+  "blocks": {
+    "text": {
+      "text": "label!"
+    },
+    "link": {
+      "to": "address!"
+    },
+    "element": {
+      "tag": "tag!",
+      "props": "props",
+      "bind": "bind"
+    },
+    "template": {
+      "template": "template!",
+      "props": "props",
+      "bind": "bind"
+    },
+    "list": {
+      "spec": "view:list!",
+      "search": "texts",
+      "facets": "list:facet",
+      "create": "part:creation",
+      "open": "one:page|split|sheet|window",
+      "to": "address",
+      "record": "part:record",
+      "actions": "list:action",
+      "menu": "list:action",
+      "bulk": "list:action",
+      "select": "one:none|single|multiple",
+      "layout": "one:table|grid",
+      "export": "flag",
+      "empty": "label",
+      "hint": "label",
+      "address": "flag",
+      "live": "text",
+      "after": "list:block",
+      "before": "list:block"
+    },
+    "kanban": {
+      "spec": "view:kanban!",
+      "to": "address"
+    },
+    "dashboard": {
+      "spec": "view:dashboard!",
+      "to": "address"
+    },
+    "form": {
+      "spec": "view:form!",
+      "of": "expression",
+      "to": "address",
+      "done": "label"
+    },
+    "record": {
+      "model": "text!",
+      "of": "expression",
+      "back": "address",
+      "address": "flag",
+      "live": "text",
+      "title": "label",
+      "status": "text",
+      "facts": "list:fact",
+      "actions": "list:action",
+      "tabs": "list:tab",
+      "edit": "list:field",
+      "history": "flag",
+      "after": "list:block",
+      "before": "list:block",
+      "aside": "list:block"
+    },
+    "steps": {
+      "model": "text",
+      "steps": "list:step!",
+      "summary": "flag",
+      "submit": "label",
+      "done": "label",
+      "to": "address",
+      "back": "address",
+      "draft": "text"
+    },
+    "settings": {
+      "model": "text!",
+      "of": "expression",
+      "sections": "list:section!"
+    },
+    "columns": {
+      "blocks": "list:block!"
+    },
+    "card": {
+      "description": "label",
+      "blocks": "list:block!"
+    },
+    "tabs": {
+      "tabs": "list:tab!"
+    },
+    "zone": {
+      "key": "key!",
+      "blocks": "list:block"
+    }
+  },
+  "names": {
+    "block": "key",
+    "action": "key",
+    "tab": "key",
+    "step": "key",
+    "section": "key",
+    "field": "name",
+    "fact": "field",
+    "facet": "field",
+    "column": "field",
+    "cell": "key"
+  }
+}

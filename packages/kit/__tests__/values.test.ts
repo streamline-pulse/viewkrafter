@@ -1,4 +1,5 @@
 /** How values are written, and what the browser remembers. */
+import documents from '../../../parity/documents.json'
 import { describe, expect, test } from 'bun:test'
 import {
   amountText, choiceOf, formatAgo, formatBytes, formatDate, formatMoment, formatMoney, formatNumber, formatSpan, fromMinor, grow, keepChoice, keepSize,
@@ -10,6 +11,8 @@ const plain = (text: string) => text.replace(/[\u00a0\u202f]/g, ' ')
 describe('money', () => {
   test('each currency has its own decimals', () => {
     expect(['XOF', 'xaf', 'GNF', 'EUR', 'TND', 'KWD', 'unknown'].map(scaleOf)).toEqual([0, 0, 0, 2, 3, 3, 2])
+    // A document writes the same amounts: the Rust engine reads these too.
+    for (const [code, scale] of Object.entries(documents.currencies)) expect([code, scaleOf(code)]).toEqual([code, scale])
   })
   test('what is typed is kept to the digit, or refused', () => {
     expect(['1 250,5', '1250.50', '1250,505', '', '-3', '1.'].map((text) => toMinor(text, 2))).toEqual([125050, 125050, null, 0, null, 100])

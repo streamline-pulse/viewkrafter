@@ -1,0 +1,15 @@
+{
+  "page": "shop.figures",
+  "changes": [
+    {
+      "add": "block",
+      "into": "beside",
+      "value": {
+        "kind": "card",
+        "key": "season",
+        "label": { "en": "Gift season", "fr": "La saison des cadeaux" },
+        "blocks": [{ "kind": "text", "text": { "en": "Paper and ribbons are in the second drawer.", "fr": "Le papier et les rubans sont dans le deuxième tiroir." } }]
+      }
+    }
+  ]
+}

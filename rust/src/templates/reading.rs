@@ -460,14 +460,7 @@ impl Reader<'_> {
             return;
         }
         // `pageSize` is written `page-size`: XML keeps the case, the component reads both.
-        let kebab: String = a
-            .name
-            .chars()
-            .flat_map(|c| match c.is_ascii_uppercase() {
-                true => vec!['-', c.to_ascii_lowercase()],
-                false => vec![c],
-            })
-            .collect();
+        let kebab = kebab(&a.name);
         if props.contains(&kebab) {
             return;
         }
@@ -504,6 +497,16 @@ impl Reader<'_> {
 }
 
 /// Whether what is written in a template of `name` was brought by another owner.
+/// `pageSize` as a template writes it: `page-size`.
+pub fn kebab(name: &str) -> String {
+    name.chars()
+        .flat_map(|c| match c.is_ascii_uppercase() {
+            true => vec!['-', c.to_ascii_lowercase()],
+            false => vec![c],
+        })
+        .collect()
+}
+
 pub fn is_foreign(by: &str, name: &str) -> bool {
     by != owner_of(name)
 }

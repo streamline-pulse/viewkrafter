@@ -1,0 +1,31 @@
+---
+title: "Une page de réglages"
+description: "Des réglages par section, enregistrés ensemble, avec l’origine de chaque valeur."
+---
+
+import PageExample from '../../../../components/PageExample.astro'
+import KitReference from '../../../../components/KitReference.astro'
+
+<PageExample height={34} blocks={[{ kind: 'settings', key: 'settings', label: { en: 'Settings', fr: 'Réglages' }, model: 'shop.settings', sections: [{ key: 'shop', label: { en: 'The shop', fr: 'La boutique' }, description: { en: 'What your clients read on their invoices.', fr: 'Ce que vos clients lisent sur leurs factures.' }, fields: [{ name: 'name' }, { name: 'email' }] }, { key: 'payment', label: { en: 'Payment', fr: 'Paiement' }, fields: [{ name: 'delay' }, { name: 'reminders' }] }] }]} />
+
+Changez quelque chose : une barre apparaît en bas, pour enregistrer ou annuler. Quitter la page sans avoir enregistré pose d’abord la question.
+
+## D’où vient une valeur
+
+Un réglage a souvent une valeur au-dessus de lui : celle du pays, du groupe, du logiciel. Écrivez la page comme un composant et répondez `origins` avec les valeurs :
+
+```ts
+const load = async () => ({
+  values: { name: 'La Réserve', delay: null },
+  origins: { delay: { from: { fr: 'le groupe' }, value: 30 } },
+  stored: ['apiKey'],
+})
+```
+
+Le champ montre la valeur du dessus et son origine. Une fois changée ici, un lien permet d’y revenir. Avec `locked: true`, elle ne se change pas.
+
+`stored` nomme les secrets déjà définis : la page le dit, et ne les reçoit jamais.
+
+## Référence
+
+<KitReference name="settings-page" />

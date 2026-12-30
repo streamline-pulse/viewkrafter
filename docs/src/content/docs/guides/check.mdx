@@ -1,5 +1,5 @@
 ---
-title: "Check your screens"
+title: "Check your screens and your documents"
 description: "viewkrafter check reads your templates without a browser and tells each mistake with its file and its line."
 ---
 
@@ -17,7 +17,7 @@ gifts/basket.xml:7:12: error[no_match]: gifts changes shop.Basket: nothing match
 2 errors, 1 warning (4 templates, 1 change)
 ```
 
-It reads each `.xml` file that holds templates in the current folder, or the files and folders you name.
+It reads each `.xml` file that holds templates in the current folder, or the files and folders you name. [Pages in JSON](../../pages/json/) are read too: a page in a file `*.page.json`, and [what others change of it](../../pages/changes/) in a file `*.changes.json`.
 
 | Level | What it means |
 |---|---|
@@ -68,15 +68,32 @@ Without settings, a file belongs to the owner its templates name, and rights are
 | `protect` | What must stay, as in `protect(owner, …)` |
 | `prefix` | What the names start with, `vk` when not said |
 | `hidingClasses` | The classes of your project that hide an element |
+| `kinds` | [Your own blocks](../../pages/json/#your-own-blocks), for the pages in JSON |
 | `kit` | `false` when the page does not use [the components of the kit](../../kit/) |
 
-The components of the kit are known already. To check against the exact version you use, give the description it comes with:
+The components of the kit, those of the pages and the views are known already. To check against the exact version you use, give the description it comes with:
 
 ```json
 { "components": "node_modules/@streamline-pulse/viewkrafter-kit/dist/reference.json" }
 ```
 
 With files or folders on the command line, the whole project is still read, and only what is wrong in them is told.
+
+## Your documents
+
+[Documents](../documents/) are found and checked at the same time: a file whose root is `<document>`, the parts it calls and the changes made to it. Name them when their folder should be read as documents whatever it holds:
+
+```json title="viewkrafter.json"
+{
+  "documents": { "shop": "documents/shop", "gifts": "plugins/gifts/documents" }
+}
+```
+
+```text
+shop/receipt.xml:9:13: error[bad_expression]: shop.receipt: in "amount(total)": amount is not a function of documents: number, currency, date…
+```
+
+`rights` says who may change whom, for documents as for screens. A value the data will not hold is not found here: the drawing tells it.
 
 ## What it finds
 
@@ -93,6 +110,8 @@ With files or folders on the command line, the whole project is still read, and 
 | `no_right` | The owner may not change that screen |
 | `protected`, `lacks` | A protected element would go, or is not always shown |
 | `unknown_component`, `unknown_property`, `unknown_event`, `unknown_slot` | A name no component has, with the closest one |
+| `bad_page` | A page in JSON is wrong: the message says where and why |
+| `no_page` | A change names a page that is not among the files |
 | `idle_word` | A `t-` word that does nothing |
 | `given_twice` | Two templates have the same name |
 | `conflict` | Two owners change the same thing |

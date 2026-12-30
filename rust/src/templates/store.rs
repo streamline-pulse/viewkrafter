@@ -22,7 +22,7 @@ pub struct Reason {
 }
 
 impl Reason {
-    fn new(code: Code, at: At, message: String) -> Self {
+    pub fn new(code: Code, at: At, message: String) -> Self {
         Self {
             code,
             message,
@@ -67,6 +67,8 @@ pub struct Store {
     pub arrivals: Vec<String>,
     /// The files not read to their end.
     pub refused: Vec<Reason>,
+    /// The files that hold no template: pages, and what changes them.
+    others: BTreeSet<usize>,
     /// Names given twice: where the first stood.
     pub again: Vec<(String, At, At)>,
 }
@@ -79,6 +81,14 @@ impl Store {
         if let Err(reason) = self.put(owner, index, xml) {
             self.refused.push(reason);
         }
+    }
+
+    /// Adds the name of a file that holds no template.
+    pub fn add_other(&mut self, owner: &str, file: &str) -> usize {
+        let index = self.files.len();
+        self.files.push((owner.to_string(), file.to_string()));
+        self.others.insert(index);
+        index
     }
 
     fn put(&mut self, owner: &str, file: usize, xml: &str) -> Result<(), Reason> {
@@ -139,9 +149,10 @@ impl Store {
         Ok(())
     }
 
-    /// The owners of whom something is known here.
+    /// The owners of whom templates are known here.
     pub fn knows(&self, owner: &str) -> bool {
-        self.files.iter().any(|(o, _)| o == owner)
+        let mut files = self.files.iter().enumerate();
+        files.any(|(i, (o, _))| o == owner && !self.others.contains(&i))
     }
 
     pub fn no_template(&self, name: &str, at: At) -> Reason {
@@ -617,7 +628,7 @@ pub fn changed_by(
     owner: &str,
     name: &str,
     element: &Element,
-    changes: &[Rc<Element>],
+    changes: &[impl AsRef<Element>],
 ) -> Result<(Element, Vec<Touch>), Reason> {
     let mut making = Making {
         root: element.clone(),
@@ -626,7 +637,7 @@ pub fn changed_by(
         touches: vec![],
     };
     for change in changes {
-        for operation in change.elements() {
+        for operation in change.as_ref().elements() {
             if operation.tag != "xpath" {
                 let what = format!(" with <{}>: use <xpath>", operation.tag);
                 return Err(making.wrong(operation.at, &what));
@@ -855,7 +866,7 @@ impl Making<'_> {
 }
 
 /// What every browser takes as the name of an attribute.
-fn is_attribute_name(name: &str) -> bool {
+pub fn is_attribute_name(name: &str) -> bool {
     let part = |p: &str| {
         p.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
             && p.chars()

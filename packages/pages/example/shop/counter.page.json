@@ -1,0 +1,41 @@
+{
+  "v": 1,
+  "name": "shop.counter",
+  "route": "/counter",
+  "label": { "en": "Counter", "fr": "Comptoir" },
+  "description": { "en": "Take an order: the figures follow, and its receipt is ready.", "fr": "Prenez une commande : les chiffres suivent, et son reçu est prêt." },
+  "blocks": [
+    {
+      "kind": "dashboard",
+      "key": "figures",
+      "spec": {
+        "model": "shop.order",
+        "grid": { "cols": 12 },
+        "cells": [
+          { "kind": "count", "label": { "en": "Orders", "fr": "Commandes" }, "x": 0, "y": 0, "w": 4, "h": 2 },
+          { "kind": "sum", "field": "amount", "format": "money", "currency": "XOF", "label": { "en": "Total", "fr": "Total" }, "x": 4, "y": 0, "w": 8, "h": 2 }
+        ]
+      }
+    },
+    {
+      "kind": "columns",
+      "key": "sale",
+      "blocks": [
+        {
+          "kind": "card",
+          "key": "new",
+          "label": { "en": "New order", "fr": "Nouvelle commande" },
+          "blocks": [
+            {
+              "kind": "form",
+              "key": "order",
+              "spec": { "model": "shop.order", "layout": [{ "field": "client" }, { "field": "email" }, { "field": "amount" }, { "field": "gift" }] },
+              "done": { "en": "The order is taken", "fr": "La commande est prise" }
+            }
+          ]
+        },
+        { "kind": "receipt", "key": "receipt", "document": "shop.receipt" }
+      ]
+    }
+  ]
+}

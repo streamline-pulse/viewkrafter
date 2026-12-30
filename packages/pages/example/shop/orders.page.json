@@ -1,0 +1,97 @@
+{
+  "v": 1,
+  "name": "shop.orders",
+  "route": "/orders",
+  "blocks": [
+    {
+      "kind": "list",
+      "key": "orders",
+      "label": { "en": "Orders", "fr": "Commandes" },
+      "address": true,
+      "spec": {
+        "model": "shop.order",
+        "columns": [
+          { "field": "number" },
+          { "field": "client" },
+          { "field": "status" },
+          { "field": "amount" },
+          { "field": "date" }
+        ],
+        "default_order": [{ "field": "number", "dir": "desc" }],
+        "pagination": { "size": 20 }
+      },
+      "search": ["number", "client"],
+      "facets": [{ "field": "status", "as": "tabs" }, { "field": "client" }],
+      "create": { "to": "/orders/new", "label": { "en": "New order", "fr": "Nouvelle commande" } },
+      "open": "split",
+      "export": true,
+      "bulk": [
+        {
+          "key": "paid",
+          "label": { "en": "Mark as paid", "fr": "Marquer payées" },
+          "set": { "status": "paid" },
+          "confirm": { "en": "Mark these orders as paid?", "fr": "Marquer ces commandes comme payées ?" },
+          "done": { "en": "Orders marked as paid", "fr": "Commandes marquées payées" }
+        }
+      ],
+      "menu": [
+        {
+          "key": "remove",
+          "label": { "en": "Delete", "fr": "Supprimer" },
+          "icon": "trash-2",
+          "tone": "danger",
+          "remove": true,
+          "when": "record.status === 'draft'",
+          "confirm": { "en": "Delete order {number}?", "fr": "Supprimer la commande {number} ?" },
+          "done": { "en": "Order deleted", "fr": "Commande supprimée" }
+        }
+      ],
+      "empty": { "en": "No order yet", "fr": "Aucune commande pour l’instant" },
+      "hint": { "en": "The first one you take will be here.", "fr": "La première que vous prendrez sera ici." },
+      "record": {
+        "title": { "en": "{number}", "fr": "{number}" },
+        "status": "status",
+        "facts": [{ "field": "client" }, { "field": "email" }, { "field": "amount" }, { "field": "date" }, { "field": "note" }],
+        "edit": [{ "name": "client" }, { "name": "email" }, { "name": "amount" }, { "name": "date" }, { "name": "note" }],
+        "history": true,
+        "actions": [
+          {
+            "key": "send",
+            "label": { "en": "Send", "fr": "Envoyer" },
+            "tone": "primary",
+            "set": { "status": "sent" },
+            "when": "record.status === 'draft'",
+            "blocked": "!record.email",
+            "why": { "en": "The client has no e-mail address.", "fr": "Le client n’a pas d’adresse e-mail." },
+            "done": { "en": "{number} is sent", "fr": "{number} est envoyée" }
+          },
+          {
+            "key": "pay",
+            "label": { "en": "Mark as paid", "fr": "Marquer payée" },
+            "tone": "primary",
+            "set": { "status": "paid" },
+            "when": "record.status === 'sent'",
+            "done": { "en": "{number} is paid", "fr": "{number} est payée" }
+          },
+          {
+            "key": "cancel",
+            "label": { "en": "Cancel", "fr": "Annuler" },
+            "tone": "danger",
+            "set": { "status": "cancelled" },
+            "when": "record.status === 'sent'",
+            "confirm": { "en": "Cancel {number}?", "fr": "Annuler {number} ?" },
+            "explain": { "en": "The client is told, with your reason.", "fr": "Le client est prévenu, avec votre raison." },
+            "ask": [{ "name": "note", "type": "longtext", "label": { "en": "Reason", "fr": "Raison" }, "required": true }]
+          }
+        ],
+        "tabs": [
+          {
+            "key": "lines",
+            "label": { "en": "Goods", "fr": "Articles" },
+            "blocks": [{ "kind": "template", "template": "shop.Lines", "bind": { "order": "record.id" } }]
+          }
+        ]
+      }
+    }
+  ]
+}

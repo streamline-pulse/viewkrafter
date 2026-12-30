@@ -49,7 +49,7 @@ list.columnMenu = true
 list.pageSizes = [10, 20, 50]
 ```
 
-`facets` adds a list of values per field. Through a data source, the search looks in the first field of `searchable`. `vkFilter` and `vkSort` tell you what was chosen.
+`facets` adds a list of values per field. Through a data source, the search looks in every field of `searchable` when the source [can search](../data-source/#search-in-several-fields), else in the first. `vkFilter` and `vkSort` tell you what was chosen.
 
 ## Select records
 

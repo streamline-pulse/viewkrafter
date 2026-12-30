@@ -1,4 +1,4 @@
-//! The command, on the project of `tests/project`.
+//! The command, on the projects of `tests/project` and `tests/pages`.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -169,6 +169,138 @@ fn without_settings_a_file_belongs_to_the_owner_it_names() {
 }
 
 #[test]
+fn pages_written_in_json_are_checked_with_what_changes_them() {
+    let folder = project().with_file_name("pages");
+    let said = run(&folder, &["check"]);
+    let wanted = "\
+shop/broken.page.json:4:5: error[bad_file]: shop: expected `,` or `]`
+shop/card.xml:2:57: warning[unknown_property]: shop.Card: <vk-list-page> has no property serch; the closest is search
+shop/card.xml:3:30: warning[unknown_property]: shop.Card: <vk-list> has no property max-colums; the closest is max-columns
+shop/orders.page.json:9:7: warning[unknown_property]: shop.orders: list has no property serach; the closest is search
+shop/orders.page.json:10:19: error[bad_page]: shop.orders: blocks[0].actions[0].label: `label` is required
+shop/orders.page.json:12:39: error[no_template]: shop.orders: no template shop.Crad; the closest is shop.Card
+shop/orders.page.json:13:84: warning[unknown_property]: shop.orders: <shop-map> has no property place
+shop/orders.page.json:13:93: error[bad_expression]: shop.orders: blocks[2].bind.place: unexpected end of params.place +
+shop/orders.page.json:14:15: error[bad_page]: shop.orders: blocks[3].kind: unknown kind of block: traking; the closest is tracking
+gifts/cards.changes.json:5:34: error[no_match]: gifts changes shop.clients: no column twn; the closest is town
+gifts/town.changes.json:2:11: error[no_page]: gifts changes shop.client: no such page; the closest is shop.clients
+stock/clients.changes.json:1:11: error[no_right]: stock may not change shop.clients: it has no right over shop
+8 errors, 4 warnings (1 template, 2 pages, 3 changes)
+";
+    assert_eq!(said.out, wanted);
+    assert_eq!((said.code, said.err.as_str()), (1, ""));
+}
+
+#[test]
+fn the_example_of_the_pages_has_nothing_wrong() {
+    let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../packages/pages/example");
+    // The published crate comes without it.
+    if !example.exists() {
+        return;
+    }
+    let said = run(&example, &["check"]);
+    assert_eq!((said.code, said.err.as_str()), (0, ""), "{}", said.out);
+    assert!(
+        said.out.contains("4 templates, 6 pages, 2 changes"),
+        "{}",
+        said.out
+    );
+}
+
+#[test]
+fn screens_pages_and_documents_of_one_folder_are_told_apart() {
+    let folder = Folder::new(
+        "all-three",
+        &[
+            (
+                "shop/screens.xml",
+                r#"<templates><t t-name="shop.Home"><p t-esc="a b"/></t></templates>"#,
+            ),
+            (
+                "shop/home.page.json",
+                r#"{ "name": "shop.home", "blocks": [{ "kind": "txt", "key": "z" }] }"#,
+            ),
+            (
+                "shop/receipt.xml",
+                r#"<document><t t-call="shop.frame"><p t-out="amount(total)"/></t></document>"#,
+            ),
+            (
+                "shop/news.page.json",
+                r#"{ "name": "shop.news", "blocks": [{ "kind": "zone", "key": "z" }] }"#,
+            ),
+            ("shop/frame.xml", r#"<t><html><body t-out="0"/></html></t>"#),
+            (
+                "gifts/receipt.xml",
+                r#"<t t-inherit="shop.receipt"><xpath expr="//absent" position="after"><p/></xpath></t>"#,
+            ),
+            (
+                "gifts/news.changes.json",
+                r#"{ "page": "shop.news", "changes": [{ "remove": "block", "key": "zz" }] }"#,
+            ),
+        ],
+    );
+    let said = run(&folder.0, &["check"]);
+    let with = |file: &str| said.out.lines().filter(|l| l.starts_with(file)).count();
+    for file in [
+        "shop/screens.xml",
+        "shop/home.page.json",
+        "shop/receipt.xml",
+        "gifts/receipt.xml",
+        "gifts/news.changes.json",
+    ] {
+        assert_eq!(with(file), 1, "{file} in {}", said.out);
+    }
+    for file in ["shop/frame.xml", "shop/news.page.json"] {
+        assert_eq!(with(file), 0, "{file} in {}", said.out);
+    }
+    assert_eq!(said.code, 1);
+}
+
+#[test]
+fn a_page_belongs_to_the_owner_it_names_and_may_be_changed_twice() {
+    let folder = Folder::new(
+        "own-pages",
+        &[
+            (
+                "shop/a.page.json",
+                r#"{ "name": "shop.a", "blocks": [{ "kind": "zone", "key": "z" }] }"#,
+            ),
+            (
+                "gifts/a.changes.json",
+                r#"{ "page": "shop.a", "changes": [{ "add": "block", "into": "z", "value": { "kind": "text", "key": "t", "text": { "en": "Hi" } } }] }"#,
+            ),
+            (
+                "stock/a.changes.json",
+                r#"{ "page": "shop.a", "changes": [{ "remove": "block", "key": "t" }] }"#,
+            ),
+            (
+                "stock/b.changes.json",
+                r#"{ "page": "other.b", "changes": [] }"#,
+            ),
+        ],
+    );
+    let said = run(&folder.0, &["check"]);
+    assert_eq!(
+        said.out,
+        "stock/b.changes.json:1:11: note[not_given]: other.b: not checked: that page is not here\n1 note (0 templates, 1 page, 3 changes)\n"
+    );
+    let said = run(&folder.0, &["check", "--json"]);
+    let report: serde_json::Value = serde_json::from_str(&said.out).expect("json");
+    let changes = report["changes"].as_array().expect("changes").iter();
+    let told: Vec<_> = changes
+        .map(|c| (c["owner"].as_str(), c["status"].as_str()))
+        .collect();
+    assert_eq!(
+        told,
+        [
+            (Some("gifts"), Some("applies")),
+            (Some("stock"), Some("applies")),
+            (Some("stock"), Some("waiting"))
+        ]
+    );
+}
+
+#[test]
 fn a_warning_fails_when_it_is_asked_to() {
     let folder = Folder::new(
         "strict",
@@ -230,7 +362,7 @@ fn what_cannot_be_checked_is_no_success() {
         (&["verify"], "unknown command verify"),
         (&["check", "--all"], "unknown option --all"),
         (&["check", "--config"], "--config needs a file"),
-        (&["check"], "no template here"),
+        (&["check"], "nothing to check here"),
         (
             &["check", "--config", "unknown.json"],
             "unknown field `owner`",
@@ -240,7 +372,10 @@ fn what_cannot_be_checked_is_no_success() {
             "Vk cannot start the name of an element",
         ),
         (&["check", "--config", "nowhere.json"], "shop: "),
-        (&["check", "--config", "component.json"], "no template here"),
+        (
+            &["check", "--config", "component.json"],
+            "nothing to check here",
+        ),
     ];
     for (args, why) in fails {
         let said = run(&folder.0, args);
@@ -253,4 +388,64 @@ fn what_cannot_be_checked_is_no_success() {
     assert_eq!(run(&folder.0, &["check", "--help"]).code, 0);
     let version = format!("viewkrafter {}\n", env!("CARGO_PKG_VERSION"));
     assert_eq!(run(&folder.0, &["--version"]).out, version);
+}
+
+#[test]
+fn documents_are_checked_beside_the_pages() {
+    let folder = Folder::new(
+        "documents",
+        &[
+            ("shop/basket.xml", r#"<t t-name="shop.Basket"><p/></t>"#),
+            (
+                "shop/receipt.xml",
+                "<document pagee=\"A5\">\n  <t t-call=\"shop.frame\"><p t-out=\"fetch(x)\"/></t>\n</document>",
+            ),
+            ("shop/frame.xml", r#"<t><main t-out="0"/><p t-iff="x"/></t>"#),
+            ("shop/other.xml", r#"<t><p t-iff="x"/></t>"#),
+            (
+                "gifts/receipt.xml",
+                r#"<t t-inherit="shop.receipt"><xpath expr="//main"/></t>"#,
+            ),
+            (
+                "viewkrafter.json",
+                r#"{ "documents": { "shop": ["shop/receipt.xml", "shop/frame.xml"] }, "rights": {} }"#,
+            ),
+        ],
+    );
+    let found = "\
+shop/frame.xml:1:24: error[idle_word]: shop.frame: t-iff is no directive of documents; the closest is t-if
+shop/receipt.xml:1:11: error[bad_template]: shop.receipt: <document> takes no attribute pagee
+shop/receipt.xml:2:29: error[bad_expression]: shop.receipt: in \"fetch(x)\": fetch is not a function of documents: ";
+    std::fs::rename(
+        folder.0.join("viewkrafter.json"),
+        folder.0.join("other.json"),
+    )
+    .unwrap();
+    let said = run(&folder.0, &["check"]);
+    let first = "gifts/receipt.xml:1:36: error[no_match]: gifts changes shop.receipt: nothing matches //main\n";
+    assert!(
+        said.out.starts_with(&format!("{first}{found}")),
+        "{}",
+        said.out
+    );
+    assert!(
+        said.out.ends_with("4 errors (3 templates, 1 change)\n"),
+        "{}",
+        said.out
+    );
+    assert_eq!(said.code, 1);
+    // What the settings list is read alone.
+    let said = run(&folder.0, &["check", "--config", "other.json"]);
+    assert!(
+        found.lines().all(|line| said.out.contains(line)),
+        "{}",
+        said.out
+    );
+    assert!(
+        said.out.ends_with("3 errors (2 templates, 0 changes)\n"),
+        "{}",
+        said.out
+    );
+    let said = run(&folder.0, &["check", "shop/basket.xml"]);
+    assert_eq!(said.out, "nothing wrong (1 template, 0 changes)\n");
 }

@@ -87,8 +87,13 @@ export function toRaw<T>(value: T): T {
 /** Runs `read` with `observer` subscribed to what it reads, and only to that. */
 export function observe<T>(observer: Observer, read: () => T): T {
   forget(observer)
+  return follow(observer, read)
+}
+
+/** Runs `read` with `observer` subscribed to what it reads too, beside what it follows already. */
+export function follow<T>(observer: Observer | undefined, read: () => T): T {
   const previous = current
-  current = observer
+  current = observer ?? current
   try {
     return read()
   } finally {

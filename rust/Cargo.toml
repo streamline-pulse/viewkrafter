@@ -3,8 +3,8 @@ name = "viewkrafter"
 version = "0.5.0"
 edition = "2021"
 license = "MIT"
-description = "Validation of ViewKrafter view specs on the server, and the check of screens written as templates"
-rust-version = "1.87"
+description = "Validation of ViewKrafter views and pages on the server, documents written as templates, and the check of a whole project"
+rust-version = "1.88"
 readme = "README.md"
 repository = "https://github.com/streamline-pulse/viewkrafter"
 homepage = "https://github.com/streamline-pulse/viewkrafter/tree/main/rust#readme"
@@ -15,12 +15,16 @@ categories = ["web-programming", "parser-implementations"]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 roxmltree = { version = "0.21", optional = true }
+qrcode = { version = "0.14", default-features = false, features = ["svg"], optional = true }
+time = { version = "0.3", features = ["formatting", "macros", "parsing"], optional = true }
 
 [features]
 # The check of screens written as templates: `viewkrafter::templates`.
 templates = ["dep:roxmltree"]
+# Documents written as templates, drawn as HTML: `viewkrafter::documents`.
+documents = ["templates", "dep:qrcode", "dep:time"]
 # The command `viewkrafter check`.
-cli = ["templates"]
+cli = ["documents"]
 
 [[bin]]
 name = "viewkrafter"
@@ -29,11 +33,15 @@ required-features = ["cli"]
 
 [[test]]
 name = "templates"
-required-features = ["templates"]
+required-features = ["documents"]
+
+[[test]]
+name = "documents"
+required-features = ["documents"]
 
 [[test]]
 name = "check"
 required-features = ["cli"]
 
 [package.metadata.docs.rs]
-features = ["templates"]
+features = ["documents"]

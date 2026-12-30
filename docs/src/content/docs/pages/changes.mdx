@@ -1,0 +1,80 @@
+---
+title: "Change a page of another"
+description: "One part of the application adds to the page of another, by names, without touching its file."
+---
+
+import PageExample from '../../../components/PageExample.astro'
+
+A shop has a page for its orders. Another feature, the gifts, wants one more column and a button. It writes only its **changes**:
+
+<PageExample height={30} blocks={[{ kind: 'list', key: 'orders', label: { en: 'Orders', fr: 'Commandes' }, spec: { model: 'shop.order', columns: [{ field: 'number' }, { field: 'client' }, { field: 'amount' }], pagination: { size: 5 } }, actions: [{ key: 'print', label: { en: 'Print', fr: 'Imprimer' } }] }]} changes={[{ add: 'column', into: 'orders', after: 'client', value: { field: 'gift' } }, { add: 'action', into: 'orders', before: 'print', value: { key: 'ribbon', label: { en: 'Order ribbon', fr: 'Commander du ruban' }, to: '/gifts/ribbon' } }, { set: 'action', key: 'print', value: { tone: 'primary' } }]} />
+
+The list is that of the shop. The column « Wrapped as a gift » and the button of the ribbon come from the gifts. The next version of the page will keep them.
+
+## Write the changes
+
+Each change names the kind of part, then its place:
+
+| Change | What it does |
+|---|---|
+| `{ "add": "column", "after": "client", "value": { ... } }` | Adds a part |
+| `{ "remove": "action", "key": "print" }` | Takes one away |
+| `{ "move": "tab", "key": "lines", "before": "history" }` | Moves one |
+| `{ "set": "action", "key": "print", "value": { "tone": "primary" } }` | Changes some of its properties; `null` takes one away |
+
+A part is a `block`, `action`, `tab`, `step`, `section`, `field`, `fact`, `facet`, `column` or `cell`.
+
+| Place | What it means |
+|---|---|
+| `before`, `after` | Beside the part of that name |
+| `into` | In the block, the tab, the step or the section of that name, at the end |
+| `place` | Which of its lists, when it has several: `aside`, `menu` |
+
+When two parts have the same name, `into` says which one is meant.
+
+## Make them
+
+```ts
+import { changePage } from '@streamline-pulse/viewkrafter-pages'
+
+changePage('gifts', 'shop.orders', changes)
+```
+
+Or in a file that `viewkrafter check` reads:
+
+```json title="gifts/orders.changes.json"
+{
+  "page": "shop.orders",
+  "changes": [{ "add": "fact", "after": "amount", "value": { "field": "gift" } }]
+}
+```
+
+As for templates, [say who may change whom](../../guides/changes/#who-may-change-what).
+
+## Leave a place for others
+
+A `zone` is an empty place with a name. It shows nothing until someone fills it:
+
+```json
+{ "kind": "zone", "key": "beside" }
+```
+
+```json
+{ "add": "block", "into": "beside", "value": { "kind": "text", "text": { "en": "Paper is in the second drawer." } } }
+```
+
+Give a `key` to each block others may look for: a name is a promise.
+
+## A change never breaks a page
+
+The changes of one owner apply whole or not at all. When a name is no longer there, or the page would no longer be valid, they are **set aside**: the page is drawn without them, those of the others stay, and `onSetAside` tells your application, with the closest name.
+
+## In a template that names a block
+
+A page written as a template can be changed the same way: give a name to the component.
+
+```xml
+<vk-list-page name="'shop.clients'" spec="spec"/>
+```
+
+`changePage('gifts', 'shop.clients', changes)` then changes its columns, its actions, its filters.

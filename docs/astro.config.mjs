@@ -38,8 +38,12 @@ export default defineConfig({
             { slug: 'guides/dashboards' },
             { slug: 'guides/dashboard-builder' },
             { slug: 'guides/forms' },
-            { slug: 'guides/pages' },
           ],
+        },
+        {
+          label: 'Pages',
+          translations: { fr: 'Les pages' },
+          items: [{ slug: 'guides/pages' }, { slug: 'pages/list' }, { slug: 'pages/record' }, { slug: 'pages/steps' }, { slug: 'pages/settings' }, { slug: 'pages/json' }, { slug: 'pages/changes' }],
         },
         {
           label: 'Components',
@@ -81,6 +85,11 @@ export default defineConfig({
           label: 'Your screens',
           translations: { fr: 'Vos écrans' },
           items: [{ slug: 'guides/templates' }, { slug: 'guides/changes' }, { slug: 'guides/check' }],
+        },
+        {
+          label: 'Your documents',
+          translations: { fr: 'Vos documents' },
+          items: [{ slug: 'guides/documents' }, { slug: 'guides/document-language' }, { slug: 'guides/document-preview' }],
         },
         {
           label: 'Going further',

@@ -1,0 +1,120 @@
+---
+title: "A page in JSON"
+description: "Every block a page may hold, how actions and fields are written, and how a page is checked."
+---
+
+import PageExample from '../../../components/PageExample.astro'
+
+A page is a list of blocks. It is stored, sent and changed as data: by a server, by an editor, by another part of the application.
+
+```json title="shop/figures.page.json"
+{
+  "v": 1,
+  "name": "shop.figures",
+  "route": "/figures",
+  "label": { "en": "Figures", "fr": "Chiffres" },
+  "blocks": []
+}
+```
+
+<PageExample blocks={[{ kind: 'columns', blocks: [{ kind: 'card', key: 'help', label: { en: 'Reading these figures', fr: 'Lire ces chiffres' }, blocks: [{ kind: 'text', text: { en: 'A cancelled order still counts.', fr: 'Une commande annulée compte encore.' } }, { kind: 'link', to: '/orders', label: { en: 'See the orders', fr: 'Voir les commandes' } }] }, { kind: 'dashboard', spec: { model: 'shop.order', cells: [{ kind: 'count', label: { en: 'Orders', fr: 'Commandes' }, x: 0, y: 0, w: 12, h: 2 }] } }] }]} />
+
+## The blocks
+
+| `kind` | What it shows |
+|---|---|
+| `list`, `record`, `steps`, `settings` | [A whole page](../../guides/pages/), or a part of one |
+| `kanban`, `dashboard`, `form` | A view, by its `spec`: [kanbans](../../guides/kanbans/), [dashboards](../../guides/dashboards/), [record forms](../../guides/forms/) |
+| `text` | Its `text`, in the language of the person |
+| `link` | A link to `to`, with its `label` |
+| `card` | A frame with a title, around other `blocks` |
+| `columns` | `blocks` side by side, one under the other on a small screen |
+| `tabs` | `tabs`, each with its `blocks` |
+| `zone` | An empty place others [fill](../changes/) |
+| `template` | [A template](../../guides/templates/) of your application, by its name |
+| `element` | Any custom element, by its `tag` |
+
+Every block may say `key`, its name in the page; `needs`, the right it asks for; and `when`, the condition it shows under.
+
+A page made of one list, one record, one page of steps or of settings fills the window, and only its long parts scroll. Another page scrolls under its title.
+
+## A template in a page
+
+`props` gives values, `bind` gives expressions, read again each time something changes:
+
+```json
+{ "kind": "template", "template": "shop.Lines", "props": { "compact": true }, "bind": { "order": "record.id" } }
+```
+
+Expressions are those of [the templates](../../guides/templates/). They read `params`, which your application gives the page, `record` in a record, `values` in steps, and `can('right')`.
+
+## Actions
+
+`actions`, `menu` and `bulk` hold actions, written alike:
+
+```json
+{
+  "key": "cancel",
+  "label": { "en": "Cancel" },
+  "tone": "danger",
+  "needs": "order:cancel",
+  "when": "record.status === 'sent'",
+  "set": { "status": "cancelled" },
+  "confirm": { "en": "Cancel {number}?" },
+  "ask": [{ "name": "reason", "type": "longtext", "label": { "en": "Reason" }, "required": true }],
+  "done": { "en": "{number} is cancelled" }
+}
+```
+
+| Member | What it says |
+|---|---|
+| `to` | Opens a page: `/orders/{id}/invoice` |
+| `set` | Gives these values to the record |
+| `remove` | Deletes the record, after a question |
+| `confirm`, `explain` | Asked before: the question, then what it does |
+| `ask` | The fields a window asks for before |
+| `blocked`, `why` | A condition that stops it, and the reason shown |
+| `done` | What is said once it is done |
+
+An action with none of `to`, `set` and `remove` goes to your application, through `act(action, asked)`. `asked` holds the record, or the keys ticked, and what was filled.
+
+## Fields
+
+`edit`, `create.fields`, `ask`, the steps and the sections hold fields. What the model knows of a field is taken from it: give its `name` alone.
+
+| Member | What it says |
+|---|---|
+| `type` | `text`, `longtext`, `integer`, `number`, `money`, `date`, `datetime`, `email`, `enum`, `boolean`, `file`… |
+| `label`, `help` | Its name, and a sentence under it |
+| `required`, `readonly`, `sensitive` | It must be filled; it is only read; it is a secret |
+| `options` | The choices |
+| `when` | The condition it shows under |
+| `tag` | Your own element, which takes `value` and `field`, and sends `change` |
+
+For long forms, with rules of their own, use a `form` block: [FormKrafter](../../guides/forms/) draws it.
+
+## Your own blocks
+
+```ts
+import { addBlockKinds } from '@streamline-pulse/viewkrafter-pages'
+
+addBlockKinds({ tracking: { tag: 'order-tracking' } })
+```
+
+`{ "kind": "tracking" }` is now a block like the others. A kind nobody declared is refused.
+
+A [document](../../guides/documents/) comes into a page this way: the element calls `library.draw`, then `show`. The [counter of the example](https://github.com/streamline-pulse/viewkrafter/tree/main/packages/pages/example/counter.ts) puts one beside a dashboard and a form.
+
+## What one block saves, the others show
+
+When a form, a list, a record or a kanban saves something, the other blocks of the page read their records again. An element of yours follows them if it has a `reload` method.
+
+For what happens elsewhere, on the server or on another screen, give `live` to a list or a record, and call `publish` of [the host](../../kit/host/).
+
+## Check a page
+
+`checkPage(spec)` answers every error with its place, as [`validateView`](../../guides/validation/) does for a view. [`viewkrafter check`](../../guides/check/) reads each `*.page.json` of your project and gives the line. A Rust server gives the same answer with `validate_page`.
+
+## Edited by a machine
+
+A page is only data: an editor or an assistant can read it, change it and write it back. What it does not know, an unknown property for example, stays where it was. `PAGE_FORMAT`, in `viewkrafter-core`, lists what each block takes.

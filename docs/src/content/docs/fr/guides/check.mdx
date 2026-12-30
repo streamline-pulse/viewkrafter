@@ -1,5 +1,5 @@
 ---
-title: "Vérifier vos écrans"
+title: "Vérifier vos écrans et vos documents"
 description: "viewkrafter check lit vos gabarits sans navigateur et dit chaque erreur avec son fichier et sa ligne."
 ---
 
@@ -17,7 +17,7 @@ gifts/basket.xml:7:12: error[no_match]: gifts changes shop.Basket: nothing match
 2 errors, 1 warning (4 templates, 1 change)
 ```
 
-La commande lit chaque fichier `.xml` qui contient des gabarits dans le dossier courant, ou les fichiers et dossiers que vous nommez. Ses messages sont en anglais.
+La commande lit chaque fichier `.xml` qui contient des gabarits dans le dossier courant, ou les fichiers et dossiers que vous nommez. Ses messages sont en anglais. Les [pages en JSON](../../pages/json/) sont lues aussi : une page dans un fichier `*.page.json`, et [ce que d’autres en changent](../../pages/changes/) dans un fichier `*.changes.json`.
 
 | Niveau | Ce qu’il veut dire |
 |---|---|
@@ -68,15 +68,32 @@ Sans réglage, un fichier appartient au propriétaire que nomment ses gabarits, 
 | `protect` | Ce qui doit rester, comme dans `protect(owner, …)` |
 | `prefix` | Le début des noms, `vk` si rien n’est dit |
 | `hidingClasses` | Les classes de votre projet qui cachent un élément |
+| `kinds` | [Vos propres blocs](../../pages/json/#vos-propres-blocs), pour les pages en JSON |
 | `kit` | `false` quand la page n’emploie pas [les composants du kit](../../kit/) |
 
-Les composants du kit sont déjà connus. Pour vérifier avec la version exacte que vous employez, donnez la description qu’elle apporte :
+Les composants du kit, ceux des pages et les vues sont déjà connus. Pour vérifier avec la version exacte que vous employez, donnez la description qu’elle apporte :
 
 ```json
 { "components": "node_modules/@streamline-pulse/viewkrafter-kit/dist/reference.json" }
 ```
 
 Avec des fichiers ou des dossiers dans la commande, tout le projet est lu quand même, et seul ce qui est faux chez eux est dit.
+
+## Vos documents
+
+Les [documents](../documents/) sont trouvés et vérifiés en même temps : un fichier dont la racine est `<document>`, les parties qu’il appelle et les changements qui le visent. Nommez-les quand leur dossier doit être lu comme des documents, quoi qu’il contienne :
+
+```json title="viewkrafter.json"
+{
+  "documents": { "shop": "documents/shop", "gifts": "plugins/gifts/documents" }
+}
+```
+
+```text
+shop/receipt.xml:9:13: error[bad_expression]: shop.receipt: in "amount(total)": amount is not a function of documents: number, currency, date…
+```
+
+`rights` dit qui peut changer les gabarits de qui, pour les documents comme pour les écrans. Une valeur que les données n’auront pas n’est pas trouvée ici : c’est le dessin qui la signale.
 
 ## Ce qu’elle trouve
 
@@ -93,6 +110,8 @@ Avec des fichiers ou des dossiers dans la commande, tout le projet est lu quand 
 | `no_right` | Le propriétaire n’a pas le droit de changer cet écran |
 | `protected`, `lacks` | Un élément protégé partirait, ou n’est pas toujours montré |
 | `unknown_component`, `unknown_property`, `unknown_event`, `unknown_slot` | Un nom qu’aucun composant ne porte, avec le plus proche |
+| `bad_page` | Une page en JSON est fausse : le message dit où et pourquoi |
+| `no_page` | Un changement nomme une page qui n’est pas parmi les fichiers |
 | `idle_word` | Un mot en `t-` qui ne fait rien |
 | `given_twice` | Deux gabarits portent le même nom |
 | `conflict` | Deux propriétaires changent la même chose |

@@ -1,0 +1,19 @@
+{
+  "v": 1,
+  "name": "shop.board",
+  "route": "/board",
+  "label": { "en": "Board", "fr": "Tableau" },
+  "description": { "en": "Move an order to change its status.", "fr": "Déplacez une commande pour changer son statut." },
+  "blocks": [
+    {
+      "kind": "kanban",
+      "key": "board",
+      "spec": {
+        "model": "shop.order",
+        "group_by": "status",
+        "card": { "title": "number", "subtitle": "client" }
+      },
+      "to": "/orders?open={id}"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import { blamed, compiled, markComponentTag } from '../lib/compile.ts'
 import { Component, define, templateOf } from '../lib/component.ts'
 import { ExpressionError, parse, run } from '../lib/expressions.ts'
 import { addTemplates, onSetAside, protect, resetTemplates, setRights, template, type Keeper, type SetAside } from '../lib/store.ts'
+import documents from '../../../parity/documents.json'
 import parity from '../../../parity/templates.json'
 import { draw, place, shown, ticks } from './helpers.ts'
 
@@ -143,6 +144,22 @@ describe('expressions', () => {
   test.each(stopped)('%s is stopped', (source) => {
     parse(source)
     expect(() => run(source, scope())).toThrow(ExpressionError)
+  })
+})
+
+describe('expressions of documents, read by a page', () => {
+  const given = (source: string) => run(source, structuredClone(documents.scope) as Record<string, unknown>)
+
+  test.each(documents.alike as [string, unknown][])('%s gives the same', (source, value) => {
+    expect(given(source)).toEqual(value as never)
+  })
+  test.each(documents.apart as [string, unknown, unknown, string][])('%s gives %p here, and %p on a document', (source, page, document) => {
+    const value = given(source)
+    expect(typeof value === 'number' && !Number.isFinite(value) ? String(value) : (value ?? null)).toEqual(page as never)
+    expect(page).not.toEqual(document)
+  })
+  test.each(documents.refused as [string, string][])('%s reads, and a document refuses it', (source) => {
+    expect(() => parse(source)).not.toThrow()
   })
 })
 

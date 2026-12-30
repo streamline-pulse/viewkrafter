@@ -1,7 +1,6 @@
 import { formatLocale, labelOf, wordsFor } from "./i18n.js";
 import type {
   ColumnFormat,
-  DataSource,
   FieldMeta,
   Label,
   ListAction,
@@ -9,6 +8,7 @@ import type {
   ModelMeta,
   OrderDir,
   OrderTerm,
+  DataSource,
   QueryDescriptor,
   QueryFilter,
   QueryResult,
@@ -131,6 +131,14 @@ export function listQuery(
 export function countQuery(model: string, spec?: ListSpec | null, filters?: QueryFilter[]): QueryDescriptor {
   const all = listFilters(spec, filters);
   return { source: model, ...(all.length ? { filters: all } : {}), select: ["count(*) as n"] };
+}
+
+/** The same query under what the person looks for in `fields`, as its source can read it. */
+export function searchedQuery(query: QueryDescriptor, source: Pick<DataSource, "searches">, fields: readonly string[] | undefined, typed: string): QueryDescriptor {
+  const text = typed.trim();
+  if (!text || !fields?.length) return query;
+  if (source.searches) return { ...query, search: { text, fields: [...fields] } };
+  return { ...query, filters: [...(query.filters ?? []), { field: fields[0], operator: "contains", value: text }] };
 }
 
 /** The number a count query answers. */

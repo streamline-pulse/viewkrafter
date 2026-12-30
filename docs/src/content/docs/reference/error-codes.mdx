@@ -87,6 +87,11 @@ Every code `validateView` can answer. They are the same in TypeScript and in Rus
 | Code | What is wrong |
 |---|---|
 | `vk.invalid_route` | `route` does not start with `/`. |
-| `vk.missing_blocks` | The page has no block. |
+| `vk.missing_blocks` | The page, or a block that holds others, has no block. |
+| `vk.unknown_block_kind` | Nobody declared this kind of block. |
+| `vk.missing_property` | A property that cannot be left out is missing. |
+| `vk.invalid_property` | A property does not hold what it should. |
+| `vk.invalid_expression` | An expression does not read, or uses a forbidden name. |
+| `vk.duplicate_key` | Two blocks, tabs, steps or sections have the same name. |
 | `vk.invalid_element_tag` | `tag` is not the name of a custom element. |
 | `vk.invalid_element_props` | `props` is not an object. |
