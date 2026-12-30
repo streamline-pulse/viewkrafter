@@ -35,7 +35,8 @@ export class Actions extends PagePart {
     <vk-dialog open="!!state.asking" title="question()" description="explanation()" t-on-close="leave">
       <form class="vk-stack" t-on-submit.prevent.stop="() => send()" data-action-form="">
         <vk-alert t-if="state.error" tone="'danger'" text="state.error"/>
-        <vk-fields fields="state.asking ? state.asking.ask : []" values="state.values" errors="state.errors" record="state.asked.record" scope="props.scope" may="props.may" t-on-change="(ev) => fill(ev.detail)"/>
+        <vk-fields focus-first="true" fields="state.asking ? state.asking.ask : []" values="state.values" errors="state.errors" record="state.asked.record" scope="props.scope" may="props.may" t-on-change="(ev) => fill(ev.detail)"/>
+        <button type="submit" hidden="hidden" tabindex="-1" aria-hidden="true"/>
       </form>
       <t t-set-slot="footer">
         <vk-button variant="'ghost'" text="said('cancel')" t-on-click="leave"/>

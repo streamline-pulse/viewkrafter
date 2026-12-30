@@ -1,0 +1,45 @@
+<templates>
+  <t t-name="shop.App">
+    <div class="app">
+      <header class="app__top">
+        <strong t-esc="t('shop')"/>
+        <nav t-att-aria-label="t('pages')">
+          <a t-foreach="places()" t-as="place" t-key="place.to" t-att-href="place.to" t-att-aria-current="place.here ? 'page' : null" t-on-click="(ev) => follow(ev, place.to)" t-esc="place.label"/>
+        </nav>
+        <div class="app__own">
+          <label><input type="checkbox" t-att-checked="state.reads" t-on-change="(ev) => read(ev.target.checked)"/> <t t-esc="t('reads')"/></label>
+          <vk-button variant="'ghost'" size="'sm'" text="t('language')" data-language="" t-on-click="switchLanguage"/>
+          <vk-button variant="'ghost'" size="'sm'" icon="'sun-moon'" label="t('theme')" data-theme-switch="" t-on-click="switchTheme"/>
+        </div>
+      </header>
+      <main>
+        <t t-foreach="[page()]" t-as="page" t-key="page.key">
+          <shop-clients t-if="page.name === 'shop.clients'"/>
+          <vk-page t-else="" name="page.name" params="page.params"/>
+        </t>
+      </main>
+    </div>
+  </t>
+
+  <!-- Written by hand: the records as cards, and a form of its own beside them. -->
+  <t t-name="shop.Clients">
+    <vk-list-page name="'shop.clients'" label="{ en: 'Clients', fr: 'Clients' }" spec="spec" search="['name', 'email']" create="{ fields: ['name', 'email'] }">
+      <t t-set-slot="row">
+        <button type="button" class="client" t-att-aria-pressed="slotProps.current ? 'true' : 'false'" t-on-click="slotProps.open">
+          <vk-avatar name="slotProps.row.name"/>
+          <span><strong t-esc="slotProps.row.name"/><small t-esc="slotProps.row.email"/></span>
+          <vk-badge label="t('orders', { n: slotProps.row.orders || 0 })"/>
+        </button>
+      </t>
+      <t t-set-slot="detail">
+        <h2 class="client__name" t-esc="slotProps.record &amp;&amp; slotProps.record.name"/>
+        <vk-list t-if="slotProps.record" spec="ordersOf(slotProps.record.name)" show-total="true"/>
+      </t>
+    </vk-list-page>
+  </t>
+
+  <!-- Drawn by the page of the orders, which names it. -->
+  <t t-name="shop.Lines">
+    <vk-table label="t('goods')" columns="columns()" rows="lines()"/>
+  </t>
+</templates>

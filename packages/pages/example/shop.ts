@@ -26,6 +26,18 @@ const ORDER: ModelMeta = {
       ],
     },
     { name: 'note', type: 'longtext', label: { en: 'Note', fr: 'Note' } },
+    { name: 'gift', type: 'boolean', label: { en: 'Wrapped as a gift', fr: 'En paquet cadeau' } },
+  ],
+}
+
+const CLIENT: ModelMeta = {
+  model: 'shop.client',
+  label: { en: 'Client', fr: 'Client' },
+  fields: [
+    { name: 'id', type: 'integer', readonly: true },
+    { name: 'name', type: 'text', label: { en: 'Name', fr: 'Nom' }, required: true },
+    { name: 'email', type: 'email', label: { en: 'E-mail', fr: 'E-mail' } },
+    { name: 'orders', type: 'integer', label: { en: 'Orders', fr: 'Commandes' }, readonly: true },
   ],
 }
 
@@ -59,5 +71,18 @@ export function orders(count = 57): Row[] {
   }))
 }
 
-export const shop = (count?: number): Memory =>
-  new Memory({ 'shop.order': ORDER, 'shop.settings': SETTINGS }, { 'shop.order': orders(count), 'shop.settings': [{ id: 1, name: 'La Réserve', email: 'bonjour@example.com', delay: 30, reminders: true }] })
+const GOODS = [
+  ['Ream of paper', 'Ramette de papier', 3500],
+  ['Box of pens', 'Boîte de stylos', 2000],
+  ['Notebook', 'Cahier', 750],
+  ['Stapler', 'Agrafeuse', 4200],
+] as const
+
+/** What an order is made of. */
+export const linesOf = (order: number) =>
+  GOODS.slice(order % 3, (order % 3) + 2).map(([en, fr, price], i) => ({ id: i + 1, goods: { en, fr }, quantity: ((order + i) % 5) + 1, price }))
+
+const clients = (): Row[] => CLIENTS.map((name, i) => ({ id: i + 1, name, email: `contact${i + 1}@example.com`, orders: orders().filter((o) => o.client === name).length }))
+
+export const shop = (count?: number, me?: string): Memory =>
+  new Memory({ 'shop.order': ORDER, 'shop.client': CLIENT, 'shop.settings': SETTINGS }, { 'shop.order': orders(count), 'shop.client': clients(), 'shop.settings': [{ id: 1, name: 'La Réserve', email: 'bonjour@example.com', delay: 30, reminders: true }] }, me)

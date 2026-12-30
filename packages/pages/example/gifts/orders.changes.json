@@ -1,0 +1,17 @@
+{
+  "page": "shop.orders",
+  "changes": [
+    { "add": "fact", "after": "amount", "value": { "field": "gift" } },
+    {
+      "add": "action",
+      "after": "pay",
+      "value": {
+        "key": "wrap",
+        "label": { "en": "Wrap as a gift", "fr": "Emballer en cadeau" },
+        "set": { "gift": true },
+        "when": "!record.gift && record.status !== 'cancelled'",
+        "done": { "en": "{number} will be wrapped", "fr": "{number} sera emballée" }
+      }
+    }
+  ]
+}

@@ -192,6 +192,18 @@ stock/clients.changes.json:1:11: error[no_right]: stock may not change shop.clie
 }
 
 #[test]
+fn the_example_of_the_pages_has_nothing_wrong() {
+    let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../packages/pages/example");
+    // The published crate comes without it.
+    if !example.exists() {
+        return;
+    }
+    let said = run(&example, &["check"]);
+    assert_eq!((said.code, said.err.as_str()), (0, ""), "{}", said.out);
+    assert!(said.out.contains("5 pages, 2 changes"), "{}", said.out);
+}
+
+#[test]
 fn a_page_belongs_to_the_owner_it_names_and_may_be_changed_twice() {
     let folder = Folder::new(
         "own-pages",

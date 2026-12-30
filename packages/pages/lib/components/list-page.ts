@@ -17,13 +17,14 @@ import { Alert, Button, Create, Dialog, Empty, Icon, Pager, Search, Select, Shee
 import type { Props } from '@streamline-pulse/viewkrafter-templates'
 import { Download, Search as Glass, X } from 'lucide'
 import { addressOf, PagePart, refusal, sourceOf, Unfinished } from '../base.ts'
+import { adoptViews } from '../views.ts'
 import { DEFAULT_PAGE_SIZE, everyRow, fromRows, fromSource, pageFrom, readAddress, writeAddress, type Load, type Page, type Sought } from '../data.ts'
 import { answersOf, Fields, problemsOf } from './fields.ts'
 import { Actions, type Act, type Asked } from './actions.ts'
 import { PageHead } from './head.ts'
 
 /** What a list page takes: a `list` block, and what only code can give. */
-export type ListPageProps = Omit<ListBlock, 'kind' | 'key'> & {
+export type ListPageProps = Omit<ListBlock, 'kind' | 'key' | 'address'> & {
   name?: string
   description?: unknown
   /** The model, when no data source of the host knows it. */
@@ -76,7 +77,7 @@ export class ListPage extends PagePart {
             <vk-button t-if="view.export" variant="'outline'" icon="'download'" text="said('export')" loading="state.exporting" data-export="" t-on-click="save"/>
             <vk-actions t-if="view.actions" actions="view.actions" act="props.act" may="props.may" scope="props.scope" t-on-done="changedThere" t-on-action="(ev) => trigger('action', ev.detail)"/>
             <vk-create t-if="creates()" href="view.create.to ? address(view.create.to) : null" text="localized(view.create.label) || said('new')" action="creation" t-on-done="(ev) => created(ev.detail)" t-on-open="() => fresh()">
-              <vk-fields fields="view.create.fields || []" model="meta.value" values="state.creating" errors="state.errors" scope="props.scope" may="props.may" t-on-change="(ev) => fill(ev.detail)"/>
+              <vk-fields focus-first="true" fields="view.create.fields || []" model="meta.value" values="state.creating" errors="state.errors" scope="props.scope" may="props.may" t-on-change="(ev) => fill(ev.detail)"/>
             </vk-create>
           </div>
         </t>
@@ -147,7 +148,7 @@ vk-list-page { display: block; height: 100%; min-height: 0; min-width: 0; }
 .vk-list-page { height: 100%; min-height: 0; }
 .vk-list-page__main { display: flex; flex-direction: column; height: 100%; min-height: 0; min-width: 0; color: var(--vk-color-text); }
 .vk-list-page__main > :not(.vk-list-page__rows) { flex: none; }
-.vk-split .vk-list-page__main { padding-right: 16px; }
+.vk-split:not(.vk-split--folded) .vk-list-page__main { padding-right: 16px; }
 .vk-list-page__can { justify-content: flex-end; }
 .vk-list-page__tabs { margin-bottom: 10px; }
 .vk-list-page__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-bottom: 12px; }
@@ -168,8 +169,11 @@ vk-list-page { display: block; height: 100%; min-height: 0; min-width: 0; }
 /* On a phone: the list, or the record. */
 @media (max-width: 640px) {
   .vk-list-page__detail { padding-left: 0; }
-  .vk-split .vk-list-page__main { padding-right: 0; }
-  .vk-list-page[data-open] .vk-split:not(.vk-split--folded) .vk-list-page__main { display: none; }
+  .vk-split:not(.vk-split--folded) .vk-list-page__main { padding-right: 0; }
+  /* One at a time, so the pane there is keeps the height of the page instead of adding to it. */
+  .vk-list-page > vk-split, .vk-list-page > vk-split > .vk-split { height: 100%; }
+  .vk-list-page > vk-split > .vk-split > .vk-split__pane:not(.vk-split__pane--full) { flex: 1 1 0; min-height: 0; overflow: auto; border: 0; background: none; }
+  .vk-list-page[data-open] > vk-split > .vk-split:not(.vk-split--folded) > .vk-split__pane--main { display: none; }
 }
 `
 
@@ -225,6 +229,7 @@ vk-list-page { display: block; height: 100%; min-height: 0; min-width: 0; }
   private rowsHere = fromRows(() => (this.props.rows as Row[] | undefined) ?? [], () => this.view().search, () => this.env.locale)
 
   override setup(): void {
+    adoptViews()
     if (this.props.address) this.fromAddress()
   }
 

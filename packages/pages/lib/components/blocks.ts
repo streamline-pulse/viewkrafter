@@ -2,6 +2,7 @@ import type { OwnBlock, PageTab, Row } from '@streamline-pulse/viewkrafter-core'
 import { Card, Tabs, type Tab } from '@streamline-pulse/viewkrafter-kit'
 import { hasTemplate, prefixed, registry, type ComponentClass, define } from '@streamline-pulse/viewkrafter-templates'
 import { addressOf, PagePart, sourceOf } from '../base.ts'
+import { adoptViews } from '../views.ts'
 import { Placed } from '../placed.ts'
 import { kindOf } from '../registry.ts'
 
@@ -82,6 +83,11 @@ vk-blocks { display: block; min-width: 0; }
 
   state = this.useState({ tabs: {} as Record<string, string>, errors: {} as Record<string, string | undefined>, records: {} as Record<string, Row | null> })
 
+  /** Its blocks may be views, whatever else of the pages is in place. */
+  override setup(): void {
+    adoptViews()
+  }
+
   private blocks(): OwnBlock[] {
     return (this.props.blocks as OwnBlock[] | undefined) ?? []
   }
@@ -149,7 +155,10 @@ vk-blocks { display: block; min-width: 0; }
     const { kind: _kind, key: _key, needs: _needs, when: _when, of, ...own } = block as OwnBlock & { of?: string }
     const asked = of === undefined ? undefined : this.computed(of)
     // The page of a record without `of` shows that of the address.
-    return { ...own, ...shared, inside: this.props.inside !== false, ...(asked === undefined ? (block.kind === 'record' ? { of: (this.scoped().params as Row).id } : {}) : { of: asked }) }
+    // Two lists of one place would keep the same names in the address.
+    const kept = this.blocks().filter((other) => other.address === true)
+    const address = own.address === true && block.kind === 'list' && kept.length > 1 ? (block.key ?? true) : own.address
+    return { ...own, ...shared, address, inside: this.props.inside !== false, ...(asked === undefined ? (block.kind === 'record' ? { of: (this.scoped().params as Row).id } : {}) : { of: asked }) }
   }
 
   // ---- The views ----

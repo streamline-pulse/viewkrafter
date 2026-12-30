@@ -28,6 +28,16 @@ describe('a list page', () => {
     expect(gone).toEqual(['/orders/11'])
   })
 
+  test('a source that does not search is asked for the first field', async () => {
+    Object.assign(shop.data, { searches: false })
+    const page = await show(`<vk-list-page label="'Orders'" spec="state.spec" search="['client', 'number']"/>`, { spec })
+    await listed(page)
+    await type(find<HTMLInputElement>(page, 'vk-search input'), 'port')
+    await later(300)
+    expect(shop.data.asked.at(-1)?.search).toBeUndefined()
+    expect(shop.data.asked.at(-1)?.filters).toEqual([{ field: 'client', operator: 'contains', value: 'port' }])
+  })
+
   test('a search and filters are sought by the server, kept in the address, and cleared at once', async () => {
     const page = await show(
       `<vk-list-page label="'Orders'" spec="state.spec" search="['client']" facets="[{ field: 'status', as: 'tabs' }, { field: 'urgent', options: [{ value: 'true', label: 'Urgent' }] }]" address="true"/>`,
@@ -38,10 +48,7 @@ describe('a list page', () => {
     await click(all(page, '[data-facet=status] [role=tab]')[2])
     await type(find<HTMLInputElement>(page, 'vk-search input'), 'port')
     await later(300)
-    expect(shop.data.asked.at(-2)?.filters).toEqual([
-      { field: 'client', operator: 'contains', value: 'port' },
-      { field: 'status', operator: 'eq', value: 'sent' },
-    ])
+    expect(shop.data.asked.at(-2)).toMatchObject({ search: { text: 'port', fields: ['client'] }, filters: [{ field: 'status', operator: 'eq', value: 'sent' }] })
     expect(location.search).toBe('?q=port&f.status=sent')
     expect(words(find(page, '.vk-list-page__total'))).toBe(`${shop.data.records['shop.order'].filter((r) => r.status === 'sent' && r.client === 'Papeterie du Port').length} elements`)
     await type(find<HTMLInputElement>(page, 'vk-search input'), 'nobody')

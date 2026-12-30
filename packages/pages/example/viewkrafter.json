@@ -1,0 +1,4 @@
+{
+  "owners": { "shop": "shop", "gifts": "gifts" },
+  "rights": { "gifts": ["shop"] }
+}

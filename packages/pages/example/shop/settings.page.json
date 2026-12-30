@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "name": "shop.settings",
+  "route": "/settings",
+  "blocks": [
+    {
+      "kind": "settings",
+      "key": "settings",
+      "label": { "en": "Settings", "fr": "Réglages" },
+      "model": "shop.settings",
+      "sections": [
+        {
+          "key": "shop",
+          "label": { "en": "The shop", "fr": "La boutique" },
+          "description": { "en": "What your clients read on their invoices.", "fr": "Ce que vos clients lisent sur leurs factures." },
+          "fields": [{ "name": "name" }, { "name": "email" }]
+        },
+        {
+          "key": "payment",
+          "label": { "en": "Payment", "fr": "Paiement" },
+          "fields": [
+            { "name": "delay" },
+            { "name": "reminders", "help": { "en": "Three days after the last day to pay.", "fr": "Trois jours après le dernier jour pour payer." } }
+          ]
+        }
+      ]
+    }
+  ]
+}

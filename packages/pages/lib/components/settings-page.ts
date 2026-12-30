@@ -54,7 +54,7 @@ export class SettingsPage extends PagePart {
         <nav t-if="sections().length &gt; 2" class="vk-settings-page__index" t-att-aria-label="said('sections')">
           <button t-foreach="sections()" t-as="section" t-key="section.key" type="button" t-att-aria-current="section.key === state.at ? 'true' : null" t-on-click="() => show(section.key)" t-esc="localized(section.label)"/>
         </nav>
-        <form class="vk-settings-page__parts" t-on-submit.prevent.stop="() => saving.run()">
+        <form class="vk-settings-page__parts" t-on-submit.prevent.stop="() => count() &amp;&amp; saving.run()">
           <t t-slot="before" t-props="told()"/>
           <vk-card t-foreach="sections()" t-as="section" t-key="section.key" t-att-data-section="section.key">
             <t t-set-slot="header"><div><h2 class="vk-settings-page__title" t-esc="localized(section.label)"/><p t-if="section.description" class="vk-settings-page__text" t-esc="localized(section.description)"/></div></t>

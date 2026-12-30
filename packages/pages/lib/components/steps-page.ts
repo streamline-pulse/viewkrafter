@@ -258,7 +258,8 @@ vk-steps-page { display: block; height: 100%; min-height: 0; min-width: 0; }
 
   /** The keyboard goes to the first field to look at again. */
   private toError(): void {
-    queueMicrotask(() => queueMicrotask(() => this.querySelector<HTMLElement>('[aria-invalid=true]')?.focus()))
+    // Once the fields inside are drawn too, each in its turn.
+    setTimeout(() => this.querySelector<HTMLElement>('[aria-invalid=true]')?.focus())
   }
 
   private async send(): Promise<void> {

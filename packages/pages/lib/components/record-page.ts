@@ -106,9 +106,10 @@ export class RecordPage extends PagePart {
           <aside t-if="sided()" class="vk-record-page__aside"><t t-slot="aside" t-props="told()"/><vk-blocks t-if="view.aside" blocks="view.aside" scope="around()" may="props.may" act="props.act"/></aside>
         </div>
         <vk-dialog open="state.editing" title="said('edit')" description="props.bare ? '' : titleText()" t-on-close="leave">
-          <form class="vk-stack" t-on-submit.prevent.stop="() => saving.run()">
+          <form class="vk-stack" t-on-submit.prevent.stop="() => changedCount() &amp;&amp; saving.run()">
             <vk-alert t-if="saving.error" tone="'danger'" text="saving.error"/>
-            <vk-fields fields="view.edit || []" model="meta.value" values="state.values" errors="state.errors" record="record.value" scope="props.scope" may="props.may" t-on-change="(ev) => fill(ev.detail)"/>
+            <vk-fields focus-first="true" fields="view.edit || []" model="meta.value" values="state.values" errors="state.errors" record="record.value" scope="props.scope" may="props.may" t-on-change="(ev) => fill(ev.detail)"/>
+            <button type="submit" hidden="hidden" tabindex="-1" aria-hidden="true"/>
           </form>
           <t t-set-slot="footer">
             <vk-button variant="'ghost'" text="said('cancel')" t-on-click="leave"/>

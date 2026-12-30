@@ -1,4 +1,5 @@
 // Records kept in the page, asked as those of a server are: for the example, the gallery and the tests.
+import { matchesSearch } from '@streamline-pulse/viewkrafter-core'
 import type { DataSource, HistoryEntry, ModelMeta, QueryDescriptor, QueryFilter, QueryResult, Row } from '@streamline-pulse/viewkrafter-core'
 
 const text = (value: unknown) => String(value ?? '').toLowerCase()
@@ -33,6 +34,7 @@ function holds(row: Row, { field, operator, value }: QueryFilter): boolean {
 }
 
 export class Memory implements DataSource {
+  readonly searches = true
   readonly asked: QueryDescriptor[] = []
   private past = new Map<string, HistoryEntry[]>()
 
@@ -50,7 +52,7 @@ export class Memory implements DataSource {
 
   async query(asked: QueryDescriptor): Promise<QueryResult> {
     this.asked.push(asked)
-    const rows = (this.records[asked.source] ?? []).filter((row) => (asked.filters ?? []).every((f) => holds(row, f)))
+    const rows = (this.records[asked.source] ?? []).filter((row) => (asked.filters ?? []).every((f) => holds(row, f)) && (!asked.search || matchesSearch(row, asked.search.fields, asked.search.text)))
     const figure = /^(count|sum|avg|min|max)\((\*|\w+)\) as (\w+)$/
     const figures = (asked.select ?? []).map((s) => figure.exec(s)).filter((m) => m !== null)
     const reckon = (of: Row[]) =>

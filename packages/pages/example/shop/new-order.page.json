@@ -1,0 +1,46 @@
+{
+  "v": 1,
+  "name": "shop.new-order",
+  "route": "/orders/new",
+  "blocks": [
+    {
+      "kind": "steps",
+      "key": "order",
+      "label": { "en": "New order", "fr": "Nouvelle commande" },
+      "needs": "shop.order:create",
+      "model": "shop.order",
+      "back": "/orders",
+      "to": "/orders?open={id}",
+      "draft": "new-order",
+      "summary": true,
+      "submit": { "en": "Take the order", "fr": "Prendre la commande" },
+      "done": { "en": "Order taken", "fr": "Commande prise" },
+      "steps": [
+        {
+          "key": "who",
+          "label": { "en": "Client", "fr": "Client" },
+          "description": { "en": "Who orders, and how to reach them.", "fr": "Qui commande, et comment le joindre." },
+          "fields": [{ "name": "client" }, { "name": "email" }, { "name": "gift", "label": { "en": "It is a gift", "fr": "C’est un cadeau" } }]
+        },
+        {
+          "key": "card",
+          "label": { "en": "Card", "fr": "Carte" },
+          "when": "values.gift",
+          "fields": [
+            {
+              "name": "note",
+              "label": { "en": "What the card says", "fr": "Ce que dit la carte" },
+              "help": { "en": "A few words, written by hand.", "fr": "Quelques mots, écrits à la main." },
+              "required": true
+            }
+          ]
+        },
+        {
+          "key": "what",
+          "label": { "en": "Amount", "fr": "Montant" },
+          "fields": [{ "name": "amount" }, { "name": "date", "label": { "en": "Expected on", "fr": "Attendue le" } }, { "name": "urgent" }]
+        }
+      ]
+    }
+  ]
+}

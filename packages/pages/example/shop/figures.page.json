@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "name": "shop.figures",
+  "route": "/figures",
+  "label": { "en": "Figures", "fr": "Chiffres" },
+  "blocks": [
+    {
+      "kind": "dashboard",
+      "key": "figures",
+      "spec": {
+        "model": "shop.order",
+        "grid": { "cols": 12 },
+        "cells": [
+          { "kind": "count", "label": { "en": "Orders", "fr": "Commandes" }, "x": 0, "y": 0, "w": 4, "h": 2 },
+          { "kind": "sum", "field": "amount", "format": "money", "currency": "XOF", "label": { "en": "Total", "fr": "Total" }, "x": 4, "y": 0, "w": 8, "h": 2 },
+          { "kind": "breakdown", "field": "status", "chart": "donut", "label": { "en": "By status", "fr": "Par statut" }, "x": 0, "y": 2, "w": 6, "h": 4 },
+          { "kind": "breakdown", "field": "client", "chart": "bar", "label": { "en": "By client", "fr": "Par client" }, "x": 6, "y": 2, "w": 6, "h": 4 }
+        ]
+      }
+    },
+    {
+      "kind": "columns",
+      "key": "more",
+      "blocks": [
+        {
+          "kind": "card",
+          "key": "help",
+          "label": { "en": "Reading these figures", "fr": "Lire ces chiffres" },
+          "blocks": [
+            { "kind": "text", "key": "words", "text": { "en": "A cancelled order still counts in the total.", "fr": "Une commande annulée compte encore dans le total." } },
+            { "kind": "link", "key": "orders", "to": "/orders", "label": { "en": "See the orders", "fr": "Voir les commandes" } }
+          ]
+        },
+        { "kind": "zone", "key": "beside" }
+      ]
+    }
+  ]
+}

@@ -7,10 +7,12 @@ import {
   listQuery,
   matchesFacets,
   matchesSearch,
+  searchedQuery,
   sortRows,
   type DataSource,
   type ListSpec,
   type OrderTerm,
+  type QueryDescriptor,
   type QueryFilter,
   type Row,
 } from '@streamline-pulse/viewkrafter-core'
@@ -65,26 +67,19 @@ export function pageFrom(answer: unknown, sought: Pick<Sought, 'offset' | 'size'
   return { items, total, more, ...(next === undefined ? {} : { next: String(next) }), ...(from.notice ? { notice: from.notice } : {}), ...(from.counts ? { counts: from.counts as Page['counts'] } : {}) }
 }
 
-/** The filters a data source gets: those of the search on its first field, as it cannot say « one field or another ». */
-export function filtersOf(sought: Sought, search: readonly string[] | undefined, more: QueryFilter[] = []): QueryFilter[] {
-  const text = sought.search.trim()
-  return [
-    ...more,
-    ...(text && search?.length ? [{ field: search[0], operator: 'contains' as const, value: text }] : []),
-    ...Object.entries(sought.filters).map(([field, value]) => ({ field, operator: 'eq' as const, value })),
-  ]
-}
-
 /** Pages from the records of a model; the total is asked once for the same filters. */
 export function fromSource(source: () => DataSource, model: () => string, spec: () => ListSpec | undefined, search: () => readonly string[] | undefined): Load {
   let counted: { key: string; total: number | undefined } | undefined
   return async (sought) => {
-    const filters = filtersOf(sought, search())
-    const query = listQuery(model(), spec(), { page: sought.page, size: sought.size, filters, order: sought.order.length ? sought.order : undefined })
-    const key = JSON.stringify([model(), spec()?.filters, filters])
+    const filters: QueryFilter[] = Object.entries(sought.filters).map(([field, value]) => ({ field, operator: 'eq', value }))
+    const ask = (query: QueryDescriptor) => source().query(searchedQuery(query, source(), search(), sought.search))
+    const key = JSON.stringify([model(), spec()?.filters, filters, search(), sought.search.trim()])
     if (sought.page === 0) counted = undefined
-    const [answer, total] = await Promise.all([source().query(query), counted?.key === key ? counted.total : undefined])
-    const all = answer.total ?? total ?? countOf(await source().query(countQuery(model(), spec(), filters)))
+    const [answer, total] = await Promise.all([
+      ask(listQuery(model(), spec(), { page: sought.page, size: sought.size, filters, order: sought.order.length ? sought.order : undefined })),
+      counted?.key === key ? counted.total : undefined,
+    ])
+    const all = answer.total ?? total ?? countOf(await ask(countQuery(model(), spec(), filters)))
     counted = { key, total: all }
     return { items: answer.items, total: all }
   }

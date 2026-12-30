@@ -224,6 +224,7 @@ export const reference: Record<string, Reference> = {
       record: ['Row', 'The record read by their conditions', 'L’enregistrement que lisent leurs conditions'],
       columns: ['2', 'Two fields side by side, when there is room', 'Deux champs côte à côte, quand il y a la place'],
       disabled: ['boolean', 'Nothing can be changed', 'Rien ne peut être modifié'],
+      'focus-first': ['boolean', 'The keyboard goes to the first field once they are drawn: for a window', 'Le clavier va au premier champ une fois dessinés : pour une fenêtre'],
       may: MAY, scope: SCOPE,
     },
     events: { change: ['object', '`{ name, value, values }`; an emptied field is `null`', '`{ name, value, values }` ; un champ vidé vaut `null`'] },

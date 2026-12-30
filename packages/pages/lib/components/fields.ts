@@ -90,6 +90,15 @@ vk-fields { display: block; min-width: 0; container-type: inline-size; }
     return (this.props.origins as Record<string, Origin> | undefined) ?? {}
   }
 
+  /** In a window that opens, the keyboard goes to the first field, once each is drawn. */
+  override mounted(): void {
+    if (!this.props.focusFirst) return
+    setTimeout(() => {
+      const at = (this.getRootNode() as Document | ShadowRoot).activeElement
+      if (!at || !this.contains(at)) this.querySelector<HTMLElement>(':is(input, textarea, button):enabled')?.focus()
+    })
+  }
+
   asked(): Asked[] {
     const model = this.props.model as ModelMeta | undefined
     return ((this.props.fields as (PageField | string)[] | undefined) ?? []).map((f) => completed(f, model)).filter((f) => this.holds(f.when, { values: this.values(), record: this.props.record }))
