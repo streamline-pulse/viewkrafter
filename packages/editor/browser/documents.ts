@@ -5,9 +5,9 @@ import { add, box, carry, held, quiet, same, text, yes, type Open, type Point } 
 const paper = '(document.querySelector("#host")?.shadowRoot ?? document).querySelector(".vk-editor-paper iframe")'
 /** The parts of a document, those of its page alone. */
 const parts = (tab: Tab) => tab.run<string[]>('editor.composer.inside(editor.composer.main()).map((path) => editor.composer.kind(path))')
-const sheet = (tab: Tab) => tab.run<string>(`${paper}.contentDocument.body.innerText.replace(/\\s+/g, ' ')`)
+export const sheet = (tab: Tab) => tab.run<string>(`${paper}.contentDocument.body.innerText.replace(/\\s+/g, ' ')`)
 /** The middle of something drawn on the sheet, on the screen. */
-const onSheet = (tab: Tab, selector: string) =>
+export const onSheet = (tab: Tab, selector: string) =>
   tab.run<Point>(`(() => { const f = ${paper}; const r = f.getBoundingClientRect(); const by = r.width / f.offsetWidth; const b = f.contentDocument.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: r.x + (b.x + Math.min(b.width / 2, 40)) * by, y: r.y + (b.y + b.height / 2) * by } })()`)
 const press = async (tab: Tab, at: Point) => {
   for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased'] as const) await tab.mouse(type, at)

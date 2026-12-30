@@ -4,11 +4,12 @@ import { drive } from '../../kit/browser/drive.ts'
 import { serve } from '../example/server.ts'
 import { checks } from './checks.ts'
 import { documents } from './documents.ts'
+import { phone } from './phone.ts'
 
 const server = await serve(0, `${import.meta.dir}/page.ts`)
 const failed = await drive(
   Object.fromEntries(
-    Object.entries({ ...checks, ...documents }).map(([name, check]) => [
+    Object.entries({ ...checks, ...documents, ...phone }).map(([name, check]) => [
       name,
       (tab: Tab) =>
         check(tab, async (query: string, look: Look = {}) => {

@@ -1,0 +1,71 @@
+---
+import Shell from './Shell.astro'
+import type { Lang } from '../lib/orders'
+import '../styles/try.css'
+
+interface Props {
+  lang: Lang
+}
+
+const { lang } = Astro.props
+const fr = lang === 'fr'
+const base = fr ? '/fr/' : '/'
+const say = (en: string, french: string) => (fr ? french : en)
+const starts: Record<string, [string, string, string][]> = {
+  page: [
+    ['orders', 'A list of orders', 'Une liste de commandes'],
+    ['figures', 'Figures', 'Des chiffres'],
+    ['new-order', 'A request, step by step', 'Une demande par étapes'],
+    ['settings', 'Settings', 'Des réglages'],
+    ['', 'An empty page', 'Une page vide'],
+  ],
+  document: [
+    ['receipt', 'A receipt', 'Un reçu'],
+    ['', 'An empty document', 'Un document vide'],
+  ],
+}
+---
+
+<Shell
+  lang={lang}
+  path="try/"
+  title={say('Try the visual editor of ViewKrafter', 'Essayer l’éditeur visuel de ViewKrafter')}
+  description={say('Compose a page or a document in your browser, see the JSON or the template it writes, and copy it.', 'Composez une page ou un document dans votre navigateur, voyez le JSON ou le gabarit obtenu, et copiez-le.')}
+>
+  <main class="trial">
+    <div class="trial-head">
+      <h1>{say('Try the visual editor', 'Essayer l’éditeur visuel')}</h1>
+      <p>{say('Nothing is sent: it all stays in this browser.', 'Rien n’est envoyé : tout reste dans ce navigateur.')}</p>
+      <a class="lk" href={`${base}guides/visual-editor/`}>{say('Read the guide', 'Lire le guide')}</a>
+    </div>
+    <div class="trial-bar">
+      <div class="seg" role="group" aria-label={say('What to compose', 'Ce que l’on compose')}>
+        <button type="button" data-what="page" aria-pressed="true">{say('Page', 'Page')}</button>
+        <button type="button" data-what="document" aria-pressed="false">Document</button>
+      </div>
+      {
+        Object.entries(starts).map(([what, list], i) => (
+          <select data-start={what} hidden={i > 0} aria-label={say('Start from', 'Partir de')}>
+            {list.map(([id, en, french]) => <option value={id}>{fr ? french : en}</option>)}
+          </select>
+        ))
+      }
+      <span class="trial-room"></span>
+      <button type="button" class="trial-act" data-act="code" aria-pressed="false" data-page={say('See the JSON', 'Voir le JSON')} data-document={say('See the template', 'Voir le gabarit')}>{say('See the JSON', 'Voir le JSON')}</button>
+      <button type="button" class="trial-act" data-act="copy" data-done={say('Copied', 'Copié')} data-failed={say('Not copied', 'Pas copié')}>{say('Copy', 'Copier')}</button>
+      <button type="button" class="trial-act" data-act="reset">{say('Start again', 'Tout remettre')}</button>
+    </div>
+    <div class="trial-place" id="editor" aria-busy="true">
+      <p class="trial-wait" role="status" data-failed={say('The editor could not be loaded. Reload the page to try again.', 'L’éditeur n’a pas pu être chargé. Rechargez la page pour réessayer.')}>{say('The editor is loading…', 'L’éditeur se charge…')}</p>
+      <noscript><p class="trial-wait">{say('The editor needs JavaScript.', 'L’éditeur a besoin de JavaScript.')}</p></noscript>
+    </div>
+    <div class="trial-code" hidden>
+      <label for="code" data-page={say('The JSON of this page. Change it here too: the editor follows.', 'Le JSON de cette page. Changez-le ici aussi : l’éditeur suit.')} data-document={say('The template of this document. Change it here too: the editor follows.', 'Le gabarit de ce document. Changez-le ici aussi : l’éditeur suit.')}></label>
+      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    </div>
+    <p class="trial-said" role="status"></p>
+  </main>
+  <script>
+    import '../lib/try'
+  </script>
+</Shell>

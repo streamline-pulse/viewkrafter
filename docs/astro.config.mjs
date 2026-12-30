@@ -94,7 +94,7 @@ export default defineConfig({
         {
           label: 'Tools',
           translations: { fr: 'Les outils' },
-          items: [{ slug: 'guides/visual-editor' }, { slug: 'guides/editor' }, { slug: 'guides/check' }],
+          items: [{ label: 'Try the visual editor', translations: { fr: 'Essayer l’éditeur visuel' }, link: '/try/' }, { slug: 'guides/visual-editor' }, { slug: 'guides/editor' }, { slug: 'guides/check' }],
         },
         {
           label: 'Going further',

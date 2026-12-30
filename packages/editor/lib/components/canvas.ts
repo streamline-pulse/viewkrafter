@@ -180,7 +180,8 @@ vk-editor-canvas { display: block; flex: 1 1 auto; min-height: 0; }
     // The buttons of what is chosen are of the editor.
     if (this.props.trying || this.refs.tools?.contains(event.target as Node) || (event.type.startsWith('key') && event.target === this.refs.view)) return
     event.stopPropagation()
-    if (event.cancelable) event.preventDefault()
+    // A finger scrolls what is long in the page.
+    if (event.cancelable && event.type !== 'touchstart') event.preventDefault()
     if (event.type === 'pointerdown') this.press(event as PointerEvent)
     if (event.type === 'dblclick') this.trigger('settle')
   }

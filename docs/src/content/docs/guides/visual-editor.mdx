@@ -5,6 +5,8 @@ description: "Compose a page or a document without writing code, in your own app
 
 Someone who does not write code can compose a page, or a letter, and see it as it will be. The editor below is a component you put in your application. It reads and writes the same JSON and the same templates as those written by hand: there is no other format, and what a person does not touch stays as it was, to the letter.
 
+**[Try it now](../../try/)**, page and document, with the records of a made-up shop.
+
 ![The editor of pages: the blocks to add and the structure on the left, the page in the middle, the settings of the chosen block on the right.](../../../assets/visual-page-en.png)
 
 ```sh
@@ -47,6 +49,8 @@ The page is drawn with the data of your application, through [the same source](.
 | `languages` | The languages its texts are written in; those of the host without them |
 | `savable` | Shows the button that saves |
 | `storeKey` | The name under which the browser keeps the widths of the panels |
+
+To put another text in the editor, give it new properties: `editor.props = { ...editor.props, source: other }`. Give `source` back as `change` tells it, or the text of the start would be taken for the one it has already.
 
 A kind of block that [your application added](../../pages/json/) is offered beside the others:
 
@@ -121,6 +125,10 @@ Everything can be done with the keyboard, and the button with a keyboard on it l
 | Delete | Remove it |
 
 On a Mac, ⌘ replaces Ctrl.
+
+## On a phone
+
+Where there is little room, what may be added, the page and the settings show one at a time, with a button for each at the bottom. A finger scrolls; it carries what it rests on for a moment, or what it takes by its grip. Pressed twice, words are written on the sheet.
 
 ## In a shadow root
 
