@@ -23,8 +23,8 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
 
-      - name: Compile the engine of the documents
-        run: bun run --cwd packages/documents engine
+      - name: Compile the engine of the documents, and the check
+        run: bun run --cwd packages/documents engine && bun run --cwd packages/tools engine
 
       - name: Build packages
         run: bun run build
@@ -36,6 +36,9 @@ jobs:
 
       - name: Test
         run: bun run test
+
+      - name: The extension of the editors
+        run: bun run --cwd editors/vscode build && bun run --cwd editors/vscode test
 
       - name: Lint
         run: bun run lint

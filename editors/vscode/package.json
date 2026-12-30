@@ -1,0 +1,34 @@
+{
+  "name": "viewkrafter-vscode",
+  "displayName": "ViewKrafter",
+  "description": "Proposals, words and mistakes where they stand, for the screens, the pages and the documents of ViewKrafter",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "publisher": "streamline-pulse",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/streamline-pulse/viewkrafter.git",
+    "directory": "editors/vscode"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters"
+  ],
+  "activationEvents": [
+    "workspaceContains:**/viewkrafter.json",
+    "workspaceContains:**/*.page.json"
+  ],
+  "main": "./dist/extension.cjs",
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@streamline-pulse/viewkrafter-documents": "workspace:*",
+    "@streamline-pulse/viewkrafter-tools": "workspace:*"
+  }
+}

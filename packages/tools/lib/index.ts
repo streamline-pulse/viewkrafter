@@ -1,0 +1,6 @@
+export { checkProject, runCommand, type Asked, type Checked, type Disk, type Said } from './check.ts'
+export { EMPTY, gather, partOf, type Named, type Part, type Project } from './project.ts'
+export { kindOfFile, Service, type FileKind, type Hover, type Item, type ItemKind } from './service.ts'
+export { Server, type Diagnostic, type Place, type Range, type ServerOptions } from './server.ts'
+export type { Component, Schema } from './known.ts'
+export type { Lang, Words } from './words.ts'

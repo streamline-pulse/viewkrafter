@@ -22,7 +22,7 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # The package of the documents compiles its engine, in Rust, before it is published.
+      # The packages of the documents and of the tools compile their engine, in Rust, before they are published.
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
