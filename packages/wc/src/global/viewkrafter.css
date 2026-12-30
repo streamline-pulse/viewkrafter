@@ -1,4 +1,5 @@
-:root {
+/* Without weight: what the page says, or the theme of viewkrafter-kit, comes first. */
+:where(:root) {
   --vk-color-primary: var(--fk-color-primary, #2b7a81);
   --vk-color-surface: var(--fk-color-surface, #ffffff);
   --vk-color-border: var(--fk-color-border, #d5dde2);
@@ -12,7 +13,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  [data-vk-theme='auto'] {
+  :where([data-vk-theme='auto']) {
     --vk-color-primary: var(--fk-color-primary, #4fb8b2);
     --vk-color-surface: var(--fk-color-surface, #111c24);
     --vk-color-border: var(--fk-color-border, #2d3f4b);
@@ -22,8 +23,7 @@
   }
 }
 
-.dark,
-[data-vk-theme='dark'] {
+:where(.dark, [data-vk-theme='dark']) {
   --vk-color-primary: var(--fk-color-primary, #4fb8b2);
   --vk-color-surface: var(--fk-color-surface, #111c24);
   --vk-color-border: var(--fk-color-border, #2d3f4b);
@@ -35,8 +35,7 @@
 vk-list,
 vk-kanban,
 vk-dashboard,
-vk-form,
-vk-page {
+vk-form {
   display: block;
   font-family: var(--vk-font);
   color: var(--vk-color-text);

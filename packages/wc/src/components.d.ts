@@ -5,14 +5,12 @@
  * It contains typing information for all components that exist in this project.
  */
 import { HTMLStencilElement, JSXBase } from "@stencil/core/internal";
-import { DashboardSpec, DataSource, ExportFormat, FormSpec, KanbanSpec, ListAction, ListDensity, ListFacet, ListLayout, ListSpec, ModelMeta, OrderTerm, PortalPageSpec, QueryFilter, Row, RowKey, Selectable, SpecUpdate } from "@streamline-pulse/viewkrafter-core";
+import { DashboardSpec, DataSource, ExportFormat, FormSpec, KanbanSpec, ListAction, ListDensity, ListFacet, ListLayout, ListSpec, ModelMeta, OrderTerm, QueryFilter, Row, RowKey, Selectable, SpecUpdate } from "@streamline-pulse/viewkrafter-core";
 import { KanbanMove } from "./components/vk-kanban/vk-kanban";
 import { CellRenderer, EmptyRenderer, IconRenderer, ListActionEvent, ListExport, ListFilterEvent, ListSelection } from "./components/vk-list/vk-list";
-import { BlockRenderer } from "./components/vk-page/vk-page";
-export { DashboardSpec, DataSource, ExportFormat, FormSpec, KanbanSpec, ListAction, ListDensity, ListFacet, ListLayout, ListSpec, ModelMeta, OrderTerm, PortalPageSpec, QueryFilter, Row, RowKey, Selectable, SpecUpdate } from "@streamline-pulse/viewkrafter-core";
+export { DashboardSpec, DataSource, ExportFormat, FormSpec, KanbanSpec, ListAction, ListDensity, ListFacet, ListLayout, ListSpec, ModelMeta, OrderTerm, QueryFilter, Row, RowKey, Selectable, SpecUpdate } from "@streamline-pulse/viewkrafter-core";
 export { KanbanMove } from "./components/vk-kanban/vk-kanban";
 export { CellRenderer, EmptyRenderer, IconRenderer, ListActionEvent, ListExport, ListFilterEvent, ListSelection } from "./components/vk-list/vk-list";
-export { BlockRenderer } from "./components/vk-page/vk-page";
 export namespace Components {
     /**
      * Cells on a grid, each one computed from its own query.
@@ -240,21 +238,6 @@ export namespace Components {
         "source"?: DataSource;
         "spec"?: ListSpec | null;
     }
-    /**
-     * A page made of blocks: texts, links, record lists and custom elements it draws
-     * itself, the others the host draws. A host may draw an `element` block its own way.
-     */
-    interface VkPage {
-        "locale"?: string;
-        "renderBlock"?: BlockRenderer;
-        "source"?: DataSource;
-        "spec": PortalPageSpec;
-        /**
-          * The page title is shown.
-          * @default true
-         */
-        "titled": boolean;
-    }
 }
 export interface VkDashboardCustomEvent<T> extends CustomEvent<T> {
     detail: T;
@@ -275,10 +258,6 @@ export interface VkKanbanCustomEvent<T> extends CustomEvent<T> {
 export interface VkListCustomEvent<T> extends CustomEvent<T> {
     detail: T;
     target: HTMLVkListElement;
-}
-export interface VkPageCustomEvent<T> extends CustomEvent<T> {
-    detail: T;
-    target: HTMLVkPageElement;
 }
 declare global {
     interface HTMLVkDashboardElementEventMap {
@@ -392,34 +371,12 @@ declare global {
         prototype: HTMLVkListElement;
         new (): HTMLVkListElement;
     };
-    interface HTMLVkPageElementEventMap {
-        "vkNavigate": string;
-    }
-    /**
-     * A page made of blocks: texts, links, record lists and custom elements it draws
-     * itself, the others the host draws. A host may draw an `element` block its own way.
-     */
-    interface HTMLVkPageElement extends Components.VkPage, HTMLStencilElement {
-        addEventListener<K extends keyof HTMLVkPageElementEventMap>(type: K, listener: (this: HTMLVkPageElement, ev: VkPageCustomEvent<HTMLVkPageElementEventMap[K]>) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void;
-        addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
-        removeEventListener<K extends keyof HTMLVkPageElementEventMap>(type: K, listener: (this: HTMLVkPageElement, ev: VkPageCustomEvent<HTMLVkPageElementEventMap[K]>) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener<K extends keyof DocumentEventMap>(type: K, listener: (this: Document, ev: DocumentEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
-        removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
-    }
-    var HTMLVkPageElement: {
-        prototype: HTMLVkPageElement;
-        new (): HTMLVkPageElement;
-    };
     interface HTMLElementTagNameMap {
         "vk-dashboard": HTMLVkDashboardElement;
         "vk-dashboard-builder": HTMLVkDashboardBuilderElement;
         "vk-form": HTMLVkFormElement;
         "vk-kanban": HTMLVkKanbanElement;
         "vk-list": HTMLVkListElement;
-        "vk-page": HTMLVkPageElement;
     }
 }
 declare namespace LocalJSX {
@@ -656,25 +613,6 @@ declare namespace LocalJSX {
         "source"?: DataSource;
         "spec"?: ListSpec | null;
     }
-    /**
-     * A page made of blocks: texts, links, record lists and custom elements it draws
-     * itself, the others the host draws. A host may draw an `element` block its own way.
-     */
-    interface VkPage {
-        "locale"?: string;
-        /**
-          * A link of the page was followed: cancel it to navigate without reloading.
-         */
-        "onVkNavigate"?: (event: VkPageCustomEvent<string>) => void;
-        "renderBlock"?: BlockRenderer;
-        "source"?: DataSource;
-        "spec": PortalPageSpec;
-        /**
-          * The page title is shown.
-          * @default true
-         */
-        "titled"?: boolean;
-    }
 
     interface VkDashboardAttributes {
         "model": string;
@@ -720,10 +658,6 @@ declare namespace LocalJSX {
         "exportable": boolean;
         "columnMenu": boolean;
     }
-    interface VkPageAttributes {
-        "locale": string;
-        "titled": boolean;
-    }
 
     interface IntrinsicElements {
         "vk-dashboard": Omit<VkDashboard, keyof VkDashboardAttributes> & { [K in keyof VkDashboard & keyof VkDashboardAttributes]?: VkDashboard[K] } & { [K in keyof VkDashboard & keyof VkDashboardAttributes as `attr:${K}`]?: VkDashboardAttributes[K] } & { [K in keyof VkDashboard & keyof VkDashboardAttributes as `prop:${K}`]?: VkDashboard[K] };
@@ -731,7 +665,6 @@ declare namespace LocalJSX {
         "vk-form": Omit<VkForm, keyof VkFormAttributes> & { [K in keyof VkForm & keyof VkFormAttributes]?: VkForm[K] } & { [K in keyof VkForm & keyof VkFormAttributes as `attr:${K}`]?: VkFormAttributes[K] } & { [K in keyof VkForm & keyof VkFormAttributes as `prop:${K}`]?: VkForm[K] };
         "vk-kanban": Omit<VkKanban, keyof VkKanbanAttributes> & { [K in keyof VkKanban & keyof VkKanbanAttributes]?: VkKanban[K] } & { [K in keyof VkKanban & keyof VkKanbanAttributes as `attr:${K}`]?: VkKanbanAttributes[K] } & { [K in keyof VkKanban & keyof VkKanbanAttributes as `prop:${K}`]?: VkKanban[K] };
         "vk-list": Omit<VkList, keyof VkListAttributes> & { [K in keyof VkList & keyof VkListAttributes]?: VkList[K] } & { [K in keyof VkList & keyof VkListAttributes as `attr:${K}`]?: VkListAttributes[K] } & { [K in keyof VkList & keyof VkListAttributes as `prop:${K}`]?: VkList[K] };
-        "vk-page": Omit<VkPage, keyof VkPageAttributes> & { [K in keyof VkPage & keyof VkPageAttributes]?: VkPage[K] } & { [K in keyof VkPage & keyof VkPageAttributes as `attr:${K}`]?: VkPageAttributes[K] } & { [K in keyof VkPage & keyof VkPageAttributes as `prop:${K}`]?: VkPage[K] };
     }
 }
 export { LocalJSX as JSX };
@@ -759,11 +692,6 @@ declare module "@stencil/core" {
              * A table or a grid of records: the given rows, or a page the data source returns.
              */
             "vk-list": LocalJSX.IntrinsicElements["vk-list"] & JSXBase.HTMLAttributes<HTMLVkListElement>;
-            /**
-             * A page made of blocks: texts, links, record lists and custom elements it draws
-             * itself, the others the host draws. A host may draw an `element` block its own way.
-             */
-            "vk-page": LocalJSX.IntrinsicElements["vk-page"] & JSXBase.HTMLAttributes<HTMLVkPageElement>;
         }
     }
 }

@@ -94,7 +94,7 @@ beforeAll(async () => {
   }
   window.customElements.define('fk-form-render', FakeRenderer as unknown as CustomElementConstructor);
 
-  for (const name of ['vk-list', 'vk-kanban', 'vk-dashboard', 'vk-form', 'vk-page', 'vk-dashboard-builder']) {
+  for (const name of ['vk-list', 'vk-kanban', 'vk-dashboard', 'vk-form', 'vk-dashboard-builder']) {
     (await import(`../dist/components/${name}.js`)).defineCustomElement();
   }
 });
@@ -588,78 +588,6 @@ describe('vk-form', () => {
     (form.querySelector('.vk-actions button') as HTMLButtonElement).click();
     expect(cancelled).toBe(true);
     form.remove();
-  });
-});
-
-describe('vk-page', () => {
-  test('texts and links, the other blocks drawn by the host', async () => {
-    const followed: string[] = [];
-    const page = mount('vk-page', {
-      locale: 'fr',
-      spec: {
-        route: '/aide',
-        label: { fr: 'Aide' },
-        blocks: [
-          { kind: 'text', text: { fr: 'Bonjour' } },
-          { kind: 'link', to: '/faq', label: { fr: 'FAQ' } },
-          { kind: 'form', form: 'contact' },
-          { kind: 'unknown' },
-        ],
-      },
-      renderBlock: (block: { kind: string; form?: string }) => {
-        if (block.kind === 'unknown') return null;
-        if (block.kind !== 'form') return undefined;
-        const el = document.createElement('section');
-        el.setAttribute('data-form', block.form!);
-        return el;
-      },
-    });
-    await tick();
-    expect(page.querySelector('h1')?.textContent).toBe('Aide');
-    expect(page.querySelector('[data-block="text"]')?.textContent).toBe('Bonjour');
-    expect(page.querySelector('[data-form="contact"]')).toBeTruthy();
-    expect(page.querySelectorAll('.vk-block-host')).toHaveLength(1);
-
-    page.addEventListener('vkNavigate', (e) => {
-      followed.push((e as CustomEvent<string>).detail);
-      e.preventDefault();
-    });
-    const link = page.querySelector('a') as HTMLAnchorElement;
-    const click = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 });
-    link.dispatchEvent(click);
-    expect(followed).toEqual(['/faq']);
-    expect(click.defaultPrevented).toBe(true);
-    page.remove();
-  });
-});
-
-describe('vk-page element blocks', () => {
-  test('a custom element with its props, unless the host draws it', async () => {
-    const page = mount('vk-page', {
-      titled: false,
-      spec: {
-        route: '/espace',
-        blocks: [
-          { kind: 'element', tag: 'x-figure', props: { value: { total: 3 }, label: 'Permis' } },
-          { kind: 'element', tag: 'x-hosted', props: { a: 1 } },
-          { kind: 'element', tag: 'div' },
-        ],
-      },
-      renderBlock: (block: { kind: string; tag?: string }) => {
-        if (block.tag !== 'x-hosted') return undefined;
-        const el = document.createElement('section');
-        el.setAttribute('data-hosted', '');
-        return el;
-      },
-    });
-    await tick();
-    const figure = page.querySelector('x-figure') as HTMLElement & { value?: unknown; label?: unknown };
-    expect(figure.value).toEqual({ total: 3 });
-    expect(figure.label).toBe('Permis');
-    expect(page.querySelector('[data-hosted]')).toBeTruthy();
-    expect(page.querySelector('x-hosted')).toBeNull();
-    expect(page.querySelectorAll('.vk-block-host')).toHaveLength(2);
-    page.remove();
   });
 });
 

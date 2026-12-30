@@ -15,8 +15,7 @@ import { VkDashboardBuilder as VkDashboardBuilderElement, defineCustomElement as
 import { VkForm as VkFormElement, defineCustomElement as defineVkForm } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-form.js';
 import { VkKanban as VkKanbanElement, defineCustomElement as defineVkKanban } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-kanban.js';
 import { VkList as VkListElement, defineCustomElement as defineVkList } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-list.js';
-import { VkPage as VkPageElement, defineCustomElement as defineVkPage } from '@streamline-pulse/viewkrafter-wc/dist/components/vk-page.js';
-import type { Row, VkDashboardCustomEvent, SpecUpdate, DashboardSpec, VkDashboardBuilderCustomEvent, VkFormCustomEvent, KanbanMove, VkKanbanCustomEvent, ListSelection, OrderTerm, ListActionEvent, ListLayout, ListDensity, ListExport, ListFilterEvent, VkListCustomEvent, VkPageCustomEvent } from '@streamline-pulse/viewkrafter-wc';
+import type { Row, VkDashboardCustomEvent, SpecUpdate, DashboardSpec, VkDashboardBuilderCustomEvent, VkFormCustomEvent, KanbanMove, VkKanbanCustomEvent, ListSelection, OrderTerm, ListActionEvent, ListLayout, ListDensity, ListExport, ListFilterEvent, VkListCustomEvent } from '@streamline-pulse/viewkrafter-wc';
 import type { StencilReactComponent, EventName } from '@stencil/react-output-target/runtime';
 
 export type VkDashboardEvents = {
@@ -112,19 +111,4 @@ export const VkList: StencilReactComponent<VkListElement, VkListEvents, Componen
       onVkFilter: 'vkFilter'
     } as VkListEvents,
     defineCustomElement: defineVkList,
-});
-
-export type VkPageEvents = {
-  onVkNavigate: EventName<VkPageCustomEvent<string>>
-};
-
-export const VkPage: StencilReactComponent<VkPageElement, VkPageEvents, Components.VkPage, 'spec'> = /*@__PURE__*/ createComponent<VkPageElement, VkPageEvents, Components.VkPage, 'spec'>({
-    tagName: 'vk-page',
-    elementClass: VkPageElement,
-    // @ts-ignore - ignore potential React type mismatches between the Stencil Output Target and your project.
-    react: React,
-    events: {
-      onVkNavigate: 'vkNavigate'
-    } as VkPageEvents,
-    defineCustomElement: defineVkPage,
 });
