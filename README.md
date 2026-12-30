@@ -20,6 +20,7 @@ the application. The same spec is validated identically wherever it is stored or
 | Components | [`@streamline-pulse/viewkrafter-kit`](packages/kit) | Thirty components for work screens, drawn by the templates, and one theme of CSS variables |
 | Pages | [`@streamline-pulse/viewkrafter-pages`](packages/pages) | A list, a record, steps, settings: whole, in JSON or in a template, and open to changes |
 | Documents | [`@streamline-pulse/viewkrafter-documents`](packages/documents) | Certificates, letters and invoices written as templates, shown in the browser by the Rust engine compiled to WebAssembly |
+| Editor | [`@streamline-pulse/viewkrafter-editor`](packages/editor) | A visual editor of pages and documents, over the files written by hand |
 | Tools | [`@streamline-pulse/viewkrafter-tools`](packages/tools) | A project to start from, the help in the editor, and `viewkrafter check` without Rust |
 | Rust | [`viewkrafter`](rust) on crates.io | Validation of specs and pages, documents written as templates, and `viewkrafter check` for all that a project writes |
 

@@ -28,6 +28,7 @@
     "typecheck": "tsc -p tsconfig.test.json",
     "test": "bun test --isolate __tests__ && bun run typecheck",
     "test:browser": "bun browser/run.ts",
+    "size": "bun scripts/size.ts",
     "example": "bun example/server.ts"
   },
   "dependencies": {

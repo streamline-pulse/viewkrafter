@@ -27,7 +27,7 @@ Le moteur pèse 640 ko, et 206 ko sur le réseau avec Brotli (252 ko avec gzip).
 
 ## Ce que fait `show`
 
-Le document est dessiné sur une feuille aussi large que sa page, dans un cadre où aucun script ne tourne. `scale` vaut `'fit'`, ou un nombre : 1 est la taille du papier.
+Le document est dessiné sur une feuille aussi large que sa page, dans un cadre où aucun script ne tourne. `scale` vaut `'fit'`, ou un nombre : 1 est la taille du papier. Avec `readable: true`, votre page peut lire la feuille, pour savoir par exemple sur quoi on appuie.
 
 C’est une seule longue feuille : la fin de chaque page est décidée par l’outil qui fabrique le PDF.
 
@@ -76,7 +76,7 @@ Une page qui a une `Content-Security-Policy` a besoin de deux choses :
 
 ## Changer un gabarit sans le réécrire
 
-`edit` change un gabarit à un endroit et laisse tous les autres caractères comme ils étaient, commentaires et blancs compris. Un éditeur se construit dessus :
+`edit` change un gabarit à un endroit et laisse tous les autres caractères comme ils étaient, commentaires et blancs compris. [L’éditeur visuel](../visual-editor/) est construit dessus :
 
 ```ts
 const { tree } = engine.edit(xml)

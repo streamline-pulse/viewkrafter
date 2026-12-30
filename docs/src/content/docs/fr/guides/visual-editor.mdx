@@ -1,0 +1,142 @@
+---
+title: "L’éditeur visuel"
+description: "Composer une page ou un document sans écrire de code, dans votre application, sur les fichiers que vous avez déjà."
+---
+
+Une personne qui n’écrit pas de code peut composer une page, ou un courrier, et le voir tel qu’il sera. L’éditeur ci-dessous est un composant que vous placez dans votre application. Il lit et rend le même JSON et les mêmes gabarits que ceux écrits à la main : il n’y a pas d’autre format, et ce que la personne ne touche pas reste tel quel, à la lettre.
+
+![L’éditeur de pages : à gauche les blocs à ajouter et la structure, au milieu la page, à droite les réglages du bloc choisi.](../../../../assets/visual-page-fr.png)
+
+```sh
+npm install @streamline-pulse/viewkrafter-editor
+```
+
+## Une page
+
+```ts
+import '@streamline-pulse/viewkrafter-wc/styles.css'
+import { configure } from '@streamline-pulse/viewkrafter-templates'
+import { defineKit } from '@streamline-pulse/viewkrafter-kit'
+import { createPagesHost } from '@streamline-pulse/viewkrafter-pages'
+import { defineEditor, PageEditor } from '@streamline-pulse/viewkrafter-editor'
+
+configure({ host: createPagesHost({ data: source }) })
+defineKit()
+defineEditor()
+
+const editor = document.createElement(PageEditor.tag) as PageEditor
+editor.props = {
+  source: text, // le JSON de la page ; vide pour une nouvelle
+  models: ['shop.order', { value: 'shop.client', label: { en: 'Clients', fr: 'Clients' } }],
+  savable: true,
+}
+editor.addEventListener('save', (event) => keep(event.detail.source))
+document.querySelector('main').append(editor)
+```
+
+La page est dessinée avec les données de votre application, par [la même source](../data-source/) que partout ailleurs. L’éditeur prend la taille de la place qu’on lui donne : seules ses parties longues défilent. Donnez une hauteur à cette place.
+
+| Propriété | Ce qu’elle dit |
+|---|---|
+| `source` | La page, telle que son fichier la contient |
+| `models` | Les modèles qu’une page peut montrer |
+| `pages` | Les pages qu’un lien peut ouvrir : `{ to, label }` |
+| `rights` | Les droits qu’un bloc peut demander |
+| `templates`, `elements`, `documents` | Ce qu’un bloc peut dessiner de votre application |
+| `kinds` | Le nom de vos propres sortes de blocs, et ce que demandent leurs réglages |
+| `languages` | Les langues de ses textes ; sinon celles de l’hôte |
+| `savable` | Montre le bouton qui enregistre |
+| `storeKey` | Le nom sous lequel le navigateur garde la largeur des panneaux |
+
+Une sorte de bloc que [votre application a ajoutée](../../pages/json/) est proposée à côté des autres :
+
+```ts
+editor.props = {
+  ...editor.props,
+  kinds: { rating: { label: { en: 'Rating', fr: 'Avis' }, icon: 'star', properties: { order: 'text!', live: 'flag' }, start: { order: 'last' } } },
+}
+```
+
+## Un document
+
+La feuille est dessinée par [le moteur qui fabrique le document](../document-preview/) : ce qui est composé est ce qui sera fabriqué.
+
+![L’éditeur de documents : la feuille au milieu, une date choisie dessus, et à droite la valeur imprimée et la façon de l’écrire.](../../../../assets/visual-document-fr.png)
+
+```ts
+import { loadEngine } from '@streamline-pulse/viewkrafter-documents'
+import { DocumentEditor } from '@streamline-pulse/viewkrafter-editor'
+
+const editor = document.createElement(DocumentEditor.tag) as DocumentEditor
+editor.props = {
+  engine: await loadEngine(),
+  source: xml,
+  name: 'shop.receipt',
+  data: { order: { number: 'CMD-0042', client: 'Studio Nord', date: '2026-07-14' } },
+  names: { 'order.number': { en: 'Order number', fr: 'Numéro de commande' }, 'order.client': { en: 'Client', fr: 'Client' } },
+  savable: true,
+}
+```
+
+| Propriété | Ce qu’elle dit |
+|---|---|
+| `engine` | Le moteur, tel que `loadEngine` le donne |
+| `source` | Le gabarit, tel que son fichier le contient ; vide pour un nouveau |
+| `name` | Le nom du document quand son gabarit ne le dit pas |
+| `files` | Les autres gabarits : le cadre où il se place, les parties qu’il appelle |
+| `data` | Un exemple de ce dont il est fait. Ses valeurs sont celles que la personne peut choisir |
+| `names` | Comment une personne appelle chaque valeur, par son chemin ; `lines.label` pour une valeur de chaque ligne |
+| `options` | Comment il est dessiné : les images, la monnaie, la langue |
+| `savable`, `storeKey` | Comme pour une page |
+
+Soignez `data` et `names` : grâce à eux, la personne choisit « Numéro de commande » dans une liste et lit `CMD-0042` sur la feuille. Prenez des données inventées plutôt que celles d’une vraie personne.
+
+**Les mots s’écrivent sur la feuille elle-même** : appuyez deux fois dessus, ou choisissez-les puis appuyez sur Entrée. Une valeur se met entre accolades, `{Client}` ; `**gras**` et `*italique*` s’écrivent ainsi. Une date ou un montant propose les façons de l’écrire qui lui conviennent.
+
+Ce qu’un gabarit dit et qu’aucun réglage ne couvre, un calcul par exemple, est montré tel qu’il est écrit, et reste en place quand ce qui l’entoure bouge.
+
+## Ce que dit l’éditeur
+
+| Événement | Quand | `detail` |
+|---|---|---|
+| `change` | À chaque pas, aussi en annulant | `{ source, errors }`, et `spec` pour une page |
+| `save` | Quand la personne enregistre | La même chose |
+
+`source` est le texte à garder. `errors` contient ce que dirait [`viewkrafter check`](../check/) ; chaque erreur est aussi montrée à son bloc, dans la structure et dans les réglages. L’éditeur laisse enregistrer une page qui a des erreurs : à votre application de décider si elle l’accepte.
+
+Vérifiez sur votre serveur ce que le navigateur envoie, comme pour tout autre texte : [la validation](../validation/) dit comment. Les droits et le stockage restent dans votre application.
+
+## Le clavier
+
+Tout peut se faire au clavier, et le bouton qui porte un clavier donne la liste des touches.
+
+| Touches | Ce qu’elles font |
+|---|---|
+| Ctrl Z, Ctrl Y | Annuler, rétablir |
+| Ctrl S, Ctrl D | Enregistrer, dupliquer |
+| ↑ ↓ | Parcourir la structure |
+| Alt ↑ ↓ | Monter ou descendre le bloc |
+| Alt → ← | Le faire entrer dans celui d’avant, ou sortir de celui qui le contient |
+| Entrée | Modifier ce qui est choisi |
+| Suppr | Le supprimer |
+
+Sur un Mac, ⌘ remplace Ctrl.
+
+## Dans un shadow root
+
+L’éditeur fonctionne dans le shadow root d’un composant, glisser compris. Les styles de la page n’y entrent pas : chargez-y ceux du paquet.
+
+```ts
+import styles from '@streamline-pulse/viewkrafter-editor/styles.css?inline'
+
+defineEditor({ styles: false })
+const sheet = document.createElement('style')
+sheet.textContent = styles
+root.append(sheet, editor)
+```
+
+Le fichier contient aussi les styles du kit et des pages. `?inline` est la façon dont Vite donne un fichier en texte ; les autres outils ont la leur.
+
+## Ce qu’il pèse
+
+Les deux éditeurs pèsent 59 ko sur le réseau, 140 ko avec les pages et le kit dont ils sont faits. Chargez-les quand quelqu’un commence à modifier, avec `import()` : ceux qui ne font que lire ne les paient pas.

@@ -84,12 +84,17 @@ export default defineConfig({
         {
           label: 'Your screens',
           translations: { fr: 'Vos écrans' },
-          items: [{ slug: 'guides/templates' }, { slug: 'guides/changes' }, { slug: 'guides/editor' }, { slug: 'guides/check' }],
+          items: [{ slug: 'guides/templates' }, { slug: 'guides/changes' }],
         },
         {
           label: 'Your documents',
           translations: { fr: 'Vos documents' },
           items: [{ slug: 'guides/documents' }, { slug: 'guides/document-language' }, { slug: 'guides/document-preview' }],
+        },
+        {
+          label: 'Tools',
+          translations: { fr: 'Les outils' },
+          items: [{ slug: 'guides/visual-editor' }, { slug: 'guides/editor' }, { slug: 'guides/check' }],
         },
         {
           label: 'Going further',
