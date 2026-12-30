@@ -39,7 +39,10 @@ fn one(xml: &str) -> Library {
 
 /// What an expression gives, told as JSON by the document itself.
 fn given(expr: &str, data: &Value) -> Value {
-    let expr = expr.replace('&', "&amp;").replace('"', "&quot;").replace('<', "&lt;");
+    let expr = expr
+        .replace('&', "&amp;")
+        .replace('"', "&quot;")
+        .replace('<', "&lt;");
     let xml = format!("<document><t t-out=\"html(json({expr}))\"/></document>");
     let drawn = one(&xml).draw("shop.a", data, &options("en"));
     let html = drawn.unwrap_or_else(|e| panic!("{expr}: {e}")).html;
@@ -71,8 +74,13 @@ fn an_expression_of_pages_alone_is_refused() {
         );
         let library = one(&xml);
         let told = library.check().findings;
-        assert!(told.len() == 1 && told[0].message.contains(said(&case[1])), "{case}: {told:?}");
-        assert!(library.draw("shop.a", &parity["scope"], &options("en")).is_err());
+        assert!(
+            told.len() == 1 && told[0].message.contains(said(&case[1])),
+            "{case}: {told:?}"
+        );
+        assert!(library
+            .draw("shop.a", &parity["scope"], &options("en"))
+            .is_err());
     }
 }
 
@@ -89,11 +97,17 @@ fn functions_write_as_the_language_does() {
     }
     for case in list(&parity, "fails") {
         let failure = draw(&case[0], "en").expect_err(&case.to_string());
-        assert_eq!(failure.missing.as_deref(), case[1].as_str(), "{case}: {failure}");
+        assert_eq!(
+            failure.missing.as_deref(),
+            case[1].as_str(),
+            "{case}: {failure}"
+        );
     }
     for (code, scale) in parity["currencies"].as_object().expect("currencies") {
         let shown = given(&format!("currency(0, '{code}')"), &json!({}));
-        let digits = said(&shown).split_once('.').map_or(0, |(_, rest)| rest.find('\u{a0}').unwrap_or(0));
+        let digits = said(&shown)
+            .split_once('.')
+            .map_or(0, |(_, rest)| rest.find('\u{a0}').unwrap_or(0));
         assert_eq!(Some(digits as u64), scale.as_u64(), "{code}: {shown}");
     }
 }
@@ -105,7 +119,11 @@ fn every_document_is_drawn_as_it_is_told() {
         let name = said(&case["name"]);
         let mut library = Library::new();
         for file in list(case, "files") {
-            library.add(said(&file["owner"]), said(&file["file"]), said(&file["xml"]));
+            library.add(
+                said(&file["owner"]),
+                said(&file["file"]),
+                said(&file["xml"]),
+            );
         }
         for v in list(case, "versions") {
             let rank = v["rank"].as_u64().expect("a rank") as u8;
@@ -118,7 +136,11 @@ fn every_document_is_drawn_as_it_is_told() {
         if let Some(why) = case["fails"].as_str() {
             let failure = drawn.expect_err(name);
             assert!(failure.message.starts_with(why), "{name}: {failure}");
-            assert_eq!(failure.missing.as_deref(), case["missing"].as_str(), "{name}");
+            assert_eq!(
+                failure.missing.as_deref(),
+                case["missing"].as_str(),
+                "{name}"
+            );
             assert_eq!(json!([failure.line, failure.column]), case["at"], "{name}");
             continue;
         }
@@ -129,11 +151,19 @@ fn every_document_is_drawn_as_it_is_told() {
         if let Some(inside) = case["body"].as_str() {
             assert_eq!(body(&drawn.html), inside, "{name}");
         }
-        assert_eq!(drawn.filename.as_deref(), case["filename"].as_str(), "{name}");
+        assert_eq!(
+            drawn.filename.as_deref(),
+            case["filename"].as_str(),
+            "{name}"
+        );
         assert_eq!(drawn.page.foot.as_deref(), case["foot"].as_str(), "{name}");
         if let Some(page) = case["page"].as_array() {
             let (width, height) = drawn.page.millimetres();
-            assert_eq!([page[0].as_f64(), page[1].as_f64()], [Some(width), Some(height)], "{name}");
+            assert_eq!(
+                [page[0].as_f64(), page[1].as_f64()],
+                [Some(width), Some(height)],
+                "{name}"
+            );
         }
         let aside: Vec<&str> = drawn.set_aside.iter().map(|f| &*f.message).collect();
         let expected: Vec<&str> = list(case, "aside").iter().map(said).collect();
@@ -187,8 +217,14 @@ fn an_owner_changes_what_it_has_a_right_over() {
     library.add("base", "base/frame.xml", FRAME);
     library.add("shop", "shop/receipt.xml", RECEIPT);
     library.add("seals", "seals/marks.xml", change);
-    let html = library.draw("shop.receipt", &data(), &options("en")).unwrap().html;
-    assert!(html.contains("<p>See online</p>") && !html.contains("Seal"), "{html}");
+    let html = library
+        .draw("shop.receipt", &data(), &options("en"))
+        .unwrap()
+        .html;
+    assert!(
+        html.contains("<p>See online</p>") && !html.contains("Seal"),
+        "{html}"
+    );
     let told = library.check().findings;
     assert_eq!(told.len(), 1, "{told:?}");
     assert_eq!(
@@ -207,17 +243,28 @@ fn a_document_tells_what_it_was_drawn_from_and_what_it_reads() {
     let mut data = data();
     data["motto"] = "Onward".into();
     let drawn = library.draw("shop.receipt", &data, &options("en")).unwrap();
-    let used: Vec<_> = drawn.used.iter().map(|u| (&*u.template, &*u.by, u.change)).collect();
+    let used: Vec<_> = drawn
+        .used
+        .iter()
+        .map(|u| (&*u.template, &*u.by, u.change))
+        .collect();
     assert_eq!(
         used,
-        [("shop.receipt", "shop", false), ("base.frame", "base", false), ("base.frame", "city", true)]
+        [
+            ("shop.receipt", "shop", false),
+            ("base.frame", "base", false),
+            ("base.frame", "city", true)
+        ]
     );
     let reads = library.variables("shop.receipt").unwrap();
     assert_eq!(
         reads.iter().map(String::as_str).collect::<Vec<_>>(),
         ["amount", "motto", "number", "photo", "seller"]
     );
-    assert_eq!(library.pictures("shop.receipt").unwrap(), ["photo".to_string()].into());
+    assert_eq!(
+        library.pictures("shop.receipt").unwrap(),
+        ["photo".to_string()].into()
+    );
     let (xml, aside) = library.composed("base.frame").unwrap();
     assert!(aside.is_empty());
     assert!(xml.contains(r#"<i t-out="motto"/></header>"#), "{xml}");
@@ -231,31 +278,55 @@ fn a_page_waits_for_its_pictures_and_no_text_reads_as_one() {
         <p t-foreach="more" t-as="one"><t t-out="image(one)"/></p><p t-out="name"/></document>"#,
     );
     let photo = json!({ "name": "me.png" });
-    let data = json!({ "photo": photo, "more": ["home.png", ""], "name": "viewkrafter-image:0:0;" });
+    let data =
+        json!({ "photo": photo, "more": ["home.png", ""], "name": "viewkrafter-image:0:0;" });
     let mut drawn = library.draw("shop.a", &data, &options("en")).unwrap();
     assert_eq!(drawn.pictures.asked(), [photo, json!("home.png")]);
     let refused = drawn.clone().fill(&["data:one".into()]).unwrap_err();
     assert!(refused.contains("was not given"), "{refused}");
-    drawn.fill(&["data:\"one".into(), "data:two".into()]).unwrap();
+    drawn
+        .fill(&["data:\"one".into(), "data:two".into()])
+        .unwrap();
     let html = &drawn.html;
-    assert_eq!(html.matches("src=\"data:&quot;one\"").count(), 2, "{html}");
+    assert_eq!(html.matches("src=\"data:%22one\"").count(), 2, "{html}");
     assert_eq!(html.matches("src=\"data:two\"").count(), 1, "{html}");
     assert!(html.contains("<p>viewkrafter-image:0:0;</p>"), "{html}");
-    let failure = library.draw("shop.a", &json!({}), &options("en")).unwrap_err();
+    let failure = library
+        .draw("shop.a", &json!({}), &options("en"))
+        .unwrap_err();
     assert_eq!(failure.missing.as_deref(), Some("photo"));
 }
 
 #[test]
 fn the_application_adds_what_is_its_own() {
-    let mut drawn = library().draw("shop.receipt", &data(), &options("en")).unwrap();
+    let mut drawn = library()
+        .draw("shop.receipt", &data(), &options("en"))
+        .unwrap();
     drawn.put_first("<b>In liquidation</b>");
     drawn.put_last("<div class=\"seal\"></div>");
     drawn.add_style("@page { size: 80mm 200mm; }</style>");
-    assert!(drawn.html.contains("<body><b>In liquidation</b>"), "{}", drawn.html);
-    assert!(drawn.html.ends_with("<div class=\"seal\"></div></body></html>"));
-    assert!(drawn.html.contains("200mm; }<\\/style></style></head>"), "{}", drawn.html);
-    let joined = join(&["<html><head>a</head><body class=\"x\"><p>1</p></body></html>", "<body><p>2</p></body>", "<p>3</p>"]);
-    assert_eq!(joined, "<html><head>a</head><body class=\"x\"><p>1</p><p>2</p><p>3</p></body></html>");
+    assert!(
+        drawn.html.contains("<body><b>In liquidation</b>"),
+        "{}",
+        drawn.html
+    );
+    assert!(drawn
+        .html
+        .ends_with("<div class=\"seal\"></div></body></html>"));
+    assert!(
+        drawn.html.contains("200mm; }<\\/style></style></head>"),
+        "{}",
+        drawn.html
+    );
+    let joined = join(&[
+        "<html><head>a</head><body class=\"x\"><p>1</p></body></html>",
+        "<body><p>2</p></body>",
+        "<p>3</p>",
+    ]);
+    assert_eq!(
+        joined,
+        "<html><head>a</head><body class=\"x\"><p>1</p><p>2</p><p>3</p></body></html>"
+    );
     assert_eq!(join(&[] as &[&str]), "");
 }
 
@@ -267,48 +338,102 @@ fn an_application_gives_a_language_whole() {
     german.months[2] = "März".into();
     german.short = "DD.MM.YYYY".into();
     german.long = "D. MMMM YYYY".into();
-    let options = Options { language: Some(german), ..options("de") };
+    let options = Options {
+        language: Some(german),
+        ..options("de")
+    };
     let xml = r#"<document><p t-out="currency(1234.5, 'EUR')"/><p t-out="date(day)"/><p t-out="date(day, 'long')"/></document>"#;
-    let html = one(xml).draw("shop.a", &json!({ "day": "2026-03-01" }), &options).unwrap().html;
-    assert!(html.starts_with("<!DOCTYPE html><html lang=\"de\">"), "{html}");
-    assert_eq!(body(&html), "<p>1.234,50\u{a0}EUR</p><p>01.03.2026</p><p>1. März 2026</p>");
+    let html = one(xml)
+        .draw("shop.a", &json!({ "day": "2026-03-01" }), &options)
+        .unwrap()
+        .html;
+    assert!(
+        html.starts_with("<!DOCTYPE html><html lang=\"de\">"),
+        "{html}"
+    );
+    assert_eq!(
+        body(&html),
+        "<p>1.234,50\u{a0}EUR</p><p>01.03.2026</p><p>1. März 2026</p>"
+    );
 }
 
 #[test]
 fn what_is_changed_of_an_owner_that_is_not_here_is_only_noted() {
     let mut library = Library::new();
-    library.add("shop", "shop/a.xml", "<document><t t-call=\"base.frame\"/></document>");
-    library.add("shop", "shop/b.xml", "<t t-inherit=\"base.frame\"><xpath expr=\"//p\"/></t>");
+    library.add(
+        "shop",
+        "shop/a.xml",
+        "<document><t t-call=\"base.frame\"/></document>",
+    );
+    library.add(
+        "shop",
+        "shop/b.xml",
+        "<t t-inherit=\"base.frame\"><xpath expr=\"//p\"/></t>",
+    );
     let levels = |told: Vec<Finding>| told.iter().map(|f| f.level).collect::<Vec<_>>();
     assert_eq!(levels(library.check().findings), [Level::Note, Level::Note]);
     library.owner("base");
-    assert_eq!(levels(library.check().findings), [Level::Error, Level::Error]);
+    assert_eq!(
+        levels(library.check().findings),
+        [Level::Error, Level::Error]
+    );
 }
 
 #[test]
 fn what_is_made_to_exhaust_who_draws_it_is_refused() {
     let draw = |xml: &str| one(xml).draw("shop.a", &json!({ "n": 1 }), &options("en"));
-    let long = format!("<document><p t-out=\"{}n\"/></document>", "n + ".repeat(1000));
+    let long = format!(
+        "<document><p t-out=\"{}n\"/></document>",
+        "n + ".repeat(1000)
+    );
     assert_eq!(body(&draw(&long).unwrap().html), "<p>1001</p>");
-    let dots = format!("<document strict=\"false\"><p t-out=\"n{}\"/></document>", ".a".repeat(2000));
+    let dots = format!(
+        "<document strict=\"false\"><p t-out=\"n{}\"/></document>",
+        ".a".repeat(2000)
+    );
     assert!(draw(&dots).is_ok());
-    let heavy = format!("<document><p t-out=\"{}n\"/></document>", "n + ".repeat(2000));
-    assert!(draw(&heavy).unwrap_err().message.contains("at most 4096 bytes"));
-    let deep = format!("<document>{}{}</document>", "<b>".repeat(190), "</b>".repeat(190));
+    let heavy = format!(
+        "<document><p t-out=\"{}n\"/></document>",
+        "n + ".repeat(2000)
+    );
+    assert!(draw(&heavy)
+        .unwrap_err()
+        .message
+        .contains("at most 4096 bytes"));
+    let deep = format!(
+        "<document>{}{}</document>",
+        "<b>".repeat(190),
+        "</b>".repeat(190)
+    );
     assert!(draw(&deep).is_ok());
-    let looped = format!("<document>{}<t t-call=\"shop.a\"/>{}</document>", "<b>".repeat(100), "</b>".repeat(100));
+    let looped = format!(
+        "<document>{}<t t-call=\"shop.a\"/>{}</document>",
+        "<b>".repeat(100),
+        "</b>".repeat(100)
+    );
     assert!(draw(&looped).unwrap_err().message.contains("deeper than"));
-    assert!(draw("<document><p t-foreach=\"100000\"/></document>").unwrap_err().message.contains("at most 10000 times"));
+    assert!(draw("<document><p t-foreach=\"100000\"/></document>")
+        .unwrap_err()
+        .message
+        .contains("at most 10000 times"));
     let big = format!("<document>{}</document>", " ".repeat(300 * 1024));
-    assert!(one(&big).check().findings[0].message.contains("at most 262144 bytes"));
+    assert!(one(&big).check().findings[0]
+        .message
+        .contains("at most 262144 bytes"));
 }
 
 #[test]
 fn a_file_says_what_it_is() {
     let kind = |xml: &str| Kind::of(xml).map_err(|f| f.message);
     assert_eq!(kind("<document/>"), Ok(Kind::Templates(vec![None])));
-    assert_eq!(kind("<t t-name=\"a.b\"/>"), Ok(Kind::Templates(vec![Some("a.b".into())])));
-    assert_eq!(kind("<t t-inherit=\"a.b\"/>"), Ok(Kind::Changes(vec!["a.b".into()])));
+    assert_eq!(
+        kind("<t t-name=\"a.b\"/>"),
+        Ok(Kind::Templates(vec![Some("a.b".into())]))
+    );
+    assert_eq!(
+        kind("<t t-inherit=\"a.b\"/>"),
+        Ok(Kind::Changes(vec!["a.b".into()]))
+    );
     assert!(kind("<templates><t t-inherit=\"a.b\"/><t t-name=\"a.c\"/></templates>").is_err());
     assert!(kind("<p/>").is_err());
 }
@@ -322,10 +447,20 @@ fn a_document_is_changed_as_it_is_written() {
         panic!("a document")
     };
     assert_eq!((children.len(), line), (8, 2));
-    let Piece::Element { children: inside, column, .. } = &children[3] else {
+    let Piece::Element {
+        children: inside,
+        column,
+        ..
+    } = &children[3]
+    else {
         panic!("a paragraph")
     };
-    assert_eq!(inside[..], [Piece::Text { text: "éé <b> x".into() }]);
+    assert_eq!(
+        inside[..],
+        [Piece::Text {
+            text: "éé <b> x".into()
+        }]
+    );
     assert_eq!(*column, 3);
     source.set_attribute(&[3], "class", Some("a")).unwrap();
     source.set_text(&[3, 0], "éé <b> x").unwrap();
@@ -341,16 +476,20 @@ fn a_document_is_changed_as_it_is_written() {
     );
     source.move_to(&[1], &[5], 1).unwrap();
     source.remove(&[1]).unwrap();
-    source.set_attribute(&[4], "id", None).unwrap();
-    assert!(source.xml().contains("<hr><b/><h1>&nbsp;</h1></hr>"), "{}", source.xml());
+    source.set_attribute(&[2], "id", None).unwrap();
+    assert!(
+        source.xml().contains("<hr><b/><h1>&nbsp;</h1></hr>"),
+        "{}",
+        source.xml()
+    );
     let before = source.xml().to_string();
     for refused in [
-        source.insert(&[3], 0, "</p><p>"),
-        source.insert(&[3], 0, "<b>"),
-        source.move_to(&[3], &[3], 0),
-        source.set_attribute(&[3], "a b", Some("x")),
-        source.set_attribute(&[3], "class2=\"\" x", Some("x")),
-        source.set_text(&[3], "x"),
+        source.insert(&[1], 0, "</p><p>"),
+        source.insert(&[1], 0, "<b>"),
+        source.move_to(&[1], &[1], 0),
+        source.set_attribute(&[1], "a b", Some("x")),
+        source.set_attribute(&[1], "class2=\"\" x", Some("x")),
+        source.set_text(&[1], "x"),
         source.remove(&[]),
         source.remove(&[99]),
     ] {

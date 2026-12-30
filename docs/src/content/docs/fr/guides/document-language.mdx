@@ -63,6 +63,7 @@ Une page montre les valeurs d’un programme ; un document imprime des données 
 | `none + 1`, `1 / 0` | `1`, `Infinity` | rien |
 | `none + 'x'` | `nullx` | `x` |
 | `[1, 2] == [1, 2]` | faux | vrai : c’est le contenu qui compte |
+| `name[0]` quand `name` est un texte | sa première lettre | absent : un texte n’est pas une liste |
 | Une valeur absente des données | `undefined` | arrête le document, sauf si `??`, `default` ou un `t-if` la prend |
 
 Chacun de ces cas est dans [`parity/documents.json`](https://github.com/streamline-pulse/viewkrafter/blob/main/parity/documents.json), donné aux deux moteurs.

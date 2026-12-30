@@ -338,6 +338,8 @@ impl Draw<'_, '_, '_> {
         let mut given: Vec<_> = el.attributes.iter().collect();
         given.sort_by(|a, b| plain(&a.name).cmp(plain(&b.name)));
         let mut out: Vec<(String, Option<String>)> = vec![];
+        // The names whose value is computed: what is written comes after some of them.
+        let mut computed: Vec<&str> = vec![];
         for a in given {
             let (name, value) = if let Some(name) = a.name.strip_prefix("t-att-") {
                 let value = self.eval(&a.value, a.at)?;
@@ -352,10 +354,13 @@ impl Draw<'_, '_, '_> {
             } else if a.name.starts_with("t-") {
                 continue;
             } else {
-                out.push((plain(&a.name).to_string(), Some(a.value.clone())));
+                if !computed.contains(&plain(&a.name)) {
+                    out.push((plain(&a.name).to_string(), Some(a.value.clone())));
+                }
                 continue;
             };
             let name = plain(name);
+            computed.push(name);
             // A browser would run it when the page is opened: it is left out, as on a page.
             let value = value.filter(|v| !v.as_deref().is_some_and(runs_code));
             let Some(at) = out.iter().position(|(n, _)| n == name) else {
@@ -461,11 +466,8 @@ fn drawn(
     data: &Json,
     options: &Options,
 ) -> Result<Drawn, Halt> {
-    let of_root = |attribute: &str, why: String| {
-        Halt::from(why)
-            .at(root.at_of(attribute))
-            .under(name, "")
-    };
+    let of_root =
+        |attribute: &str, why: String| Halt::from(why).at(root.at_of(attribute)).under(name, "");
     let mut page = Page::of(root).map_err(|(attribute, why)| of_root(attribute, why))?;
     let strict = match options.strict {
         Some(strict) => strict,

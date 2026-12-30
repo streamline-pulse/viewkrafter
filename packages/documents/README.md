@@ -18,7 +18,7 @@ show(document.querySelector('iframe'), await library.draw('shop.receipt', { numb
 - `edit` changes a template at one place and keeps every other character.
 - `loadEngine(source)` reads the engine from elsewhere: an address, a response, bytes, a module.
 
-The engine weighs WEIGHT. A page with a security policy needs `'wasm-unsafe-eval'` in its `script-src`.
+The engine weighs 640 kB, 206 kB with Brotli. A page with a security policy needs `'wasm-unsafe-eval'` in its `script-src`.
 
 [The guide](https://viewkrafter.com/guides/documents/) · [The preview](https://viewkrafter.com/guides/document-preview/)
 

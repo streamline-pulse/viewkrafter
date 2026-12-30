@@ -213,9 +213,7 @@ fn order(a: &Json, b: &Json) -> Option<std::cmp::Ordering> {
                 _ => Some(x.cmp(y)),
             }
         }
-        (Json::Number(_), _) | (_, Json::Number(_)) => {
-            as_number(a)?.partial_cmp(&as_number(b)?)
-        }
+        (Json::Number(_), _) | (_, Json::Number(_)) => as_number(a)?.partial_cmp(&as_number(b)?),
         _ => None,
     }
 }
@@ -238,16 +236,13 @@ fn member<'v>(of: &'v Json, key: &Json) -> Option<&'v Json> {
     }
 }
 
-/// What a text or a list says of itself: its `length`, and a letter of a text.
+/// What a text or a list says of itself: its `length`. A letter of a text is not given: `line[0]`
+/// where a text came in the place of a list would print what nobody meant.
 fn own_member(of: &Json, key: &Json) -> Option<Json> {
     match (of, key) {
         (Json::Array(items), Json::String(k)) if k == "length" => Some(items.len().into()),
         (Json::String(s), Json::String(k)) if k == "length" => {
             Some(s.encode_utf16().count().into())
-        }
-        (Json::String(s), Json::Number(n)) => {
-            let unit = s.encode_utf16().nth(n.as_u64()? as usize)?;
-            Some(String::from_utf16_lossy(&[unit]).into())
         }
         _ => None,
     }
@@ -317,8 +312,9 @@ impl Scope<'_> {
             here = match here {
                 Reached::Held(j) => match member(j, &key) {
                     Some(found) => Reached::Held(found),
-                    None => own_member(j, &key)
-                        .map_or_else(absent, |own| Reached::Made(Val::Json(own))),
+                    None => {
+                        own_member(j, &key).map_or_else(absent, |own| Reached::Made(Val::Json(own)))
+                    }
                 },
                 Reached::Made(Val::Json(j)) => member(&j, &key)
                     .cloned()
@@ -352,7 +348,11 @@ impl Scope<'_> {
             }
             Expr::Not(of) => truth(!self.eval(of)?.holds()),
             Expr::Minus(of) | Expr::Plus(of) => {
-                let sign = if matches!(expr, Expr::Minus(_)) { -1.0 } else { 1.0 };
+                let sign = if matches!(expr, Expr::Minus(_)) {
+                    -1.0
+                } else {
+                    1.0
+                };
                 let value = self.present(self.eval(of)?)?.into_json();
                 Ok(as_number(&value).map_or(Val::NOTHING, |n| Val::Json(number(sign * n))))
             }

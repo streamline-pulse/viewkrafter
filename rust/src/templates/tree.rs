@@ -341,7 +341,10 @@ fn offset(text: &str, line: u32, column: u32) -> usize {
     let before = text.split_inclusive('\n').take(line as usize - 1);
     let start: usize = before.map(str::len).sum();
     let mut letters = text[start..].char_indices().map(|(i, _)| i);
-    start + letters.nth(column as usize - 1).unwrap_or(text.len() - start)
+    start
+        + letters
+            .nth(column as usize - 1)
+            .unwrap_or(text.len() - start)
 }
 
 pub struct Lines<'x> {

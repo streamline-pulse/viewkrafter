@@ -193,8 +193,8 @@ fn total(numbers: impl Iterator<Item = f64> + Clone) -> f64 {
     const FINEST: u32 = 9;
     let exact = |n: f64| -> Option<i128> {
         let written = n.to_string();
-        let (scale, units) = (0..=FINEST)
-            .find_map(|scale| Some((scale, units(&written, scale, Extra::Refuse)?)))?;
+        let (scale, units) =
+            (0..=FINEST).find_map(|scale| Some((scale, units(&written, scale, Extra::Refuse)?)))?;
         Some(i128::from(units) * 10i128.pow(FINEST - scale))
     };
     let sum = numbers

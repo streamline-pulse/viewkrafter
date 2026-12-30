@@ -36,15 +36,15 @@ const loan = `<document page="A5" margin="14mm" t-filename="'Loan ' + number">
         <td><t t-out="line.tool"/><t t-if="line.note"> (<t t-out="line.note"/>)</t></td>
         <td class="amount" t-out="currency(line.deposit)"/>
       </tr>
-      <tr id="total"><th>Total</th><th class="amount" t-out="currency(sum(lines, 'deposit'))"/></tr>
+      <tr><th>Total</th><th class="amount" t-out="currency(sum(lines, 'deposit'))"/></tr>
     </table>
   </t>
 </document>`
 
 /** What another part of the application adds, without a change to the document itself. */
 const care = `<t t-inherit="tools.loan">
-  <xpath expr="//tr[@id='total']" position="before">
-    <tr t-if="care"><td>Care of the tools</td><td class="amount" t-out="currency(care)"/></tr>
+  <xpath expr="//table" position="after">
+    <p t-if="care">Care of the tools: <t t-out="currency(care)"/>, not given back.</p>
   </xpath>
 </t>`
 

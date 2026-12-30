@@ -30,7 +30,6 @@
     ["rows[1].label", "two"],
     ["rows.length", 2],
     ["name.length", 3],
-    ["name[0]", "A"],
     ["nil.length", 0],
     ["`${name} has ${n}`", "Awa has 3"],
     ["`a\\`b`", "a`b"],
@@ -67,6 +66,7 @@
     [".5 + 1e2", 100.5]
   ],
   "apart": [
+    ["name[0]", "A", null, "a text is no list: where one came in its place, its first letter is what nobody meant to print"],
     ["nil ? 'some' : 'no'", "some", "no", "an empty list is nothing to print; a page tells a list still loading by it"],
     ["{} ? 'some' : 'no'", "some", "no", "as an empty list"],
     ["not nil", false, true, "as an empty list"],
@@ -88,7 +88,7 @@
     ["x => x", "no function of its own"],
     ["name.toUpperCase()", "by their name"],
     ["fetch('x')", "not a function of documents: number, currency"],
-    ["rows.map(r => r.id)", "is for pages"]
+    ["rows.map(r => r.id)", "by their name"]
   ],
   "gives": [
     ["currency(1234567, 'XOF')", "fr", "1\u202f234\u202f567\u00a0XOF"],
@@ -143,7 +143,8 @@
     ["`a${by.z}`", "by.z"],
     ["upper(missing)", "missing"],
     ["-missing", "missing"],
-    ["missing?.deep", "missing"]
+    ["missing?.deep", "missing"],
+    ["name[0]", "name[0]"]
   ],
   "currencies": {
     "XOF": 0,

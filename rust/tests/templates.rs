@@ -487,8 +487,9 @@ fn what_nests_without_end_is_refused_and_nothing_breaks() {
             &format!("<t t-name=\"shop.X\"><p t-esc=\"{e}\"/></t>"),
         )])
     };
-    assert!(say("(".repeat(90_000))[0].contains("nests too deep"));
-    assert!(say("`${".repeat(90_000))[0].contains("nests too deep"));
+    assert!(say("(".repeat(5000))[0].contains("nests too deep"));
+    assert!(say("`${".repeat(2000))[0].contains("nests too deep"));
+    assert!(say("(".repeat(90_000))[0].contains("at most 8000 characters"));
     let find = format!(
         "<t t-inherit=\"shop.X\"><xpath expr=\"{}\"/></t>",
         "a[".repeat(900)

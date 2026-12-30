@@ -220,9 +220,7 @@ impl Check<'_> {
                 open = false;
                 continue;
             };
-            let follows = ["t-elif", "t-else"]
-                .iter()
-                .find_map(|n| child.attribute(n));
+            let follows = ["t-elif", "t-else"].iter().find_map(|n| child.attribute(n));
             if let Some(lone) = follows.filter(|_| !open) {
                 let what = "t-elif or t-else without a t-if before it".into();
                 self.error(name, Code::BadTemplate, lone.at, what);
@@ -266,7 +264,15 @@ impl Check<'_> {
                 self.error(name, Code::BadTemplate, a.at, what);
             }
         } else if !DIRECTIVES.contains(&word) {
-            let of_pages = ["t-on-", "t-prop-", "t-model", "t-ref", "t-slot", "t-set-slot", "t-props"];
+            let of_pages = [
+                "t-on-",
+                "t-prop-",
+                "t-model",
+                "t-ref",
+                "t-slot",
+                "t-set-slot",
+                "t-props",
+            ];
             if of_pages.iter().any(|p| word.starts_with(p)) {
                 let what = format!("{word} is for pages: nothing happens on a document");
                 return self.error(name, Code::IdleWord, a.at, what);

@@ -63,6 +63,7 @@ A page shows a program's own values; a document prints data that people typed an
 | `none + 1`, `1 / 0` | `1`, `Infinity` | nothing |
 | `none + 'x'` | `nullx` | `x` |
 | `[1, 2] == [1, 2]` | false | true: what they hold counts |
+| `name[0]` when `name` is a text | its first letter | absent: a text is no list |
 | A value absent from the data | `undefined` | stops the document, unless `??`, `default` or a `t-if` takes it |
 
 Every one of these cases is in [`parity/documents.json`](https://github.com/streamline-pulse/viewkrafter/blob/main/parity/documents.json), given to both engines.

@@ -10,10 +10,12 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use time::format_description::well_known::Rfc3339;
 use viewkrafter::documents::{Failure, Language, Library, Options};
-use viewkrafter::templates::{Source, Unreadable};
+use viewkrafter::templates::{Finding, Source, Unreadable};
 
 #[derive(Deserialize)]
 #[serde(tag = "ask", rename_all = "snake_case")]
+// One question is held at a time.
+#[allow(clippy::large_enum_variant)]
 enum Question {
     Open {
         #[serde(default)]
@@ -140,6 +142,12 @@ impl From<Failure> for No {
     }
 }
 
+impl From<Box<Finding>> for No {
+    fn from(why: Box<Finding>) -> Self {
+        Self(json!(why))
+    }
+}
+
 impl From<Unreadable> for No {
     fn from(why: Unreadable) -> Self {
         Self(json!(why))
@@ -159,7 +167,9 @@ fn within<T>(library: usize, ask: impl FnOnce(&Library) -> Result<T, No>) -> Res
 
 fn edit(source: &mut Source, edit: Edit) -> Result<(), Unreadable> {
     match edit {
-        Edit::SetAttribute { at, name, value } => source.set_attribute(&at, &name, value.as_deref()),
+        Edit::SetAttribute { at, name, value } => {
+            source.set_attribute(&at, &name, value.as_deref())
+        }
         Edit::SetText { at, text } => source.set_text(&at, &text),
         Edit::Insert { into, before, xml } => source.insert(&into, before, &xml),
         Edit::Replace { at, xml } => source.replace(&at, &xml),
@@ -182,7 +192,10 @@ fn draw(library: &Library, name: &str, data: &Value, asked: Asked) -> Result<Val
     let mut drawn = library.draw(name, data, &options)?;
     let wanted = drawn.pictures.asked();
     let address = |picture: &Value| asked.pictures.get(&picture.to_string()).cloned();
-    let pictures: Vec<String> = wanted.iter().map(|p| address(p).unwrap_or_default()).collect();
+    let pictures: Vec<String> = wanted
+        .iter()
+        .map(|p| address(p).unwrap_or_default())
+        .collect();
     drawn.fill(&pictures)?;
     let without = wanted.iter().filter(|p| address(p).is_none());
     let without = without.map(|p| json!({ "key": p.to_string(), "value": p }));
@@ -199,7 +212,12 @@ fn draw(library: &Library, name: &str, data: &Value, asked: Asked) -> Result<Val
 
 fn answer(question: Question) -> Result<Value, No> {
     Ok(match question {
-        Question::Open { rights, owners, files, versions } => {
+        Question::Open {
+            rights,
+            owners,
+            files,
+            versions,
+        } => {
             let mut library = match rights {
                 Some(rights) => Library::with_rights(rights),
                 None => Library::new(),
@@ -210,7 +228,13 @@ fn answer(question: Question) -> Result<Value, No> {
             for File { owner, file, xml } in &files {
                 library.add(owner, file, xml);
             }
-            for Version { by, rank, name, xml } in &versions {
+            for Version {
+                by,
+                rank,
+                name,
+                xml,
+            } in &versions
+            {
                 library.add_version(by, *rank, name, xml)?;
             }
             LIBRARIES.with_borrow_mut(|all| {
@@ -228,17 +252,18 @@ fn answer(question: Question) -> Result<Value, No> {
             }
             Value::Null
         }),
-        Question::Draw { library, name, data, options } => {
-            within(library, |l| draw(l, &name, &data, options))?
-        }
+        Question::Draw {
+            library,
+            name,
+            data,
+            options,
+        } => within(library, |l| draw(l, &name, &data, options))?,
         Question::Check { library } => within(library, |l| Ok(json!(l.check())))?,
         Question::Names { library } => within(library, |l| Ok(json!(l.names())))?,
         Question::Variables { library, name } => {
             within(library, |l| Ok(json!(l.variables(&name)?)))?
         }
-        Question::Pictures { library, name } => {
-            within(library, |l| Ok(json!(l.pictures(&name)?)))?
-        }
+        Question::Pictures { library, name } => within(library, |l| Ok(json!(l.pictures(&name)?)))?,
         Question::Composed { library, name } => within(library, |l| {
             let (xml, set_aside) = l.composed(&name)?;
             Ok(json!({ "xml": xml, "set_aside": set_aside }))

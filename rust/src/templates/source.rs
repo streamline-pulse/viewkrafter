@@ -351,11 +351,13 @@ fn spot(node: roxmltree::Node, read: &str, lines: &Lines) -> Spot {
         let nodes: Vec<_> = node.children().filter(|n| !n.is_text()).collect();
         let texts: Vec<_> = node.children().filter(|n| n.is_text()).collect();
         // What stands between two pieces that are no text is one text, however it is written.
-        let mut text = |from: usize, to: usize, children: &mut Vec<Spot>| {
+        let text = |from: usize, to: usize, children: &mut Vec<Spot>| {
             if from == to {
                 return;
             }
-            let held = texts.iter().filter(|t| (from..to).contains(&t.range().start));
+            let held = texts
+                .iter()
+                .filter(|t| (from..to).contains(&t.range().start));
             let text = held.filter_map(|t| t.text()).collect();
             children.push(Spot::leaf(place(from..to), Piece::Text { text }));
         };

@@ -7,6 +7,19 @@ use std::hash::{BuildHasher, Hasher};
 
 use serde_json::Value;
 
+/// An address as any place of a page reads it: nothing in it ends the quotes around it.
+fn address(given: &str, out: &mut String) {
+    for c in given.chars() {
+        match c {
+            '"' => out.push_str("%22"),
+            '\'' => out.push_str("%27"),
+            '<' => out.push_str("%3C"),
+            '>' => out.push_str("%3E"),
+            c => out.push(c),
+        }
+    }
+}
+
 /// The pictures of a page, each once, and the mark that stands for them in it.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Pictures {
@@ -60,7 +73,7 @@ impl Pictures {
                 ));
             }
             out.push_str(&rest[..start]);
-            out.push_str(picture);
+            address(picture, &mut out);
             rest = after;
         }
         out.push_str(rest);

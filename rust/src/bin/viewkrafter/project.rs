@@ -340,7 +340,9 @@ fn templates_in(path: &Path) -> Result<Vec<PathBuf>, String> {
             }
         } else if path.extension().is_some_and(|e| e == "xml") {
             let bytes = fs::read(&path).map_err(wrong)?;
-            let first = std::str::from_utf8(&bytes).ok().and_then(|xml| tags(xml).next());
+            let first = std::str::from_utf8(&bytes)
+                .ok()
+                .and_then(|xml| tags(xml).next());
             // A part of documents may be named after its file.
             if is_named(&bytes) || matches!(first, Some("document" | "t")) {
                 out.push(path);

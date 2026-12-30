@@ -84,7 +84,7 @@ pub enum Kind {
 
 impl Kind {
     /// Reads `xml`, without drawing anything.
-    pub fn of(xml: &str) -> Result<Self, Finding> {
+    pub fn of(xml: &str) -> Result<Self, Box<Finding>> {
         let mut alone = Library::new();
         let file = alone.file("", "");
         let given = alone.read(file, xml);
@@ -99,7 +99,7 @@ impl Kind {
             _ => {
                 let why = "a file holds templates, or changes of templates";
                 let why = Reason::new(Code::BadFile, given[0].at, why.into());
-                Err(alone.finding(Level::Error, &why, None))
+                Err(alone.finding(Level::Error, &why, None).into())
             }
         }
     }
@@ -167,7 +167,7 @@ impl Library {
             }
             let stem = file.rsplit('/').next().unwrap_or(file);
             let stem = stem.strip_suffix(".xml").unwrap_or(stem);
-            let after_file = Some(format!("{owner}.{stem}")).filter(|_| alone);
+            let after_file = alone.then(|| format!("{owner}.{stem}"));
             let Some(name) = said(&element, "t-name").or(after_file) else {
                 let why = format!("{owner}: a template among others needs a t-name");
                 self.refuse(&Reason::new(Code::BadName, at, why), None);
@@ -197,7 +197,7 @@ impl Library {
         rank: u8,
         name: &str,
         xml: &str,
-    ) -> Result<(), Finding> {
+    ) -> Result<(), Box<Finding>> {
         let file = self.file(by, name);
         let given = self.read(file, xml).and_then(|mut given| {
             let element = given.remove(0);
@@ -681,7 +681,8 @@ impl<'l> Work<'l> {
     fn apply(&mut self, to: Arc<Element>, name: &str, change: &Entry) -> Arc<Element> {
         let by = &change.by;
         let read = attributes_hold(by, name, &change.element);
-        let made = read.and_then(|()| changed_by(by, name, &to, std::slice::from_ref(&change.element)));
+        let made =
+            read.and_then(|()| changed_by(by, name, &to, std::slice::from_ref(&change.element)));
         match made {
             Ok((element, _)) => Arc::new(element),
             Err(why) => {
