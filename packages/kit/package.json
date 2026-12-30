@@ -1,6 +1,6 @@
 {
   "name": "@streamline-pulse/viewkrafter-kit",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Thirty components for work screens, drawn by viewkrafter-templates: tables, windows, choices, fields, statuses. One theme of CSS variables, light and dark, keyboard and screen readers included",
   "license": "MIT",
   "type": "module",
