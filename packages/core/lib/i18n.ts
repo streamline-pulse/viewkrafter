@@ -166,8 +166,10 @@ export function totalText(total: number, locale?: string): string {
 }
 
 /** The text of a label in a locale, then in French or English, then any, then the fallback. */
-export function labelOf(label: Label | null | undefined, locale?: string, fallback = ""): string {
+export function labelOf(label: Label | string | null | undefined, locale?: string, fallback = ""): string {
   if (!label) return fallback;
+  // Written in one language, by code.
+  if (typeof label === "string") return label;
   const wanted = language(locale);
   return (
     label[locale ?? ""] ??

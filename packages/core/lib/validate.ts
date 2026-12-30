@@ -1,3 +1,4 @@
+import { validatePage } from "./page.js";
 import type { ValidationResult, ViewError } from "./types.js";
 
 export const SUPPORTED_VERSION = 1;
@@ -64,6 +65,7 @@ export function specFieldRefs(viewType: string, spec: unknown): string[] {
 
 /** Checks a view spec against the rules shared by every ViewKrafter implementation. */
 export function validateView(viewType: string, spec: unknown): ValidationResult {
+  if (viewType === "page") return validatePage(spec);
   const out = new Collector();
   if (!isObject(spec)) {
     return { ok: false, errors: [{ code: "vk.not_object", path: "$", message: "a view spec must be a JSON object" }] };
@@ -83,9 +85,6 @@ export function validateView(viewType: string, spec: unknown): ValidationResult 
       break;
     case "dashboard":
       validateDashboard(spec, out);
-      break;
-    case "portal_page":
-      validatePortalPage(spec, out);
       break;
     case "block":
       break;
@@ -310,29 +309,5 @@ function validateMeasure(measure: unknown, path: string, out: Collector) {
     out.push("vk.unknown_measure", `${path}.agg`, `agg must be one of ${MEASURES.join(", ")}`);
   } else if (measure.agg !== "count" && !isFilled(measure.field)) {
     out.push("vk.measure_missing_field", `${path}.field`, `a ${measure.agg} requires a non-empty \`field\``);
-  }
-}
-
-/** A custom element name: lowercase, starting with a letter, with a hyphen. */
-const ELEMENT_TAG = /^[a-z][a-z0-9._]*-[a-z0-9._-]*$/;
-
-function validateElementBlock(block: Json, path: string, out: Collector) {
-  if (!(typeof block.tag === "string" && ELEMENT_TAG.test(block.tag)))
-    out.push("vk.invalid_element_tag", `${path}.tag`, "an element block requires a custom element `tag` (lowercase, with a hyphen)");
-  if (block.props !== undefined && block.props !== null && !isObject(block.props))
-    out.push("vk.invalid_element_props", `${path}.props`, "the `props` of an element block is an object");
-}
-
-function validatePortalPage(spec: Json, out: Collector) {
-  if (!(typeof spec.route === "string" && spec.route.startsWith("/")))
-    out.push("vk.invalid_route", "$.route", "a portal page requires a `route` starting with `/`");
-  if (Array.isArray(spec.blocks) && spec.blocks.length > 0) {
-    spec.blocks.forEach((block, i) => {
-      if (!(isObject(block) && isFilled(block.kind)))
-        out.push("vk.missing_kind", `$.blocks[${i}].kind`, "a block requires a non-empty `kind`");
-      else if (block.kind === "element") validateElementBlock(block, `$.blocks[${i}]`, out);
-    });
-  } else {
-    out.push("vk.missing_blocks", "$.blocks", "a portal page requires a non-empty `blocks` array");
   }
 }

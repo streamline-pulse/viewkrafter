@@ -1,7 +1,7 @@
 /** A text in several languages, keyed by locale: `{ "fr": "Titre", "en": "Title" }`. */
 export type Label = Record<string, string>;
 
-export type ViewType = "list" | "form" | "kanban" | "dashboard" | "portal_page" | "block";
+export type ViewType = "list" | "form" | "kanban" | "dashboard" | "page" | "block";
 
 export type ColumnFormat = "text" | "date" | "datetime" | "number" | "boolean";
 
@@ -154,26 +154,6 @@ export interface DashboardSpec {
   cells: DashboardCell[];
 }
 
-export interface PageBlock {
-  kind: string;
-  text?: Label | null;
-  label?: Label | null;
-  to?: string;
-  model?: string;
-  form?: string;
-  /** An `element` block: the custom element the page places, given `props` as its properties. */
-  tag?: string;
-  /** What a kind of block needs beyond these. */
-  props?: Record<string, unknown>;
-}
-
-export interface PortalPageSpec {
-  v?: 1;
-  route: string;
-  label?: Label | null;
-  blocks: PageBlock[];
-}
-
 /** A field of a model, as the application describes it. */
 export interface FieldMeta {
   name: string;
@@ -223,7 +203,30 @@ export interface DataSource {
   query(descriptor: QueryDescriptor): Promise<QueryResult>;
   meta(model: string): Promise<ModelMeta>;
   update?(model: string, id: unknown, values: Row): Promise<void>;
+  /** Creates a record and gives it, or its id. */
+  create?(model: string, values: Row): Promise<unknown>;
+  remove?(model: string, id: unknown): Promise<void>;
+  /** What happened to a record, the latest first. */
+  history?(model: string, id: unknown): Promise<HistoryEntry[]>;
   subscribe?(topic: string, listener: (event: unknown) => void): () => void;
+}
+
+/** Something that happened to a record. */
+export interface HistoryEntry {
+  key?: string;
+  /** What was done. */
+  title: Label | string;
+  /** When, as ISO 8601. */
+  at?: string;
+  /** By whom. */
+  by?: string;
+  /** Why, or what was said. */
+  text?: Label | string;
+  status?: string;
+  tone?: string;
+  icon?: string;
+  /** What it changed. */
+  changes?: { label: Label | string; before?: unknown; after?: unknown }[];
 }
 
 export interface ViewError {
