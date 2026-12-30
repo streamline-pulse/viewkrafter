@@ -2,6 +2,7 @@
 //! preview shows is what a server draws.
 //!
 //! A question goes in as JSON, its answer comes out as JSON: `packages/documents` is the other side.
+//! With the feature `project`, it also runs the command `viewkrafter`, for `packages/tools`.
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
@@ -62,6 +63,14 @@ enum Question {
         page: bool,
         #[serde(default)]
         edits: Vec<Edit>,
+    },
+    /// Runs `viewkrafter` with these arguments, on the files given.
+    #[cfg(feature = "project")]
+    Command {
+        args: Vec<String>,
+        files: BTreeMap<String, String>,
+        folders: BTreeMap<String, Vec<String>>,
+        absent: Vec<String>,
     },
 }
 
@@ -277,6 +286,18 @@ fn answer(question: Question) -> Result<Value, No> {
                 edit(&mut source, one)?;
             }
             json!({ "xml": source.xml(), "tree": source.tree() })
+        }
+        #[cfg(feature = "project")]
+        Question::Command {
+            args,
+            files,
+            folders,
+            absent,
+        } => {
+            let disk = viewkrafter::project::Given::new(files, folders, absent);
+            let said = viewkrafter::project::run(&disk, args);
+            // What it says counts once nothing is wanted.
+            json!({ "said": said, "wanted": disk.wanted() })
         }
     })
 }

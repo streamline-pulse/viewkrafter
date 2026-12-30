@@ -4,6 +4,8 @@
 pub mod documents;
 mod names;
 mod page;
+#[cfg(feature = "cli")]
+pub mod project;
 #[cfg(feature = "templates")]
 pub mod templates;
 mod validate;

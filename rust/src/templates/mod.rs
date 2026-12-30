@@ -71,6 +71,8 @@ pub struct Settings {
     pub components: Components,
     /// The kinds of blocks the application draws itself in pages: `addBlockKinds`.
     pub kinds: Vec<String>,
+    /// The names of the documents a block `document` may show. `None`: not judged.
+    pub documents: Option<BTreeSet<String>>,
 }
 
 impl Default for Settings {
@@ -82,6 +84,7 @@ impl Default for Settings {
             protections: BTreeMap::new(),
             components: Components::new(),
             kinds: vec![],
+            documents: None,
         }
     }
 }
