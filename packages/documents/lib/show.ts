@@ -8,6 +8,18 @@ export interface ShowOptions {
   scale?: number | 'fit'
 }
 
+interface Policy {
+  createHTML(html: string): string
+}
+let policy: Policy | undefined
+
+/** The document, as a page that asks for Trusted Types takes it: the frame runs nothing of it. */
+function trusted(html: string): string {
+  const types = (globalThis as { trustedTypes?: { createPolicy(name: string, rules: Policy): Policy } }).trustedTypes
+  policy ??= types ? types.createPolicy('viewkrafter-documents', { createHTML: (given) => given }) : { createHTML: (given) => given }
+  return policy.createHTML(html)
+}
+
 /**
  * Shows a document in a frame, on a sheet as wide as its page. No script of it runs and it reads
  * nothing of the page around it. The sheet is one: where a page ends is for what makes the PDF.
@@ -32,5 +44,5 @@ export function show(frame: HTMLIFrameElement, drawn: Pick<Drawn, 'html' | 'page
   // The margins of the paper are those of @page, which a screen does not draw.
   const sheet = `<style>@media screen{html{box-sizing:border-box;min-height:100%;padding:${margin ?? '0'};background:#fff}}</style>`
   const head = drawn.html.indexOf('</head>')
-  frame.srcdoc = head < 0 ? sheet + drawn.html : drawn.html.slice(0, head) + sheet + drawn.html.slice(head)
+  frame.srcdoc = trusted(head < 0 ? sheet + drawn.html : drawn.html.slice(0, head) + sheet + drawn.html.slice(head))
 }
