@@ -1,7 +1,6 @@
 import { formatLocale, labelOf, wordsFor } from "./i18n.js";
 import type {
   ColumnFormat,
-  DataSource,
   FieldMeta,
   Label,
   ListAction,
