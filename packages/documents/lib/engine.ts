@@ -181,16 +181,17 @@ export class Engine {
 
   /** Opens templates, to draw and check them. A change of one of them is a library of its own. */
   open(templates: Templates): Library {
-    const open = () => this.#ask('open', { ...templates }) as number
-    return new Library((question, asked) => this.#ask(question, asked), open, () => this.#life)
+    const open = () => this.ask('open', { ...templates }) as number
+    return new Library((question, asked) => this.ask(question, asked), open, () => this.#life)
   }
 
   /** Reads a template, makes `edits` to it one after the other, and tells what it has become. */
   edit(xml: string, edits: readonly Edit[] = [], kind: 'document' | 'page' = 'document'): { xml: string; tree: Piece } {
-    return this.#ask('edit', { xml, edits, page: kind === 'page' }) as { xml: string; tree: Piece }
+    return this.ask('edit', { xml, edits, page: kind === 'page' }) as { xml: string; tree: Piece }
   }
 
-  #ask(question: string, asked: object): unknown {
+  /** Asks the WebAssembly itself: `viewkrafter-tools` runs its own, which answers more. */
+  ask(question: string, asked: object): unknown {
     // Nothing is asked of outside: the engine reads no file, no clock and no network.
     const run = (this.#running ??= new WebAssembly.Instance(this.#module).exports as unknown as Exports)
     const bytes = writer.encode(JSON.stringify({ ...asked, ask: question }))
