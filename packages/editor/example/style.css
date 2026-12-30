@@ -1,0 +1,7 @@
+/* The whole look of the project: two colours. Everything else follows, the editor included. */
+:root { --vk-color-primary: #1f5d4c; --vk-color-accent: #c98a1b; }
+[data-vk-theme='dark'] { --vk-color-primary: #8fd0ba; --vk-color-accent: #f0b95a; }
+@media (prefers-color-scheme: dark) {
+  [data-vk-theme='auto'] { --vk-color-primary: #8fd0ba; --vk-color-accent: #f0b95a; }
+}
+body { margin: 0; height: 100dvh; background: var(--vk-color-surface); color: var(--vk-color-text); font: 1rem/1.5 system-ui, sans-serif; }
