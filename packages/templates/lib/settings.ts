@@ -16,7 +16,13 @@ export function prefixed(name: string): string {
 
 // An element, a class or a theme variable: a name that starts there, not one that holds it; or its
 // start alone between quotes, as in `[class^='vk-']`.
-const OWN = /(^|[^\w-]|(?<![\w-])--)vk-(?=[a-z'"])/g
+const OWN = /(^|[^\w-]|(?<![\w-])--)vk-(?=[a-z'"])([\w-]*)/g
+
+/** The elements of other libraries: they keep their name whatever the prefix is. */
+const others = new Set<string>()
+export function keepName(tag: string): void {
+  others.add(tag)
+}
 
 /**
  * Templates or styles written with `vk-`, under the prefix in place: `<vk-button>`, `.vk-card`
@@ -24,7 +30,8 @@ const OWN = /(^|[^\w-]|(?<![\w-])--)vk-(?=[a-z'"])/g
  */
 export function withPrefix(source: string): string {
   used = true
-  return settings.prefix === 'vk' ? source : source.replace(OWN, `$1${settings.prefix}-`)
+  if (settings.prefix === 'vk') return source
+  return source.replace(OWN, (found, before: string, name: string) => (others.has(`vk-${name}`) ? found : `${before}${settings.prefix}-${name}`))
 }
 
 /** The value `<style>` elements of templates carry, for a page whose policy asks for one. */

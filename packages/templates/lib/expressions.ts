@@ -364,6 +364,16 @@ export function parse(source: string): Expression {
   return node
 }
 
+/** What is wrong in an expression, or null when it reads: nothing is evaluated. */
+export function checkExpression(source: string): string | null {
+  try {
+    parse(source)
+    return null
+  } catch (e) {
+    return e instanceof Error ? e.message : String(e)
+  }
+}
+
 /** Where names are read: the locals of the template first, then the component. */
 export interface Scope {
   [name: string]: unknown

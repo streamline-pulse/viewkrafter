@@ -6,10 +6,11 @@ import { live } from 'lit-html/directives/live.js'
 import { ref } from 'lit-html/directives/ref.js'
 import { repeat } from 'lit-html/directives/repeat.js'
 import { unsafeHTML } from 'lit-html/directives/unsafe-html.js'
+import { adoptionOf, given, keepAdoption, property, type Adoption } from './adopt.ts'
 import { componentOf, evaluate, parse, parsePlace, refusedName, runsCode, store, type Scope } from './expressions.ts'
 import { hostOf } from './host.ts'
+import type { Observer } from './reactive.ts'
 import { styleNonce } from './settings.ts'
-import { toRaw } from './reactive.ts'
 import { BY, onTemplatesChanged, template, trusted } from './store.ts'
 
 export type Draw = (scope: Scope) => TemplateResult
@@ -163,13 +164,6 @@ function attribute(value: unknown): unknown {
   return runsCode(String(value)) ? nothing : String(value)
 }
 
-/** A value given to a property as it is; never an address that runs, nor what lit takes for an order. */
-function property(value: unknown): unknown {
-  if (typeof value === 'string') return runsCode(value) ? '' : value
-  // Asked of the record behind it, so that asking does not follow it.
-  return value && typeof value === 'object' && '_$litDirective$' in toRaw(value) ? undefined : value
-}
-
 /** Sets the style through the object of the element: a strict security policy refuses the attribute, not this. */
 const styled = directive(
   class extends Directive {
@@ -213,8 +207,14 @@ function check(el: Element, cx: Context): void {
   for (const { name, value } of Array.from(el.attributes)) {
     if (name.startsWith('t-') && !/^t-(attf?|prop)-/.test(name)) continue
     const computed = name.startsWith('t-')
+    const prop = !computed && !PLAIN.test(name)
     // The props of a component are its own: they reach no element.
-    if (!computed && componentTags.has(el.tagName) && !PLAIN.test(name)) continue
+    if (prop && componentTags.has(el.tagName)) continue
+    // Those of an element of another library are properties of it, computed.
+    if (prop && adoptionOf(el.tagName)) {
+      if (refusedName(plainName(name)) || name === 'srcdoc') refuse(name, name)
+      continue
+    }
     const set = plainName(computed ? name.replace(/^t-(attf?|prop)-/, '') : name)
     if (refusedName(set)) refuse(name, name)
     if (!computed && runsCode(value)) refuse('a javascript: address', name)
@@ -236,9 +236,19 @@ const componentTags = new Set<string>()
 export function markComponentTag(tag: string): boolean {
   if (componentTags.has(tag)) return false
   componentTags.add(tag)
+  return forgetDrawings(tag)
+}
+
+/** Reads again the templates that draw `tag`; true when there are. */
+function forgetDrawings(tag: string): boolean {
   const before = Array.from(compiledCache).filter(([, known]) => known.xml.includes(`<${tag}`))
   for (const [name] of before) compiledCache.delete(name)
   return before.length > 0
+}
+
+/** Makes `tag` an element written as a component is; true when a template already drew it as a plain one. */
+export function markAdopted(tag: string, adoption: Adoption): boolean {
+  return keepAdoption(tag, adoption) && forgetDrawings(tag)
 }
 
 export type Slots = Record<string, (params?: unknown) => unknown>
@@ -358,6 +368,7 @@ function emitElement(b: Builder, el: Element, cx: Context): void {
 
   check(el, cx)
   if (componentTags.has(tag)) return emitComponent(b, el, cx)
+  if (adoptionOf(tag)) return emitAdopted(b, el, cx)
   b.text(`<${tag}`)
   for (const attr of Array.from(el.attributes)) emitAttribute(b, el, attr, cx)
   if (tag.includes('-')) {
@@ -564,48 +575,85 @@ function emitModel(b: Builder, el: Element, place: string): void {
 /** Attributes a component keeps on its tag as they are written; the others are its props, as expressions. */
 const PLAIN = /^(class|style|id|slot|aria-.+|data-.+|xmlns(:.+)?)$/
 
-function emitComponent(b: Builder, el: Element, cx: Context): void {
+/** What the tag of a component gives: its props, as expressions, and what it holds, by place. */
+function emitTag(b: Builder, el: Element, cx: Context): { props: (scope: Scope) => Record<string, unknown>; slots: Record<string, Draw>; rest: Node[] } {
   const tag = el.tagName
   const props: [string, Value][] = []
   b.text(`<${tag}`)
   for (const attr of Array.from(el.attributes)) {
     const { name, value } = attr
-    if (PLAIN.test(name) || name === 't-ref' || /^t-(on|attf?)-/.test(name)) emitAttribute(b, el, attr, cx)
+    if (PLAIN.test(name) || name === 't-ref' || /^t-(on|attf?)-/.test(name) || (name.startsWith('t-prop-') && adoptionOf(tag))) emitAttribute(b, el, attr, cx)
     else if (name === 't-props' || !name.startsWith('t-'))
       writtenBy(el.getAttribute(`${BY}-${name}`), () => props.push([name, signed(reading(value))]))
     else known(name, el, cx)
   }
-  const slots: Record<string, Draw> = {}
+  const fills = new Map<string, Draw[]>()
   const rest: Node[] = []
   for (const child of Array.from(el.childNodes)) {
     const slot = child.nodeType === 1 ? (child as Element).getAttribute('t-set-slot') : null
     if (slot === null) rest.push(child)
-    else slots[slot] = writtenBy((child as Element).getAttribute(BY), () => fragment([without(child as Element, 't-set-slot')], cx))
+    else fills.set(slot, [...(fills.get(slot) ?? []), writtenBy((child as Element).getAttribute(BY), () => fragment([without(child as Element, 't-set-slot')], cx))])
   }
+  // Several fill one place, each owner its own: they follow each other.
+  const slots = Object.fromEntries(Array.from(fills, ([name, draws]) => [name, draws.length > 1 ? together(draws, cx) : draws[0]]))
+  return {
+    slots,
+    rest,
+    props(scope) {
+      const out: Record<string, unknown> = {}
+      for (const [name, value] of props) {
+        if (name === 't-props') Object.assign(out, value(scope))
+        else out[camel(name)] = value(scope)
+      }
+      delete out['_$litDirective$']
+      return out
+    },
+  }
+}
+
+function together(draws: Draw[], cx: Context): Draw {
+  const b = new Builder(cx.kind)
+  for (const draw of draws) b.part((scope) => draw(scope))
+  return b.done()
+}
+
+function bound(slots: Record<string, Draw>, scope: Scope): Slots {
+  const out: Slots = {}
+  for (const name of Object.keys(slots)) {
+    out[name] = (params) => {
+      const s: Scope = Object.create(scope)
+      if (params !== undefined) s.slotProps = params
+      return slots[name](s)
+    }
+  }
+  return out
+}
+
+function emitComponent(b: Builder, el: Element, cx: Context): void {
+  const { props, slots, rest } = emitTag(b, el, cx)
   if (!rest.every(isBlank)) slots.default = fragment(rest, cx)
-  const named = Object.keys(slots)
+  const filled = Object.keys(slots).length > 0
   b.text(' .props=')
   b.part((scope) => {
-    const out: Record<string | symbol, unknown> = {}
-    for (const [name, value] of props) {
-      if (name === 't-props') Object.assign(out, value(scope))
-      else out[camel(name)] = value(scope)
-    }
-    delete out['_$litDirective$']
-    if (!named.length) return out
-    const bound: Slots = {}
-    for (const name of named) {
-      bound[name] = (params) => {
-        const s: Scope = Object.create(scope)
-        if (params !== undefined) s.slotProps = params
-        return slots[name](s)
-      }
-    }
-    out[SLOTS] = bound
+    const out = props(scope) as Record<string | symbol, unknown>
+    if (!filled) return out
+    out[SLOTS] = bound(slots, scope)
     out[SLOT_OWNER] = componentOf(scope)
     return out
   })
-  b.text(`></${tag}>`)
+  b.text(`></${el.tagName}>`)
+}
+
+/** An element of another library: its props are its properties, its places functions that draw. */
+function emitAdopted(b: Builder, el: Element, cx: Context): void {
+  const { props, slots, rest } = emitTag(b, el, cx)
+  b.text(' ')
+  b.part((scope) => given(el.tagName, props(scope), bound(slots, scope), componentOf(scope) as Observer | undefined))
+  b.text(' ')
+  b.part(() => ref(provided))
+  b.text('>')
+  if (!rest.every(isBlank)) emitChildren(b, rest, cx)
+  b.text(`</${el.tagName}>`)
 }
 
 const asked = new Set<string>()
@@ -617,12 +665,11 @@ function provided(element: Element | undefined): void {
   queueMicrotask(() => {
     const tag = element.localName
     if (customElements.get(tag)) return
-    hostOf(element)
-      .component(tag)
-      .catch((e: unknown) => {
-        if (!asked.has(tag)) console.warn(`[viewkrafter] <${tag}>:`, (e as Error)?.message ?? e)
-        asked.add(tag)
-      })
+    const load = adoptionOf(tag)?.load
+    Promise.resolve(load ? load() : hostOf(element).component(tag)).catch((e: unknown) => {
+      if (!asked.has(tag)) console.warn(`[viewkrafter] <${tag}>:`, (e as Error)?.message ?? e)
+      asked.add(tag)
+    })
   })
 }
 
