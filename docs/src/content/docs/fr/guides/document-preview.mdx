@@ -27,9 +27,34 @@ Le moteur pèse 640 ko, et 206 ko sur le réseau avec Brotli (252 ko avec gzip).
 
 ## Ce que fait `show`
 
-Le document est dessiné sur une feuille aussi large que sa page, dans un cadre où aucun script ne tourne. `scale` vaut `'fit'`, ou un nombre : 1 est la taille du papier.
+Le document est dessiné sur une feuille aussi large que sa page, dans un cadre où aucun script ne tourne. `scale` vaut `'fit'`, ou un nombre : 1 est la taille du papier. Avec `readable: true`, votre page peut lire la feuille, pour savoir par exemple sur quoi on appuie.
 
 C’est une seule longue feuille : la fin de chaque page est décidée par l’outil qui fabrique le PDF.
+
+## Dans une page en JSON
+
+Un bloc tout prêt montre un document dans [une page](../../pages/json/). Votre application l’ajoute en une ligne, et dit où sont les gabarits :
+
+```ts
+import { documentBlock } from '@streamline-pulse/viewkrafter-documents/block'
+import { addBlockKinds } from '@streamline-pulse/viewkrafter-pages'
+
+addBlockKinds({ document: documentBlock({ library: async () => (await loadEngine()).open({ files }) }) })
+```
+
+```json
+{ "kind": "document", "document": "shop.receipt", "bind": { "order": "record" } }
+```
+
+Ce que donne `bind` est la donnée du document : ici, `order` est l’enregistrement de la page. Le document est redessiné quand elle change, quand la langue change, et quand un autre bloc enregistre quelque chose.
+
+| Option | Ce qu’elle dit |
+|---|---|
+| `library` | Les gabarits, ou une fonction qui les ouvre : elle est appelée la première fois qu’un document se montre |
+| `data` | Ce que le document imprime, quand `bind` ne suffit pas : une fonction qui reçoit `document`, `bound`, `scope`, `locale`, et peut interroger votre serveur |
+| `draw` | La monnaie, les images et les autres options de `library.draw` |
+
+Quand une valeur manque, la personne lit une phrase, et la console dit laquelle. Le PDF, les sceaux et le droit de voir un document restent dans votre application. Ajoutez `"document"` à `kinds` dans `viewkrafter.json` : [`viewkrafter check`](../check/) signale alors un document qui n’existe pas.
 
 ## Les images
 
@@ -51,7 +76,7 @@ Une page qui a une `Content-Security-Policy` a besoin de deux choses :
 
 ## Changer un gabarit sans le réécrire
 
-`edit` change un gabarit à un endroit et laisse tous les autres caractères comme ils étaient, commentaires et blancs compris. Un éditeur se construit dessus :
+`edit` change un gabarit à un endroit et laisse tous les autres caractères comme ils étaient, commentaires et blancs compris. [L’éditeur visuel](../visual-editor/) est construit dessus :
 
 ```ts
 const { tree } = engine.edit(xml)

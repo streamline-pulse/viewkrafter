@@ -6,19 +6,27 @@
 import { pieces } from '../lib/index.ts'
 import { VIEWS } from '../lib/views.ts'
 import { reference } from './reference.ts'
+import { VIEW_WORDS } from './views.ts'
 
 type Words = { en: string; fr: string }
 interface Component {
   template?: string
-  props: Record<string, { type: string } & Partial<Words>>
-  events: Record<string, { detail: string } & Partial<Words>>
-  slots: Record<string, Partial<Words>>
+  props: Record<string, { type: string } & Words>
+  events: Record<string, { detail: string } & Words>
+  slots: Record<string, Words>
 }
 
 export const kebab = (name: string): string => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
 const mapped = <A, B>(of: Record<string, A> | undefined, to: (value: A) => B): Record<string, B> => Object.fromEntries(Object.entries(of ?? {}).map(([key, value]) => [key, to(value)]))
 
 const stencil = await Bun.file(`${import.meta.dir}/../../wc/src/components.d.ts`).text()
+
+/** What is said of a property, an event or a place of a view. */
+function words(of: 'props' | 'events' | 'slots', name: string): Words {
+  const said = VIEW_WORDS[of][name]
+  if (!said) throw new Error(`gallery/views.ts says nothing of ${of} ${name}`)
+  return { en: said[0], fr: said[1] }
+}
 
 /** What a view takes and tells, as Stencil writes it. */
 function view(tag: string): Component {
@@ -27,10 +35,12 @@ function view(tag: string): Component {
   const props: Component['props'] = {}
   const events: Component['events'] = {}
   for (const [, key, type] of body.matchAll(/^ {8}"(\w+)"\??: (.+);$/gm)) {
-    if (/^onVk[A-Z]/.test(key)) events[key[2].toLowerCase() + key.slice(3)] = { detail: /CustomEvent<(.*)>\) => void/.exec(type)?.[1] ?? 'unknown' }
-    else props[kebab(key)] = { type }
+    if (/^onVk[A-Z]/.test(key)) {
+      const name = key[2].toLowerCase() + key.slice(3)
+      events[name] = { detail: /CustomEvent<(.*)>\) => void/.exec(type)?.[1] ?? 'unknown', ...words('events', name) }
+    } else props[kebab(key)] = { type, ...words('props', kebab(key)) }
   }
-  return { props, events, slots: mapped(VIEWS[tag].slots, () => ({})) }
+  return { props, events, slots: Object.fromEntries(Object.keys(VIEWS[tag].slots ?? {}).map((name) => [name, words('slots', name)])) }
 }
 
 /** What `reference.json` holds: each component under its tag, with the prefix `vk`, then the views. */

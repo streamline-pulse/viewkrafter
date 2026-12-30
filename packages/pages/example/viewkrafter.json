@@ -2,5 +2,5 @@
   "owners": { "shop": "shop", "gifts": "gifts" },
   "documents": { "shop": "documents" },
   "rights": { "gifts": ["shop"] },
-  "kinds": ["receipt"]
+  "kinds": ["document"]
 }

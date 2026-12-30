@@ -1,0 +1,82 @@
+{
+  "name": "@streamline-pulse/viewkrafter-tools",
+  "version": "0.8.0",
+  "description": "The command viewkrafter: the check of screens, pages and documents, the help in the editor, and a project to start from",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "sideEffects": false,
+  "bin": {
+    "viewkrafter": "bin/viewkrafter.js"
+  },
+  "keywords": [
+    "templates",
+    "language-server",
+    "lint",
+    "starter",
+    "viewkrafter"
+  ],
+  "files": [
+    "bin",
+    "dist",
+    "schemas",
+    "starter",
+    "check.wasm",
+    "viewkrafter.vsix",
+    "LICENSE"
+  ],
+  "scripts": {
+    "engine": "bun ../documents/scripts/engine.ts \"$PWD/check.wasm\" project",
+    "known": "bun scripts/known.ts",
+    "build": "rm -rf dist && bun run known && tsc -p .",
+    "prepublishOnly": "cp ../../LICENSE . && bun run engine && bun run build && bun run --cwd ../../editors/vscode build",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "bun test && bun run typecheck"
+  },
+  "dependencies": {
+    "@streamline-pulse/viewkrafter-documents": "workspace:*"
+  },
+  "devDependencies": {
+    "@streamline-pulse/viewkrafter-core": "workspace:*",
+    "@streamline-pulse/viewkrafter-kit": "workspace:*",
+    "@streamline-pulse/viewkrafter-pages": "workspace:*",
+    "@streamline-pulse/viewkrafter-templates": "workspace:*",
+    "@types/bun": "^1.3.14",
+    "@types/node": "catalog:",
+    "jsdom": "^26.1.0",
+    "typescript": "catalog:"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./json": {
+      "types": "./dist/json.d.ts",
+      "import": "./dist/json.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js"
+    },
+    "./schemas/*": "./schemas/*",
+    "./check.wasm": "./check.wasm"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/streamline-pulse/viewkrafter.git",
+    "directory": "packages/tools"
+  },
+  "homepage": "https://viewkrafter.com/guides/editor/",
+  "bugs": {
+    "url": "https://github.com/streamline-pulse/viewkrafter/issues"
+  }
+}

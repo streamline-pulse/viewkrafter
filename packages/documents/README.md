@@ -16,6 +16,7 @@ show(document.querySelector('iframe'), await library.draw('shop.receipt', { numb
 - `draw` gives the HTML, the name of the file and the page, or throws a `DocumentError` that names the missing value.
 - `check` tells what is wrong in a template before any data is given.
 - `edit` changes a template at one place and keeps every other character.
+- `documentBlock`, from `viewkrafter-documents/block`, is a block for [the pages in JSON](https://viewkrafter.com/pages/json/): `addBlockKinds({ document: documentBlock({ library }) })`.
 - `loadEngine(source)` reads the engine from elsewhere: an address, a response, bytes, a module.
 
 The engine weighs 640 kB, 206 kB with Brotli. A page with a security policy needs `'wasm-unsafe-eval'` in its `script-src`.

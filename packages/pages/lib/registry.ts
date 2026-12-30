@@ -6,7 +6,7 @@ import { isAside, setAside } from '@streamline-pulse/viewkrafter-templates/store
 
 /** A block the application draws itself, in pages written in JSON: `{ "kind": "tracking" }`. */
 export interface BlockKind {
-  /** The element that draws it: a component gets `block`, `scope` and `act` as props, another element as properties. */
+  /** The element that draws it: a component gets `block`, `scope`, `act`, and `bound`, what its `bind` gives, as props; another element, as properties. */
   tag: string
 }
 

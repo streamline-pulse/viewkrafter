@@ -1,0 +1,142 @@
+---
+title: "The visual editor"
+description: "Compose a page or a document without writing code, in your own application, over the files you already have."
+---
+
+Someone who does not write code can compose a page, or a letter, and see it as it will be. The editor below is a component you put in your application. It reads and writes the same JSON and the same templates as those written by hand: there is no other format, and what a person does not touch stays as it was, to the letter.
+
+![The editor of pages: the blocks to add and the structure on the left, the page in the middle, the settings of the chosen block on the right.](../../../assets/visual-page-en.png)
+
+```sh
+npm install @streamline-pulse/viewkrafter-editor
+```
+
+## A page
+
+```ts
+import '@streamline-pulse/viewkrafter-wc/styles.css'
+import { configure } from '@streamline-pulse/viewkrafter-templates'
+import { defineKit } from '@streamline-pulse/viewkrafter-kit'
+import { createPagesHost } from '@streamline-pulse/viewkrafter-pages'
+import { defineEditor, PageEditor } from '@streamline-pulse/viewkrafter-editor'
+
+configure({ host: createPagesHost({ data: source }) })
+defineKit()
+defineEditor()
+
+const editor = document.createElement(PageEditor.tag) as PageEditor
+editor.props = {
+  source: text, // the JSON of the page; empty for a new one
+  models: ['shop.order', { value: 'shop.client', label: { en: 'Clients', fr: 'Clients' } }],
+  savable: true,
+}
+editor.addEventListener('save', (event) => keep(event.detail.source))
+document.querySelector('main').append(editor)
+```
+
+The page is drawn with the data of your application, through [the same source](../data-source/) as everywhere else. The editor takes the size of the place it is given: only its long parts scroll. Give that place a height.
+
+| Property | What it says |
+|---|---|
+| `source` | The page, as its file has it |
+| `models` | The models a page may show |
+| `pages` | The pages a link may open: `{ to, label }` |
+| `rights` | The rights a block may ask for |
+| `templates`, `elements`, `documents` | What of your application a block may draw |
+| `kinds` | How your own kinds of block are called, and what their settings ask |
+| `languages` | The languages its texts are written in; those of the host without them |
+| `savable` | Shows the button that saves |
+| `storeKey` | The name under which the browser keeps the widths of the panels |
+
+A kind of block that [your application added](../../pages/json/) is offered beside the others:
+
+```ts
+editor.props = {
+  ...editor.props,
+  kinds: { rating: { label: { en: 'Rating', fr: 'Avis' }, icon: 'star', properties: { order: 'text!', live: 'flag' }, start: { order: 'last' } } },
+}
+```
+
+## A document
+
+The sheet is drawn by [the engine that makes the document](../document-preview/), so what is composed is what will be made.
+
+![The editor of documents: the sheet in the middle, a date chosen on it, and on the right the value it prints and how it is written.](../../../assets/visual-document-en.png)
+
+```ts
+import { loadEngine } from '@streamline-pulse/viewkrafter-documents'
+import { DocumentEditor } from '@streamline-pulse/viewkrafter-editor'
+
+const editor = document.createElement(DocumentEditor.tag) as DocumentEditor
+editor.props = {
+  engine: await loadEngine(),
+  source: xml,
+  name: 'shop.receipt',
+  data: { order: { number: 'CMD-0042', client: 'Studio Nord', date: '2026-07-14' } },
+  names: { 'order.number': { en: 'Order number', fr: 'Numéro de commande' }, 'order.client': { en: 'Client', fr: 'Client' } },
+  savable: true,
+}
+```
+
+| Property | What it says |
+|---|---|
+| `engine` | The engine, as `loadEngine` gives it |
+| `source` | The template, as its file has it; empty for a new one |
+| `name` | What the document is called when its template does not say |
+| `files` | The other templates: the frame it stands in, the parts it calls |
+| `data` | An example of what it is made from. Its values are those a person may choose |
+| `names` | What a person calls each value, by its path; `lines.label` for a value of each line |
+| `options` | How it is drawn: the pictures, the currency, the language |
+| `savable`, `storeKey` | As for a page |
+
+Give `data` and `names` with care: with them, a person chooses "Order number" in a list and reads `CMD-0042` on the sheet. Use made-up data rather than that of a real person.
+
+**Words are written on the sheet itself**: press them twice, or choose them and press Enter. A value stands between braces, `{Client}`; `**bold**` and `*italic*` are written as such. A value printed as a date or an amount offers the ways to write it that suit it.
+
+What a template says that no setting covers, a calculation for example, is shown as it is written, and stays in place when what surrounds it moves.
+
+## What the editor tells
+
+| Event | When | `detail` |
+|---|---|---|
+| `change` | At each step, also when undoing | `{ source, errors }`, and `spec` for a page |
+| `save` | When the person saves | The same |
+
+`source` is the text to keep. `errors` holds what [`viewkrafter check`](../check/) would say; each one is also shown at its block, in the structure and in the settings. The editor lets a page that has errors be saved: decide in your application whether to accept it.
+
+Check on your server what the browser sends, as for any other text: [validation](../validation/) says how. The rights and the storage stay with your application.
+
+## The keyboard
+
+Everything can be done with the keyboard, and the button with a keyboard on it lists the keys.
+
+| Keys | What they do |
+|---|---|
+| Ctrl Z, Ctrl Y | Undo, redo |
+| Ctrl S, Ctrl D | Save, duplicate |
+| ↑ ↓ | Go through the structure |
+| Alt ↑ ↓ | Move the block up or down |
+| Alt → ← | Move it into the one before, or out of the one that holds it |
+| Enter | Change what is chosen |
+| Delete | Remove it |
+
+On a Mac, ⌘ replaces Ctrl.
+
+## In a shadow root
+
+The editor works inside the shadow root of a widget, dragging included. Styles of the page do not enter there: load those of the package in it.
+
+```ts
+import styles from '@streamline-pulse/viewkrafter-editor/styles.css?inline'
+
+defineEditor({ styles: false })
+const sheet = document.createElement('style')
+sheet.textContent = styles
+root.append(sheet, editor)
+```
+
+The file holds the styles of the kit and of the pages too. `?inline` is how Vite gives a file as text; other tools have their own way.
+
+## What it weighs
+
+The two editors weigh 59 kB on the network, 140 kB with the pages and the kit they are made of. Load them when someone starts to edit, with `import()`: the people who only read do not pay for them.

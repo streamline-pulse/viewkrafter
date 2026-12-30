@@ -449,3 +449,119 @@ shop/receipt.xml:2:29: error[bad_expression]: shop.receipt: in \"fetch(x)\": fet
     let said = run(&folder.0, &["check", "shop/basket.xml"]);
     assert_eq!(said.out, "nothing wrong (1 template, 0 changes)\n");
 }
+
+/// Asks the command as a program without a disk does: again, until it has all it looks for.
+fn run_given(folder: &Path, args: &[&str]) -> (Said, usize) {
+    use std::collections::BTreeMap;
+    use viewkrafter::project::{run, Given};
+    let (mut files, mut folders, mut absent) = (BTreeMap::new(), BTreeMap::new(), vec![]);
+    for turn in 1..20 {
+        let disk = Given::new(files.clone(), folders.clone(), absent.clone());
+        let said = run(&disk, args.iter().map(ToString::to_string));
+        let wanted = disk.wanted();
+        if wanted.is_empty() {
+            let (code, out, err) = (said.code.into(), said.out, said.err);
+            return (Said { code, out, err }, turn);
+        }
+        for path in wanted {
+            let real = folder.join(&path);
+            if real.is_dir() {
+                let entries = std::fs::read_dir(&real).expect("read").flatten();
+                let names = entries.map(|e| {
+                    let end = if e.path().is_dir() { "/" } else { "" };
+                    format!("{}{end}", e.file_name().to_string_lossy())
+                });
+                folders.insert(path, names.collect());
+            } else if let Ok(text) = std::fs::read_to_string(&real) {
+                files.insert(path, text);
+            } else {
+                absent.push(path);
+            }
+        }
+    }
+    panic!("it never has enough");
+}
+
+#[test]
+fn files_given_one_by_one_get_the_same_answer_as_a_disk() {
+    let pages = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/pages");
+    for (folder, args) in [
+        (project(), &["check"][..]),
+        (project(), &["check", "--json", "./gifts"]),
+        (pages, &["check", "--strict"]),
+    ] {
+        let there = run(&folder, args);
+        let (given, turns) = run_given(&folder, args);
+        assert_eq!(
+            (given.code, given.out, given.err),
+            (there.code, there.out, there.err)
+        );
+        // All that is missing is asked for at once, not file by file.
+        assert!(turns < 8, "{turns}");
+    }
+    let (nothing, _) = run_given(&project(), &["check", "nowhere"]);
+    assert_eq!((nothing.code, nothing.out.as_str()), (2, ""));
+}
+
+#[test]
+fn the_templates_of_a_program_are_read_where_they_stand() {
+    let folder = Folder::new(
+        "programs",
+        &[
+            (
+                "src/basket.ts",
+                "class Basket extends Component {\n  static override xml = `<t t-name=\"shop.Basket\">\n    <vk-button txt=\"'Order'\"/>\n  </t>`\n}\naddTemplates('gifts', `<t t-inherit=\"shop.Basket\"><xpath expr=\"//absent\" position=\"after\"><p/></xpath></t>`)\n",
+            ),
+            ("src/basket.test.ts", "const xml = `<t t-name=\"shop.Bad\"><p t-esc=\"a b\"/></t>`\n"),
+            ("src/other.ts", "export const one = `<p>`\n"),
+        ],
+    );
+    let said = run(&folder.0, &["check"]);
+    let told: Vec<_> = said.out.lines().collect();
+    assert_eq!(told.len(), 3, "{}", said.out);
+    assert!(
+        told[0].starts_with("src/basket.ts:3:16: warning[unknown_property]"),
+        "{}",
+        told[0]
+    );
+    let column = "addTemplates('gifts', `<t t-inherit=\"shop.Basket\"><xpath ".len() + 1;
+    let wanted = format!("src/basket.ts:6:{column}: error[no_match]: gifts changes shop.Basket");
+    assert!(told[1].starts_with(&wanted), "{}", told[1]);
+    assert_eq!(told[2], "1 error, 1 warning (1 template, 1 change)");
+}
+
+#[test]
+fn a_block_shows_a_document_of_the_project() {
+    let page = |shown: &str| {
+        format!(
+            r#"{{ "name": "shop.counter", "blocks": [{{ "kind": "document", "key": "paper", {shown} }}] }}"#
+        )
+    };
+    let (right, wrong, none) = (
+        page(r#""document": "shop.receipt""#),
+        page(r#""document": "shop.reciept""#),
+        page(r#""bind": {}"#),
+    );
+    let folder = Folder::new(
+        "shown",
+        &[
+            (
+                "viewkrafter.json",
+                r#"{ "owners": { "shop": "pages" }, "documents": { "shop": "papers" }, "kinds": ["document"] }"#,
+            ),
+            ("papers/receipt.xml", "<document><p>Paid</p></document>"),
+            ("pages/right.page.json", &right),
+        ],
+    );
+    let said = run(&folder.0, &["check"]);
+    assert_eq!(said.code, 0, "{}", said.out);
+    let told = |text: &str| {
+        std::fs::write(folder.0.join("pages/right.page.json"), text).expect("written");
+        run(&folder.0, &["check"]).out
+    };
+    assert!(told(&wrong).contains(
+        "error[no_template]: shop.counter: no document shop.reciept; the closest is shop.receipt"
+    ));
+    assert!(told(&none)
+        .contains("error[bad_page]: shop.counter: a block document names its `document`"));
+}

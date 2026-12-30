@@ -345,6 +345,33 @@ impl Check<'_> {
                 _ => {}
             }
         }
+        if part == "block" && object.get("kind").is_some_and(|k| k == "document") {
+            self.document(page, name, object, path);
+        }
+    }
+
+    /// The document a block of `viewkrafter-documents` shows.
+    fn document(
+        &mut self,
+        page: &Written,
+        name: &str,
+        block: &serde_json::Map<String, Value>,
+        path: &str,
+    ) {
+        let settings = self.settings;
+        let Some(known) = &settings.documents else {
+            return;
+        };
+        let at = page.at(&format!("{path}.document"));
+        let Some(shown) = block.get("document").and_then(Value::as_str) else {
+            let what = format!("{name}: a block document names its `document`");
+            return self.say(Level::Error, Code::BadPage, at, Some(name), what);
+        };
+        if !known.contains(shown) {
+            let what = format!("{name}: no document {shown}");
+            self.say(Level::Error, Code::NoTemplate, at, Some(name), what);
+            self.near(closest(shown, known.iter().map(String::as_str)));
+        }
     }
 
     /// The element a block names, and what it gives it.

@@ -4,8 +4,9 @@
   "version": "0.0.2",
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "schemas": "mkdir -p public/schemas && cp ../packages/tools/schemas/*.json public/schemas/",
+    "dev": "bun run schemas && astro dev",
+    "build": "bun run schemas && astro build",
     "preview": "astro preview"
   },
   "dependencies": {

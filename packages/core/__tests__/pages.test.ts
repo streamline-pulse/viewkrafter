@@ -65,6 +65,12 @@ test("what the format does not know is kept", () => {
   expect(out).toEqual({ ...whole, blocks: [{ ...whole.blocks[0], colour: "red" }, ...whole.blocks.slice(1)] } as never);
 });
 
+test("what a block of the application binds is read", () => {
+  const page = { blocks: [{ kind: "document", bind: { order: "record", other: "a +" } }] };
+  const read = validatePage(page, { kinds: ["document"], expression: checkExpression });
+  expect(read).toMatchObject({ ok: false, errors: [{ code: "vk.invalid_expression", path: "$.blocks[0].bind.other" }] });
+});
+
 test("a kind of the application is said", () => {
   const page = { blocks: [{ kind: "tracking", code: 3 }] };
   expect(told(page)).toEqual([["vk.unknown_block_kind", "$.blocks[0].kind", "unknown kind of block: tracking"]]);

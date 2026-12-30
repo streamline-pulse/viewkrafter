@@ -1,0 +1,6 @@
+{
+  "$schema": "./node_modules/@streamline-pulse/viewkrafter-tools/schemas/viewkrafter.json",
+  "owners": { "shop": ["src/screens", "src/pages"] },
+  "documents": { "shop": "src/documents" },
+  "kinds": ["document"]
+}

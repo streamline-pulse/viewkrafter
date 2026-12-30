@@ -35,7 +35,7 @@ export class Select extends KitComponent {
       <vk-icon name="'chevron-down'"/>
     </button>
     <div class="vk-combo__panel" t-if="state.open" popover="manual" t-ref="list">
-      <div class="vk-combo__search" t-if="searches()">
+      <div class="vk-combo__search" t-if="searches()" t-on-change.stop="() => null">
         <input class="vk-input" type="text" autocomplete="off" t-model="state.query" t-att-placeholder="said('search')" t-ref="search" role="combobox" aria-expanded="true" aria-autocomplete="list" t-att-aria-label="said('search')" t-att-aria-controls="name" t-att-aria-activedescendant="litId()" t-on-change.stop="() => null"/>
       </div>
       <div role="listbox" t-att-id="name" t-att-aria-label="props.label || props.placeholder || said('choose')">

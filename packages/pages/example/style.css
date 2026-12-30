@@ -145,10 +145,3 @@ body {
   box-sizing: border-box;
   padding: 20px;
 }
-
-.sheet {
-  overflow: hidden;
-  border: 1px solid var(--vk-color-border);
-  border-radius: var(--vk-radius);
-  background: #fff;
-}

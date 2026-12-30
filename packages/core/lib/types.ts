@@ -20,13 +20,18 @@ export type FilterOperator =
 export type OrderDir = "asc" | "desc";
 
 export interface OrderTerm {
+  /** The field it is sorted by. */
   field: string;
+  /** From the smallest up, or from the largest down. */
   dir: OrderDir;
 }
 
 export interface ListColumn {
+  /** The field of the record it shows. */
   field: string;
+  /** What it is called; the label of the field without it. */
   label?: Label;
+  /** How it reads; the type of the field without it. */
   format?: ColumnFormat;
   /** Its header sorts the list; when absent, the list's `sortable` decides. */
   sortable?: boolean;
@@ -58,18 +63,28 @@ export interface ListAction {
 }
 
 export interface ListFilter {
+  /** The field it looks at. */
   field: string;
+  /** How the field is compared. */
   operator: FilterOperator;
+  /** What it is compared to. */
   value?: unknown;
+  /** What it is called on the screen. */
   label?: Label;
 }
 
 export interface ListSpec {
+  /** The version of the format: 1. */
   v?: 1;
+  /** The model of the records: `shop.order`. */
   model: string;
+  /** The columns, in order. */
   columns: ListColumn[];
+  /** What the list keeps, whatever the person looks for. */
   filters?: ListFilter[];
+  /** The order before the person sorts. */
   default_order?: OrderTerm[];
+  /** How many records a page shows. */
   pagination?: { size: number };
 }
 
@@ -80,17 +95,26 @@ export type FormLayoutEntry =
   | { field: string; widget?: string };
 
 export interface FormSpec {
+  /** The version of the format: 1. */
   v?: 1;
+  /** The model of the record: `shop.order`. */
   model: string;
+  /** The fields, one by one or in groups. */
   layout: FormLayoutEntry[];
+  /** The name of the rules that check it. */
   validation?: string;
+  /** Its buttons. */
   submit_actions?: SubmitAction[];
 }
 
 export interface KanbanSpec {
+  /** The version of the format: 1. */
   v?: 1;
+  /** The model of the records: `shop.order`. */
   model: string;
+  /** The field that gives the columns. */
   group_by: string;
+  /** The fields a card shows. */
   card: { title: string; subtitle?: string };
 }
 
@@ -107,12 +131,16 @@ export type FigureFormat = "number" | "duration" | "money";
 
 /** What a breakdown computes per group: a count, or an aggregate of `field`. */
 export interface CellMeasure {
+  /** What is computed. */
   agg: MeasureKind;
+  /** The field it computes on; none for a count. */
   field?: string;
 }
 
 export interface DashboardCell {
+  /** A figure, a breakdown, the last records or a text. */
   kind: CellKind | (string & {});
+  /** Its title. */
   label?: Label | null;
   /** The field a measure computes on, or the field a breakdown groups by. */
   field?: string;
@@ -126,40 +154,58 @@ export interface DashboardCell {
   currency?: string;
   /** What a `text` cell says. */
   text?: Label | null;
+  /** Narrow this cell to one value of a field. */
   filter?: { field: string; value: unknown };
   /** Narrow this cell, on top of the dashboard's `filters`. */
   filters?: QueryFilter[];
+  /** Its first column, from 0. */
   x: number;
+  /** Its first row, from 0. */
   y: number;
+  /** How many columns it takes. */
   w: number;
+  /** How many rows it takes. */
   h: number;
 }
 
 /** The days every cell covers, up to today, on a date field; with `compare`, figures set against the days before. */
 export interface DashboardPeriod {
+  /** The date it looks at. */
   field: string;
+  /** How many days, up to today. */
   days: number;
+  /** Sets each figure against the days before. */
   compare?: boolean;
 }
 
 export interface DashboardSpec {
+  /** The version of the format: 1. */
   v?: 1;
+  /** The model of the records: `shop.order`. */
   model?: string;
+  /** Its title. */
   title?: Label;
+  /** The grid its cells stand on. */
   grid?: { cols: number };
   /** Narrow every cell. */
   filters?: QueryFilter[];
   /** The common period of the cells, which the person may change. */
   period?: DashboardPeriod;
+  /** The cells and their places. */
   cells: DashboardCell[];
 }
 
 /** A field of a model, as the application describes it. */
 export interface FieldMeta {
+  /** The field of the record. */
   name: string;
+  /** What it is made of: `text`, `date`, `number`, `money`, `enum`… */
   type: string;
+  /** What it is called on the screen. */
   label?: Label;
+  /** It cannot be left empty. */
   required?: boolean;
+  /** Shown, but not changed here. */
   readonly?: boolean;
   /** Never shown: a password, a secret. */
   sensitive?: boolean;
@@ -177,8 +223,11 @@ export interface ModelMeta {
 export type Row = Record<string, unknown>;
 
 export interface QueryFilter {
+  /** The field it looks at. */
   field: string;
+  /** How the field is compared. */
   operator: FilterOperator;
+  /** What it is compared to. */
   value?: unknown;
 }
 

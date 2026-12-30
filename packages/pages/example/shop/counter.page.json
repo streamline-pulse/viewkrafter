@@ -34,7 +34,7 @@
             }
           ]
         },
-        { "kind": "receipt", "key": "receipt", "document": "shop.receipt" }
+        { "kind": "document", "key": "receipt", "document": "shop.receipt" }
       ]
     }
   ]

@@ -6,8 +6,8 @@ description: "viewkrafter check lit vos gabarits sans navigateur et dit chaque e
 Un mot faux dans un gabarit se voit quand quelqu’un ouvre la page. `viewkrafter check` le trouve avant, dans le terminal, sans navigateur :
 
 ```sh
-cargo install viewkrafter --features cli
-viewkrafter check
+npm install -D @streamline-pulse/viewkrafter-tools
+npx viewkrafter check
 ```
 
 ```text
@@ -17,7 +17,7 @@ gifts/basket.xml:7:12: error[no_match]: gifts changes shop.Basket: nothing match
 2 errors, 1 warning (4 templates, 1 change)
 ```
 
-La commande lit chaque fichier `.xml` qui contient des gabarits dans le dossier courant, ou les fichiers et dossiers que vous nommez. Ses messages sont en anglais. Les [pages en JSON](../../pages/json/) sont lues aussi : une page dans un fichier `*.page.json`, et [ce que d’autres en changent](../../pages/changes/) dans un fichier `*.changes.json`.
+La commande lit chaque fichier `.xml` qui contient des gabarits dans le dossier courant, ou les fichiers et dossiers que vous nommez. Les gabarits écrits dans un fichier `.ts`, `` static xml = `…` `` et `` addTemplates('shop', `…`) ``, y sont lus aussi, sauf s’ils sont assemblés avec `${…}`. Ses messages sont en anglais. Les [pages en JSON](../../pages/json/) sont lues aussi : une page dans un fichier `*.page.json`, et [ce que d’autres en changent](../../pages/changes/) dans un fichier `*.changes.json`.
 
 | Niveau | Ce qu’il veut dire |
 |---|---|
@@ -25,7 +25,9 @@ La commande lit chaque fichier `.xml` qui contient des gabarits dans le dossier 
 | `warning` | Le navigateur le dessine, mais pas comme vous le vouliez |
 | `note` | Bon à savoir, ou la commande n’a pas pu juger |
 
-Le navigateur et la commande répondent la même chose : les mêmes cas, plus de mille, sont donnés aux deux.
+Le navigateur et la commande répondent la même chose : les mêmes cas, plus de mille, sont donnés aux deux. [Votre éditeur](../editor/) montre les mêmes erreurs pendant la frappe.
+
+Sans npm, la même commande vient de Rust : `cargo install viewkrafter --features cli`.
 
 ## Dans vos contrôles automatiques
 
@@ -68,7 +70,7 @@ Sans réglage, un fichier appartient au propriétaire que nomment ses gabarits, 
 | `protect` | Ce qui doit rester, comme dans `protect(owner, …)` |
 | `prefix` | Le début des noms, `vk` si rien n’est dit |
 | `hidingClasses` | Les classes de votre projet qui cachent un élément |
-| `kinds` | [Vos propres blocs](../../pages/json/#vos-propres-blocs), pour les pages en JSON |
+| `kinds` | [Vos propres blocs](../../pages/json/#vos-propres-blocs), pour les pages en JSON ; `document` pour [celui des documents](../document-preview/#dans-une-page-en-json) |
 | `kit` | `false` quand la page n’emploie pas [les composants du kit](../../kit/) |
 
 Les composants du kit, ceux des pages et les vues sont déjà connus. Pour vérifier avec la version exacte que vous employez, donnez la description qu’elle apporte :
@@ -104,7 +106,7 @@ shop/receipt.xml:9:13: error[bad_expression]: shop.receipt: in "amount(total)": 
 | `bad_template` | `t-else` sans `t-if`, des copies qui tournent en rond |
 | `bad_expression` | Une expression ne se lit pas, ou emploie un nom interdit |
 | `cannot_write` | Un gabarit ne peut pas écrire cela : un script, un `onclick`, une adresse qui exécute du code |
-| `no_template` | Aucun gabarit ne porte ce nom |
+| `no_template` | Aucun gabarit, ou aucun document, ne porte ce nom |
 | `no_match` | Un changement ne trouve rien à changer |
 | `bad_xpath`, `bad_change` | Le changement lui-même est mal écrit |
 | `no_right` | Le propriétaire n’a pas le droit de changer cet écran |

@@ -23,7 +23,7 @@ time = { version = "0.3", features = ["formatting", "macros", "parsing"], option
 templates = ["dep:roxmltree"]
 # Documents written as templates, drawn as HTML: `viewkrafter::documents`.
 documents = ["templates", "dep:qrcode", "dep:time"]
-# The command `viewkrafter check`.
+# The command `viewkrafter check`, and `viewkrafter::project` that it runs.
 cli = ["documents"]
 
 [[bin]]
@@ -44,4 +44,4 @@ name = "check"
 required-features = ["cli"]
 
 [package.metadata.docs.rs]
-features = ["documents"]
+features = ["cli"]

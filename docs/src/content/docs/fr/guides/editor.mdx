@@ -1,0 +1,101 @@
+---
+title: "L’aide dans votre éditeur"
+description: "Des propositions, des explications et les erreurs à leur place, pendant que vous écrivez écrans, pages et documents."
+---
+
+Une page en JSON ou un écran en XML n’est que du texte : votre éditeur ne sait pas ce qu’on peut y écrire. Les outils ci-dessous le lui apprennent. Pendant la frappe, il propose, il explique, et il souligne ce qui ne va pas.
+
+```sh
+npm install -D @streamline-pulse/viewkrafter-tools
+```
+
+[Un projet commencé avec `viewkrafter new`](../../getting-started/#commencer-un-projet-entier) les contient déjà.
+
+## VS Code, Cursor et leurs semblables
+
+Le paquet contient l’extension. Installez-la une fois :
+
+```sh
+code --install-extension node_modules/@streamline-pulse/viewkrafter-tools/viewkrafter.vsix
+```
+
+Elle démarre seule dans un dossier qui contient un `viewkrafter.json` ou une page en JSON. Rien ne sort de votre ordinateur.
+
+## Les autres éditeurs
+
+Tout éditeur qui parle le protocole des serveurs de langage (LSP) reçoit la même aide de cette commande, qu’il lance lui-même :
+
+```sh
+npx viewkrafter editor
+```
+
+```lua title="Neovim"
+vim.lsp.config('viewkrafter', {
+  cmd = { 'npx', 'viewkrafter', 'editor' },
+  filetypes = { 'xml', 'json', 'typescript' },
+  root_markers = { 'viewkrafter.json' },
+})
+vim.lsp.enable('viewkrafter')
+```
+
+## Ce qu’elle apporte
+
+| Où vous écrivez | Ce qui est proposé |
+|---|---|
+| Un écran | Les composants, avec leurs propriétés, les valeurs qu’elles acceptent, leurs événements et leurs places ; les mots `t-` ; vos gabarits |
+| Une expression | Les noms des boucles autour, ceux que donne `t-set`, et les champs et méthodes de votre classe |
+| Un gabarit dans un fichier `.ts` | La même chose : `` static xml = `…` `` et `` addTemplates('shop', `…`) `` |
+| Un document | Les mots et [les fonctions](../document-language/#fonctions) des documents, et rien d’un écran |
+| Une page `*.page.json` | Chaque type de bloc avec ce qu’il lui faut, puis ses membres et leurs valeurs ; vos gabarits, documents et éléments |
+| Des changements `*.changes.json` | Les verbes, les pages du projet, et ce que prend chaque élément |
+| `viewkrafter.json` | Ses réglages |
+
+Laissez le pointeur sur un mot pour lire à quoi il sert, en français ou en anglais selon votre éditeur. *Aller à la définition* mène de `shop.Row` à son gabarit, de `<shop-basket>` à ce qu’il dessine, de `state.lines` à votre classe.
+
+Les erreurs sont celles de [`viewkrafter check`](../check/), pour tout le projet, un instant après la dernière frappe. Leurs messages sont en anglais.
+
+## Vos propres composants
+
+Un composant donné à `define` dans votre projet est proposé par sa balise. Ses propriétés le sont aussi dès que `viewkrafter.json` [les nomme](../check/#en-dire-plus-sur-votre-projet). Écrivez à quoi sert chacune, et l’éditeur le dira :
+
+```json title="viewkrafter.json"
+{
+  "components": {
+    "shop-row": {
+      "template": "shop.Row",
+      "props": {
+        "size": { "type": "'sm' | 'lg'", "en": "Smaller or larger", "fr": "Plus petite ou plus grande" }
+      }
+    }
+  }
+}
+```
+
+## Sans extension
+
+Une page peut nommer son schéma. Tout éditeur qui connaît JSON Schema propose alors les membres, sans les noms de votre projet :
+
+```json title="orders.page.json"
+{
+  "$schema": "https://viewkrafter.com/schemas/page.json",
+  "blocks": []
+}
+```
+
+Il y en a un pour les changements, `changes.json`, et un pour `viewkrafter.json`. Le paquet les contient dans `schemas/`.
+
+## Dans votre propre éditeur
+
+La même aide est une fonction, pour une application où l’on écrit des gabarits :
+
+```ts
+import { gather, partOf, Service } from '@streamline-pulse/viewkrafter-tools'
+
+const project = gather([['shop/basket.xml', partOf('shop/basket.xml', xml)]], config)
+const help = new Service(project, 'fr')
+
+help.complete('shop/basket.xml', text, offset)
+help.hover('shop/basket.xml', text, offset)
+```
+
+Elle lit les textes qu’on lui donne et rien d’autre, dans un navigateur ou sur un serveur.

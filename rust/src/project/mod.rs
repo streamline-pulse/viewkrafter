@@ -1,15 +1,24 @@
-//! The files of a project: whose they are, and what `viewkrafter.json` says of them.
+//! The files of a project: whose they are, what `viewkrafter.json` says of them, and the command
+//! that checks them. The command of the terminal, that of npm and the help of an editor are this
+//! one: only the [`Disk`] they read differs.
+
+mod command;
+mod disk;
+mod inside;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
-use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::de::{Deserialize, Deserializer, MapAccess, Visitor};
-use viewkrafter::documents::Library;
-use viewkrafter::templates::{components, Protection, Report, Settings, Templates};
 
-pub const CONFIG: &str = "viewkrafter.json";
+use crate::documents::Library;
+use crate::templates::{components, Protection, Report, Settings, Templates};
+
+pub use command::{run, Said};
+pub use disk::{Disk, Given, Here, Kind};
+
+const CONFIG: &str = "viewkrafter.json";
 
 #[derive(serde::Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields, default)]
@@ -135,7 +144,7 @@ struct File {
 }
 
 /// The templates of the project, and the names of the files asked about.
-pub struct Project {
+struct Project {
     templates: Templates,
     documents: Library,
     files: BTreeSet<String>,
@@ -143,7 +152,7 @@ pub struct Project {
 
 impl Project {
     /// What is wrong in the files asked about, pages first.
-    pub fn check(&self) -> Report {
+    fn check(&self) -> Report {
         let mut out = self.templates.check();
         let documents = self.documents.check();
         out.templates += documents.templates;
@@ -156,14 +165,14 @@ impl Project {
 
 /// Reads the project. `asked` are the files and folders of the command line; when there are none,
 /// the owners of `viewkrafter.json`, or the current folder.
-pub fn open(config: Option<&Path>, asked: &[PathBuf]) -> Result<Project, String> {
+fn open(disk: &dyn Disk, config: Option<&Path>, asked: &[PathBuf]) -> Result<Project, String> {
     let default = Path::new(CONFIG);
-    let path = config.or_else(|| default.is_file().then_some(default));
+    let there = || disk.kind(default) == Some(Kind::File);
+    let path = config.or_else(|| there().then_some(default));
     let base = path.and_then(Path::parent).unwrap_or(Path::new(""));
     let config: Config = match path {
-        Some(path) => {
-            serde_json::from_str(&text(path)?).map_err(|e| format!("{}: {e}", path.display()))?
-        }
+        Some(path) => serde_json::from_str(&text(disk, path)?)
+            .map_err(|e| format!("{}: {e}", path.display()))?,
         None => Config::default(),
     };
     let start = |c: char| c.is_ascii_lowercase();
@@ -182,8 +191,8 @@ pub fn open(config: Option<&Path>, asked: &[PathBuf]) -> Result<Project, String>
     ] {
         for (owner, paths) in &owners.0 {
             for path in paths {
-                for path in templates_in(&base.join(path))? {
-                    files.push(read(path, Some(owner), Some(holds))?);
+                for path in templates_in(disk, &base.join(path))? {
+                    files.extend(read(disk, path, Some(owner), Some(holds))?);
                 }
             }
         }
@@ -195,14 +204,14 @@ pub fn open(config: Option<&Path>, asked: &[PathBuf]) -> Result<Project, String>
     };
     let mut wanted = BTreeSet::new();
     for path in asked {
-        for path in templates_in(path)? {
-            let same = |f: &File| fs::canonicalize(&f.path).ok() == fs::canonicalize(&path).ok();
+        for path in templates_in(disk, path)? {
+            let same = |f: &File| disk.same(&f.path, &path);
             match files.iter().find(|f| same(f)) {
                 Some(known) => wanted.insert(shown(&known.path)),
                 None => {
-                    wanted.insert(shown(&path));
-                    files.push(read(path, None, None)?);
-                    true
+                    let new = wanted.insert(shown(&path));
+                    files.extend(read(disk, path, None, None)?);
+                    new
                 }
             };
         }
@@ -214,7 +223,7 @@ pub fn open(config: Option<&Path>, asked: &[PathBuf]) -> Result<Project, String>
     wanted.retain(|name| files.iter().any(|f| shown(&f.path) == *name));
     if wanted.is_empty() {
         return Err(
-            "nothing to check here: a file is an .xml that holds a t-name, a t-inherit or a <document>, a .page.json or a .changes.json"
+            "nothing to check here: a file is an .xml that holds a t-name, a t-inherit or a <document>, a .ts that writes templates, a .page.json or a .changes.json"
                 .into(),
         );
     }
@@ -230,6 +239,7 @@ pub fn open(config: Option<&Path>, asked: &[PathBuf]) -> Result<Project, String>
         protections: BTreeMap::new(),
         components: BTreeMap::new(),
         kinds: config.kinds,
+        documents: None,
     };
     for (owner, Protected { roots, keep }) in config.protect {
         settings
@@ -247,7 +257,8 @@ pub fn open(config: Option<&Path>, asked: &[PathBuf]) -> Result<Project, String>
     };
     for file in described {
         let path = base.join(file);
-        let read = components(&text(&path)?).map_err(|e| format!("{}: {e}", path.display()))?;
+        let read =
+            components(&text(disk, &path)?).map_err(|e| format!("{}: {e}", path.display()))?;
         // The description that comes with the kit is written with its own prefix.
         let own = |tag: String| match tag.strip_prefix("vk-") {
             Some(name) => format!("{}-{name}", settings.prefix),
@@ -258,6 +269,13 @@ pub fn open(config: Option<&Path>, asked: &[PathBuf]) -> Result<Project, String>
     }
 
     let owners: Vec<String> = files.iter().map(|f| owner(f, &files)).collect();
+    for (file, owner) in files.iter().zip(&owners) {
+        if file.holds == Some(Holds::Documents) {
+            documents.add(owner, &shown(&file.path), &file.text);
+        }
+    }
+    let known: BTreeSet<String> = documents.names().into_iter().map(str::to_string).collect();
+    settings.documents = (!known.is_empty()).then_some(known);
     // An owner of that name makes its own pages.
     let own_pages = owners.iter().any(|o| o == "pages");
     let mut templates = match config.kit {
@@ -268,7 +286,7 @@ pub fn open(config: Option<&Path>, asked: &[PathBuf]) -> Result<Project, String>
     for (file, owner) in files.iter().zip(&owners) {
         let path = shown(&file.path);
         match file.holds {
-            Some(Holds::Documents) => documents.add(owner, &path, &file.text),
+            Some(Holds::Documents) => {}
             Some(Holds::Page) => templates.add_page(owner, &path, &file.text),
             Some(Holds::Changes) => templates.add_page_changes(owner, &path, &file.text),
             Some(Holds::Screens) | None => templates.add(owner, &path, &file.text),
@@ -281,26 +299,55 @@ pub fn open(config: Option<&Path>, asked: &[PathBuf]) -> Result<Project, String>
     })
 }
 
-fn text(path: &Path) -> Result<String, String> {
-    let bytes = fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
+fn text(disk: &dyn Disk, path: &Path) -> Result<String, String> {
+    let bytes = disk
+        .read(path)
+        .map_err(|e| format!("{}: {e}", path.display()))?;
     let text = String::from_utf8(bytes)
         .map_err(|_| format!("{}: not written in UTF-8", path.display()))?;
     Ok(text.trim_start_matches('\u{feff}').to_string())
 }
 
-/// `templates` is what templates are for in this folder, when the settings say it.
-fn read(path: PathBuf, owner: Option<&String>, templates: Option<Holds>) -> Result<File, String> {
-    let text = text(&path)?;
-    let document = || tags(&text).take(2).any(|t| t == "document");
-    let holds = named_for(&path)
-        .or(templates)
-        .or_else(|| document().then_some(Holds::Documents));
-    Ok(File {
-        owner: owner.cloned(),
-        text,
-        holds,
-        path,
-    })
+/// `templates` is what templates are for in this folder, when the settings say it. A program holds
+/// as many files as it writes templates.
+fn read(
+    disk: &dyn Disk,
+    path: PathBuf,
+    owner: Option<&String>,
+    templates: Option<Holds>,
+) -> Result<Vec<File>, String> {
+    let text = text(disk, &path)?;
+    let texts = match is_program(&path) {
+        true => inside::templates(&text),
+        false => vec![(None, text)],
+    };
+    let file = |(said, text): (Option<String>, String)| {
+        let document = || tags(&text).take(2).any(|t| t == "document");
+        let holds = named_for(&path)
+            .or(templates)
+            .or_else(|| document().then_some(Holds::Documents));
+        File {
+            owner: owner.cloned().or(said),
+            holds,
+            path: path.clone(),
+            text,
+        }
+    };
+    Ok(texts.into_iter().map(file).collect())
+}
+
+/// Whether its templates stand inside a program: `static xml = \`…\``.
+fn is_program(path: &Path) -> bool {
+    let end = path.extension().and_then(|e| e.to_str());
+    matches!(end, Some("ts" | "tsx" | "mts" | "js" | "jsx" | "mjs"))
+}
+
+/// Whether a folder is searched for the templates of this program. One in JavaScript may be made
+/// of others, the kit among them: it is read when it is named.
+fn is_written(path: &Path, name: &str) -> bool {
+    let end = path.extension().and_then(|e| e.to_str());
+    let aside = [".d.ts", ".test.ts", ".spec.ts", ".test.tsx", ".spec.tsx"];
+    matches!(end, Some("ts" | "tsx" | "mts")) && !aside.iter().any(|end| name.ends_with(end))
 }
 
 /// The names of the tags a file opens, one after the other.
@@ -359,28 +406,30 @@ fn shown(path: &Path) -> String {
 }
 
 /// The file itself, or every file of the folder that holds templates or a page, by name.
-fn templates_in(path: &Path) -> Result<Vec<PathBuf>, String> {
-    if path.is_file() {
+fn templates_in(disk: &dyn Disk, path: &Path) -> Result<Vec<PathBuf>, String> {
+    if disk.kind(path) == Some(Kind::File) {
         return Ok(vec![path.to_path_buf()]);
     }
-    let wrong = |e: std::io::Error| format!("{}: {e}", path.display());
-    let mut entries = fs::read_dir(path)
-        .and_then(|list| list.collect::<Result<Vec<_>, _>>())
-        .map_err(wrong)?;
-    entries.sort_by_key(|e| e.file_name());
+    let wrong = |e: String| format!("{}: {e}", path.display());
+    let mut entries = disk.names(path).map_err(wrong)?;
+    entries.sort();
     let mut out = vec![];
-    for entry in entries {
-        let (path, kind) = (entry.path(), entry.file_type().map_err(wrong)?);
-        let name = entry.file_name().to_string_lossy().into_owned();
-        if kind.is_dir() {
+    for (name, kind) in entries {
+        let path = path.join(&name);
+        if kind == Kind::Folder {
             let others = ["node_modules", "target", "dist", "vendor"].contains(&&*name);
             if !others && !name.starts_with('.') {
-                out.extend(templates_in(&path)?);
+                out.extend(templates_in(disk, &path)?);
+            }
+        } else if is_written(&path, &name) {
+            let bytes = disk.read(&path).map_err(wrong)?;
+            if !inside::templates(&String::from_utf8_lossy(&bytes)).is_empty() {
+                out.push(path);
             }
         } else if named_for(&path).is_some() {
             out.push(path);
         } else if path.extension().is_some_and(|e| e == "xml") {
-            let bytes = fs::read(&path).map_err(wrong)?;
+            let bytes = disk.read(&path).map_err(wrong)?;
             let first = std::str::from_utf8(&bytes)
                 .ok()
                 .and_then(|xml| tags(xml).next());

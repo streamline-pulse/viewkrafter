@@ -109,6 +109,9 @@ describe('a page written in JSON', () => {
     expect(checkPage(spec)).toEqual({ ok: true })
     const at = await show(`<vk-page page="state.spec"/>`, { spec })
     expect(find(at, 'x-tracking')).toMatchObject({ block: { kind: 'tracking', number: 12 } })
+    // What it binds is read where it stands.
+    const bound = await show(`<vk-page page="state.spec" params="{ id: 7 }"/>`, { spec: page([{ kind: 'tracking', bind: { order: 'params.id', twice: 'params.id * 2' } }]) })
+    expect(find(bound, 'x-tracking')).toMatchObject({ bound: { order: 7, twice: 14 } })
   })
 
   test('a page that does not hold is not drawn; the console says what is wrong', async () => {

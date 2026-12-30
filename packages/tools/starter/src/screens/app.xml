@@ -1,0 +1,15 @@
+<templates>
+  <t t-name="shop.App">
+    <div class="app">
+      <header>
+        <strong t-esc="t('shop')"/>
+        <vk-button variant="'ghost'" size="'sm'" text="t('language')" t-on-click="switchLanguage"/>
+      </header>
+      <main>
+        <t t-foreach="[page()]" t-as="page" t-key="page.key">
+          <vk-page t-if="page.name" name="page.name"/>
+        </t>
+      </main>
+    </div>
+  </t>
+</templates>

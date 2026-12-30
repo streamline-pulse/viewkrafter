@@ -1,0 +1,59 @@
+{
+  "$schema": "../../node_modules/@streamline-pulse/viewkrafter-tools/schemas/page.json",
+  "v": 1,
+  "name": "shop.orders",
+  "route": "/orders",
+  "blocks": [
+    {
+      "kind": "list",
+      "key": "orders",
+      "label": { "en": "Orders", "fr": "Commandes" },
+      "address": true,
+      "spec": {
+        "model": "shop.order",
+        "columns": [{ "field": "number" }, { "field": "client" }, { "field": "status" }, { "field": "amount" }, { "field": "date" }],
+        "default_order": [{ "field": "number", "dir": "desc" }],
+        "pagination": { "size": 20 }
+      },
+      "search": ["number", "client"],
+      "facets": [{ "field": "status", "as": "tabs" }],
+      "create": { "to": "/orders/new", "label": { "en": "New order", "fr": "Nouvelle commande" } },
+      "open": "split",
+      "empty": { "en": "No order yet", "fr": "Aucune commande pour l’instant" },
+      "record": {
+        "title": { "en": "{number}", "fr": "{number}" },
+        "status": "status",
+        "facts": [{ "field": "client" }, { "field": "email" }, { "field": "amount" }, { "field": "date" }],
+        "edit": [{ "name": "client" }, { "name": "email" }, { "name": "amount" }, { "name": "date" }],
+        "history": true,
+        "actions": [
+          {
+            "key": "send",
+            "label": { "en": "Send", "fr": "Envoyer" },
+            "tone": "primary",
+            "set": { "status": "sent" },
+            "when": "record.status === 'draft'",
+            "blocked": "!record.email",
+            "why": { "en": "The client has no e-mail address.", "fr": "Le client n’a pas d’adresse e-mail." },
+            "done": { "en": "{number} is sent", "fr": "{number} est envoyée" }
+          },
+          {
+            "key": "pay",
+            "label": { "en": "Mark as paid", "fr": "Marquer payée" },
+            "tone": "primary",
+            "set": { "status": "paid" },
+            "when": "record.status === 'sent'",
+            "done": { "en": "{number} is paid", "fr": "{number} est payée" }
+          }
+        ],
+        "tabs": [
+          {
+            "key": "receipt",
+            "label": { "en": "Receipt", "fr": "Reçu" },
+            "blocks": [{ "kind": "document", "document": "shop.receipt", "bind": { "order": "record" } }]
+          }
+        ]
+      }
+    }
+  ]
+}

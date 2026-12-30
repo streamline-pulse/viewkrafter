@@ -3,7 +3,7 @@ name = "viewkrafter-wasm"
 version = "0.0.0"
 edition = "2021"
 license = "MIT"
-description = "The documents of viewkrafter for a browser: what packages/documents loads"
+description = "viewkrafter in WebAssembly: the engine packages/documents loads, and the check packages/tools does"
 publish = false
 
 [lib]
@@ -14,6 +14,10 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 time = { version = "0.3", features = ["parsing"] }
 viewkrafter = { path = "..", features = ["documents"] }
+
+[features]
+# The check of a whole project, for packages/tools: the page that shows a document does without.
+project = ["viewkrafter/cli"]
 
 [workspace]
 

@@ -27,9 +27,34 @@ The engine weighs 640 kB, and 206 kB on the network with Brotli (252 kB with gzi
 
 ## What `show` does
 
-The document is drawn on a sheet as wide as its page, in a frame where no script runs. `scale` is `'fit'`, or a number: 1 is the size of the paper.
+The document is drawn on a sheet as wide as its page, in a frame where no script runs. `scale` is `'fit'`, or a number: 1 is the size of the paper. With `readable: true`, your page may read the sheet, to find what is pressed on it for example.
 
 It is one long sheet: where a page ends is decided by the tool that makes the PDF.
+
+## In a page in JSON
+
+A block made ready shows a document in [a page](../../pages/json/). Your application adds it in one line, and says where the templates are:
+
+```ts
+import { documentBlock } from '@streamline-pulse/viewkrafter-documents/block'
+import { addBlockKinds } from '@streamline-pulse/viewkrafter-pages'
+
+addBlockKinds({ document: documentBlock({ library: async () => (await loadEngine()).open({ files }) }) })
+```
+
+```json
+{ "kind": "document", "document": "shop.receipt", "bind": { "order": "record" } }
+```
+
+What `bind` gives is the data of the document: here, `order` is the record of the page. The document is drawn again when they change, when the language changes, and when another block saves something.
+
+| Option | What it says |
+|---|---|
+| `library` | The templates, or a function that opens them: it is called the first time a document shows |
+| `data` | What the document prints, when `bind` is not enough: a function that receives `document`, `bound`, `scope`, `locale`, and may ask your server |
+| `draw` | The currency, the pictures and the other options of `library.draw` |
+
+When a value is missing, the person reads a sentence, and the console says which one. The PDF, the seals and the right to see a document stay in your application. Add `"document"` to `kinds` in `viewkrafter.json`: [`viewkrafter check`](../check/) then tells a document that does not exist.
 
 ## Pictures
 
@@ -51,7 +76,7 @@ A page with a `Content-Security-Policy` needs two things, and a third if it asks
 
 ## Change a template without rewriting it
 
-`edit` changes a template at one place and leaves every other character as it was written, comments and blanks included. An editor is built on it:
+`edit` changes a template at one place and leaves every other character as it was written, comments and blanks included. [The visual editor](../visual-editor/) is built on it:
 
 ```ts
 const { tree } = engine.edit(xml)

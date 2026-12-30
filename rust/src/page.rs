@@ -242,6 +242,11 @@ impl Check<'_> {
         for (name, rule) in rules {
             self.property(rule, object.get(name), name, &format!("{path}.{name}"));
         }
+        // A block of the application may bind expressions, as those of the format do.
+        if !known {
+            let bind = rule_of("bind");
+            self.property(bind, object.get("bind"), "bind", &format!("{path}.bind"));
+        }
         let given = |name: &str| object.get(name).is_some_and(|v| !v.is_null());
         if part == "action" && given("blocked") && !given("why") {
             self.push(

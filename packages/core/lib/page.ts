@@ -11,9 +11,13 @@ export type Expression = string;
 
 /** What the person can do: goes to `to`, sets values, deletes, or is told to the application. */
 export interface PageAction {
+  /** Its name in the page: what a change aims at. */
   key: string;
+  /** What the button says. */
   label: Label;
+  /** The name of an icon of the kit, or of one the application adds. */
   icon?: string;
+  /** How much it stands out: the main action, or one that destroys. */
   tone?: "primary" | "danger";
   /** The right it needs. */
   needs?: string;
@@ -21,6 +25,7 @@ export interface PageAction {
   when?: Expression;
   /** When it holds, the action shows but cannot be used: `why` says so. */
   blocked?: Expression;
+  /** Why the action cannot be used now. */
   why?: Label;
   /** A page to open; `{field}` is replaced by the record's. */
   to?: string;
@@ -30,6 +35,7 @@ export interface PageAction {
   remove?: boolean;
   /** Asked before: the question, then what it does. */
   confirm?: Label;
+  /** Under the question: what the action will do. */
   explain?: Label;
   /** Asked in a window before: a reason, a date. */
   ask?: PageField[];
@@ -41,59 +47,89 @@ export interface PageAction {
 export interface PageField extends Omit<FieldMeta, "type"> {
   /** What it is made of; what the model says without it. */
   type?: string;
+  /** A sentence under the field, to help fill it. */
   help?: Label;
+  /** Shown only when it holds. */
   when?: Expression;
   /** An element of the application that draws it: given `value` and `field`, it sends `change`. */
   tag?: string;
 }
 
 export interface PageFact {
+  /** The field of the record it shows. */
   field: string;
+  /** What it is called; the label of the field without it. */
   label?: Label;
+  /** How it reads: `date`, `number`, `money`… The type of the field without it. */
   format?: string;
+  /** Shown only when it holds. */
   when?: Expression;
 }
 
 export interface PageFacet {
+  /** The field it narrows the list by. */
   field: string;
+  /** What it is called; the label of the field without it. */
   label?: Label;
+  /** Its choices; those of the field without them. */
   options?: FieldMeta["options"];
+  /** Tabs above the list, or a choice in a menu. */
   as?: "tabs" | "select";
 }
 
 export interface PageTab {
+  /** Its name in the page: what a change aims at. */
   key: string;
+  /** What the tab says. */
   label: Label;
+  /** The right it needs. */
   needs?: string;
+  /** Shown only when it holds. */
   when?: Expression;
+  /** A figure beside its label. */
   count?: Expression;
+  /** What it holds. */
   blocks: PageBlock[];
 }
 
 export interface PageStep {
+  /** Its name in the page: what a change aims at. */
   key: string;
+  /** What the step is called. */
   label: Label;
+  /** A sentence under its title. */
   description?: Label;
+  /** The step is skipped when it does not hold. */
   when?: Expression;
+  /** What the person fills there. */
   fields?: PageField[];
+  /** What it shows, under its fields. */
   blocks?: PageBlock[];
 }
 
 export interface PageSection {
+  /** Its name in the page: what a change aims at. */
   key: string;
+  /** What the section is called. */
   label: Label;
+  /** A sentence under its title. */
   description?: Label;
+  /** The right it needs. */
   needs?: string;
+  /** Shown only when it holds. */
   when?: Expression;
+  /** The settings it holds. */
   fields: PageField[];
 }
 
 export interface PageCreation {
+  /** What the button says. */
   label?: Label;
   /** The page of a long creation. */
   to?: string;
   /** The fields of a short one, in a window. */
   fields?: PageField[];
+  /** Told once it is done. */
   done?: Label;
 }
 
@@ -101,140 +137,214 @@ export interface PageCreation {
 export interface PageBlockBase {
   /** Its name in the page: what a change aims at. */
   key?: string;
+  /** Its title. */
   label?: Label;
+  /** The right it needs. */
   needs?: string;
+  /** Shown only when it holds. */
   when?: Expression;
 }
 
 export interface TextBlock extends PageBlockBase {
+  /** A paragraph, read from the languages it is written in. */
   kind: "text";
+  /** What it says. */
   text: Label;
 }
 export interface LinkBlock extends PageBlockBase {
+  /** A link to another page. */
   kind: "link";
+  /** The address it opens. */
   to: string;
 }
 export interface ElementBlock extends PageBlockBase {
+  /** An element of the application. */
   kind: "element";
+  /** The tag of the element: `shop-map`. */
   tag: string;
+  /** What it is given as it is written. */
   props?: Record<string, unknown>;
+  /** What it is given from the page: each property and its expression. */
   bind?: Record<string, Expression>;
 }
 export interface TemplateBlock extends PageBlockBase {
+  /** A template of the application. */
   kind: "template";
+  /** The name of the template: `shop.Welcome`. */
   template: string;
+  /** What it is given as it is written. */
   props?: Record<string, unknown>;
+  /** What it is given from the page: each property and its expression. */
   bind?: Record<string, Expression>;
 }
 export interface RecordParts {
+  /** Its title; `{field}` is replaced by the record's. */
   title?: Label;
   /** The field that holds its status. */
   status?: string;
+  /** What is said of it at the top. */
   facts?: PageFact[];
+  /** What can be done to it. */
   actions?: PageAction[];
+  /** What it holds, tab by tab. */
   tabs?: PageTab[];
   /** The fields a window changes. */
   edit?: PageField[];
   /** What happened to it, under a tab. */
   history?: boolean;
+  /** What comes before its tabs. */
   before?: PageBlock[];
+  /** What stands beside it. */
   aside?: PageBlock[];
+  /** What comes after its tabs. */
   after?: PageBlock[];
 }
 export interface ListBlock extends PageBlockBase {
+  /** Records in a table or in cards, with search, filters and actions. */
   kind: "list";
+  /** The list: its model, its columns, its order. */
   spec: ListSpec;
   /** The fields its search looks into; without them, no search. */
   search?: string[];
+  /** What narrows the list, above it. */
   facets?: PageFacet[];
+  /** The button that adds a record. */
   create?: PageCreation;
   /** How a record opens. */
   open?: "page" | "split" | "sheet" | "window";
+  /** The page of a record; `{field}` is replaced by the record's. */
   to?: string;
+  /** What an open record shows. */
   record?: RecordParts;
+  /** What can be done from the list. */
   actions?: PageAction[];
   /** The menu of a record. */
   menu?: PageAction[];
   /** What is done to the records ticked. */
   bulk?: PageAction[];
+  /** How many records the person may tick. */
   select?: Selectable;
+  /** Rows of a table, or cards of a grid. */
   layout?: "table" | "grid";
+  /** A button that saves the list as a file. */
   export?: boolean;
+  /** What it says when there is nothing. */
   empty?: Label;
+  /** Under it: what to do about it. */
   hint?: Label;
   /** Keeps what is sought, and the record that is open, in the address of the page. */
   address?: boolean;
+  /** The topic that reads the list again when something happens. */
   live?: string;
+  /** What comes before the list. */
   before?: PageBlock[];
+  /** What comes after the list. */
   after?: PageBlock[];
 }
 export interface KanbanBlock extends PageBlockBase {
+  /** Records as cards, in a column for each state. */
   kind: "kanban";
+  /** The board: its model, its columns, its cards. */
   spec: KanbanSpec;
+  /** The page of a record; `{field}` is replaced by the record's. */
   to?: string;
 }
 export interface DashboardBlock extends PageBlockBase {
+  /** Figures and charts over records. */
   kind: "dashboard";
+  /** The dashboard: its cells and the grid they stand on. */
   spec: DashboardSpec;
+  /** The page of a record; `{field}` is replaced by the record's. */
   to?: string;
 }
 export interface FormBlock extends PageBlockBase {
+  /** A form that creates or changes a record. */
   kind: "form";
+  /** The form: its model and its fields. */
   spec: FormSpec;
   /** The record it changes; a new one without it. */
   of?: Expression;
+  /** The page to open once it is saved. */
   to?: string;
+  /** Told once it is done. */
   done?: Label;
 }
 export interface RecordBlock extends PageBlockBase, RecordParts {
+  /** One record: its facts, its actions, its tabs. */
   kind: "record";
+  /** The model of the record: `shop.order`. */
   model: string;
+  /** Which record: `params.id` without it. */
   of?: Expression;
+  /** The page to go back to. */
   back?: string;
   /** Keeps the open tab in the address of the page. */
   address?: boolean;
+  /** The topic that reads the record again when something happens. */
   live?: string;
 }
 export interface StepsBlock extends PageBlockBase {
+  /** Something long, filled step by step. */
   kind: "steps";
+  /** The model of the record it creates. */
   model?: string;
+  /** The steps, in order. */
   steps: PageStep[];
   /** What was filled is shown again before it is sent. */
   summary?: boolean;
+  /** What the last button says. */
   submit?: Label;
+  /** Told once it is done. */
   done?: Label;
+  /** The page to open once it is sent. */
   to?: string;
+  /** The page to go back to. */
   back?: string;
   /** Keeps what is filled in this tab of the browser, under this name, until it is sent. */
   draft?: string;
 }
 export interface SettingsBlock extends PageBlockBase {
+  /** Settings, section by section, saved together. */
   kind: "settings";
+  /** The model of the record that holds the settings. */
   model: string;
+  /** Which record: `params.id` without it. */
   of?: Expression;
+  /** The sections, in order. */
   sections: PageSection[];
 }
 export interface ColumnsBlock extends PageBlockBase {
+  /** Blocks side by side. */
   kind: "columns";
+  /** What it holds. */
   blocks: PageBlock[];
 }
 export interface CardBlock extends PageBlockBase {
+  /** Blocks in a frame, under a title. */
   kind: "card";
+  /** A sentence under its title. */
   description?: Label;
+  /** What it holds. */
   blocks: PageBlock[];
 }
 export interface TabsBlock extends PageBlockBase {
+  /** Blocks behind tabs. */
   kind: "tabs";
+  /** The tabs, in order. */
   tabs: PageTab[];
 }
 /** A place another part of the application fills. */
 export interface ZoneBlock extends PageBlockBase {
+  /** A place other parts of the application fill. */
   kind: "zone";
+  /** The name of the place: what the others aim at. */
   key: string;
+  /** What it holds before anyone fills it. */
   blocks?: PageBlock[];
 }
 /** A block the application draws itself: its kind is declared to the check. */
 export interface OwnBlock extends PageBlockBase {
+  /** A kind of block the application draws itself. */
   kind: string & {};
   [property: string]: unknown;
 }
@@ -258,15 +368,23 @@ export type PageBlock =
   | OwnBlock;
 
 export interface PageSpec {
+  /** The version of the format: 1. */
   v?: 1;
   /** `<owner>.<name>`, by which others change it. */
   name?: string;
+  /** The address of the page: `/orders/{id}`. */
   route?: string;
+  /** The title of the page. */
   label?: Label | null;
+  /** A sentence under its title. */
   description?: Label;
+  /** The right it needs. */
   needs?: string;
+  /** What can be done from the page. */
   actions?: PageAction[];
+  /** What the page holds, from top to bottom. */
   blocks: PageBlock[];
+  /** What stands beside it. */
   aside?: PageBlock[];
 }
 
@@ -402,6 +520,8 @@ class Check {
     }
     // In the order of the format, whatever the page has.
     for (const [name, rule] of Object.entries(rules)) this.property(rule, value[name], name, `${path}.${name}`);
+    // A block of the application may bind expressions, as those of the format do.
+    if (!known) this.property("bind", value.bind, "bind", `${path}.bind`);
     if (part === "action" && !isAbsent(value.blocked) && isAbsent(value.why))
       this.push("vk.missing_property", `${path}.why`, "an action that may be blocked says `why`");
   }
