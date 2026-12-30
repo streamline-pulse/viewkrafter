@@ -74,6 +74,7 @@ export {
   facetOptions,
   matchesFacets,
   matchesSearch,
+  searchedQuery,
   rangeText,
   toggleSelection,
   type Column,

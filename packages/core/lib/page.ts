@@ -162,6 +162,8 @@ export interface ListBlock extends PageBlockBase {
   export?: boolean;
   empty?: Label;
   hint?: Label;
+  /** Keeps what is sought, and the record that is open, in the address of the page. */
+  address?: boolean;
   live?: string;
   before?: PageBlock[];
   after?: PageBlock[];
@@ -189,6 +191,8 @@ export interface RecordBlock extends PageBlockBase, RecordParts {
   model: string;
   of?: Expression;
   back?: string;
+  /** Keeps the open tab in the address of the page. */
+  address?: boolean;
   live?: string;
 }
 export interface StepsBlock extends PageBlockBase {
@@ -200,6 +204,9 @@ export interface StepsBlock extends PageBlockBase {
   submit?: Label;
   done?: Label;
   to?: string;
+  back?: string;
+  /** Keeps what is filled in this tab of the browser, under this name, until it is sent. */
+  draft?: string;
 }
 export interface SettingsBlock extends PageBlockBase {
   kind: "settings";
@@ -312,13 +319,13 @@ export const PAGE_FORMAT: { parts: Record<string, Rules>; blocks: Record<string,
     list: {
       spec: "view:list!", search: "texts", facets: "list:facet", create: "part:creation", open: "one:page|split|sheet|window", to: "address",
       record: "part:record", actions: "list:action", menu: "list:action", bulk: "list:action", select: "one:none|single|multiple",
-      layout: "one:table|grid", export: "flag", empty: "label", hint: "label", live: "text", after: BLOCKS, before: BLOCKS,
+      layout: "one:table|grid", export: "flag", empty: "label", hint: "label", address: "flag", live: "text", after: BLOCKS, before: BLOCKS,
     },
     kanban: { spec: "view:kanban!", to: "address" },
     dashboard: { spec: "view:dashboard!", to: "address" },
     form: { spec: "view:form!", of: "expression", to: "address", done: "label" },
-    record: { model: "text!", of: "expression", back: "address", live: "text", ...RECORD },
-    steps: { model: "text", steps: "list:step!", summary: "flag", submit: "label", done: "label", to: "address" },
+    record: { model: "text!", of: "expression", back: "address", address: "flag", live: "text", ...RECORD },
+    steps: { model: "text", steps: "list:step!", summary: "flag", submit: "label", done: "label", to: "address", back: "address", draft: "text" },
     settings: { model: "text!", of: "expression", sections: "list:section!" },
     columns: { blocks: "list:block!" },
     card: { description: "label", blocks: "list:block!" },

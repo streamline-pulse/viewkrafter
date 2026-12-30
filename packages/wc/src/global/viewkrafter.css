@@ -196,6 +196,17 @@ vk-list.vk-compact .vk-table td {
   white-space: nowrap;
 }
 
+/* Said by a screen reader, and drawn nowhere. */
+.vk-unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .vk-check {
   margin: 0;
   accent-color: var(--vk-color-primary);
@@ -484,7 +495,7 @@ vk-list.vk-compact .vk-tile {
   padding: var(--vk-spacing);
 }
 
-.vk-kanban-column h3 {
+.vk-kanban-column h2 {
   margin: 0 0 var(--vk-spacing);
   font-size: 0.95em;
 }

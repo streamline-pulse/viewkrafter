@@ -133,6 +133,7 @@
       "export": "flag",
       "empty": "label",
       "hint": "label",
+      "address": "flag",
       "live": "text",
       "after": "list:block",
       "before": "list:block"
@@ -155,6 +156,7 @@
       "model": "text!",
       "of": "expression",
       "back": "address",
+      "address": "flag",
       "live": "text",
       "title": "label",
       "status": "text",
@@ -173,7 +175,9 @@
       "summary": "flag",
       "submit": "label",
       "done": "label",
-      "to": "address"
+      "to": "address",
+      "back": "address",
+      "draft": "text"
     },
     "settings": {
       "model": "text!",

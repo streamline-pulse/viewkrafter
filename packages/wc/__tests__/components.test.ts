@@ -375,9 +375,13 @@ describe('vk-list', () => {
     search.dispatchEvent(new Event('input', { bubbles: true }));
     await tick(400);
     expect(source.queries.at(-1)?.filters).toEqual([
-      { field: 'name', operator: 'contains', value: 'lam' },
       { field: 'status', operator: 'eq', value: 'live' },
+      { field: 'name', operator: 'contains', value: 'lam' },
     ]);
+    // A source that says it searches is asked in every field.
+    (source as DataSource).searches = true;
+    await (list as unknown as { reload(): Promise<void> }).reload();
+    expect(source.queries.at(-1)).toMatchObject({ search: { text: 'lam', fields: ['name', 'status'] }, filters: [{ field: 'status', operator: 'eq', value: 'live' }] });
     list.remove();
   });
 

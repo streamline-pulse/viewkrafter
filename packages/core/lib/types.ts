@@ -187,6 +187,8 @@ export interface QueryDescriptor {
   source: string;
   select?: string[];
   filters?: QueryFilter[];
+  /** What the person looks for, in any of these fields: only asked of a source that says it `searches`. */
+  search?: { text: string; fields: string[] };
   group_by?: string[];
   order_by?: OrderTerm[];
   limit?: number;
@@ -202,6 +204,11 @@ export interface QueryResult {
 export interface DataSource {
   query(descriptor: QueryDescriptor): Promise<QueryResult>;
   meta(model: string): Promise<ModelMeta>;
+  /**
+   * Whether `query` reads `search`: words looked for in several fields at once. Without it, what the
+   * person types is asked as a filter on the first of the fields.
+   */
+  searches?: boolean;
   update?(model: string, id: unknown, values: Row): Promise<void>;
   /** Creates a record and gives it, or its id. */
   create?(model: string, values: Row): Promise<unknown>;

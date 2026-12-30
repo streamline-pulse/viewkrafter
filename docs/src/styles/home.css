@@ -116,7 +116,7 @@
   overflow-y: auto;
   scrollbar-width: thin;
 }
-.try-view .vk-kanban-column h3 {
+.try-view .vk-kanban-column h2 {
   position: sticky;
   top: 0;
   padding-block: var(--vk-spacing);

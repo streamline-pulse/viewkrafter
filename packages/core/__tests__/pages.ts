@@ -51,6 +51,7 @@ export const whole = {
       empty: L("No order", "Aucune commande"),
       hint: L("They come from the site.", "Elles viennent du site."),
       live: "orders",
+      address: true,
       before: [{ kind: "zone", key: "above" }],
     },
     {
@@ -75,6 +76,8 @@ export const whole = {
       key: "wizard",
       model: "order",
       summary: true,
+      back: "/orders",
+      draft: "orders",
       submit: L("Send", "Envoyer"),
       done: L("Sent", "Envoyée"),
       to: "/orders",
