@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import { addTemplates, Component, define } from '@streamline-pulse/viewkrafter-templates'
 import { onSetAside, setRights } from '@streamline-pulse/viewkrafter-templates/store'
-import type { PageSpec } from '@streamline-pulse/viewkrafter-core'
+import { changedPage, type PageSpec } from '@streamline-pulse/viewkrafter-core'
 import { addBlockKinds, addPage, changePage, checkPage, resetPages } from '../lib/index.ts'
 import { all, begin, click, find, gone, later, listed, said, show, until, words } from './helpers.ts'
 
@@ -18,6 +18,20 @@ const list = { kind: 'list' as const, key: 'orders', spec: { model: 'shop.order'
 const page = (blocks: PageSpec['blocks'], more: Partial<PageSpec> = {}): PageSpec => ({ v: 1, name: 'shop.home', route: '/home', label: L('Home', 'Accueil'), blocks, ...more })
 
 describe('a page written in JSON', () => {
+  test('an editor changes one thing and loses nothing, not even what it does not know', async () => {
+    for (const name of ['orders', 'new-order', 'board', 'figures', 'settings']) {
+      const spec = await Bun.file(`${import.meta.dir}/../example/shop/${name}.page.json`).json()
+      Object.assign(spec, { later: { from: 'a newer version' } })
+      const [block] = spec.blocks
+      block.note = 'mine'
+      const before = JSON.stringify(spec)
+      const there = changedPage(spec, [{ set: 'block', key: block.key, value: { needs: 'another' } }])
+      expect(JSON.stringify(there)).not.toBe(before)
+      const back = changedPage(there, [{ set: 'block', key: block.key, value: { needs: block.needs ?? null } }])
+      expect([name, JSON.stringify(back), JSON.stringify(spec)]).toEqual([name, before, before])
+    }
+  })
+
   test('texts, links, cards, columns, tabs and zones; rights and conditions', async () => {
     const spec = page([
       { kind: 'text', key: 'hello', text: L('Hello', 'Bonjour') },
