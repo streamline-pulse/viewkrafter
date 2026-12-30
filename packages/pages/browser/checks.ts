@@ -4,7 +4,7 @@ import type { Look, Tab } from '../../kit/browser/chrome.ts'
 
 type Check = (tab: Tab, open: (path: string, look?: Look) => Promise<void>) => Promise<void>
 
-const PAGES = ['orders', 'orders/new', 'board', 'clients', 'figures', 'settings']
+const PAGES = ['orders', 'orders/new', 'board', 'clients', 'figures', 'settings', 'counter']
 
 const ready = (tab: Tab) => tab.run('page.ready()')
 /** Clicks, then waits for what it loads. */
@@ -224,6 +224,36 @@ export const checks: Record<string, Check> = {
     yes((await text(tab, 'main'))!.includes('La saison des cadeaux'), 'its card in the zone')
     await click(tab, '.vk-block__link')
     same(await address(tab), '/orders', 'the link of the page')
+  },
+
+  'a dashboard, a form and a document in one page: what one saves, the others show': async (tab, open) => {
+    const receipt = () => tab.run<string>(`document.querySelector('shop-receipt iframe').srcdoc`)
+    for (const [query, look] of [['lang=en&theme=light', {}], ['lang=fr&theme=dark', phone]] as const) {
+      await open(`counter?${query}`, look)
+      await until(async () => (await receipt()).includes('CMD-0057'), 'the receipt of the last order')
+      await accessible(tab, `the counter, ${query}`)
+      await inside(tab, `the counter, ${query}`)
+      yes(await tab.run('page.fixed()'), 'the window itself scrolls')
+      same(await text(tab, 'vk-dashboard .vk-figure'), '57', 'orders before')
+      const words = await text(tab, 'main')
+      yes(!words!.includes('undefined'), 'a text is missing')
+      const save = 'fk-form-render button[type=submit]'
+      await tab.click(save)
+      yes((await text(tab, 'main'))!.length > words!.length, 'nothing says what is missing')
+      same(await text(tab, 'vk-dashboard .vk-figure'), '57', 'orders, with an answer missing')
+      await focus(tab, 'fk-form-render input')
+      await tab.type('Atelier Sud')
+      await tab.run(`document.querySelectorAll('fk-form-render input')[2].focus()`)
+      await tab.type('12500')
+      await tab.click(save)
+      await until(async () => (await receipt()).includes('Atelier Sud'), 'the receipt does not follow')
+      yes((await receipt()).includes('CMD-0058'), 'its number')
+      await until(async () => (await text(tab, 'vk-dashboard .vk-figure')) === '58', 'the figures do not follow')
+      await until(async () => (await tab.run(`document.querySelector('fk-form-render input')?.value`)) === '', 'the form does not start again')
+      same(await tab.run(`document.querySelectorAll('fk-form-render [aria-invalid=true]').length`), 0, 'the new form tells faults already')
+      await tab.press('Tab')
+      yes(await tab.run(`document.activeElement === document.querySelector('fk-form-render input')`), 'the keyboard is not on the first field')
+    }
   },
 
   'a page written as a template': async (tab, open) => {

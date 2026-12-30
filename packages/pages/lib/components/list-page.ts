@@ -297,6 +297,10 @@ vk-list-page { display: block; height: 100%; min-height: 0; min-width: 0; }
     )
     return this.source
   }
+  /** For the page it is in: another block saved something. */
+  reload(): Promise<void> {
+    return this.again()
+  }
   /** Loads the page again, as it is. */
   again(): Promise<void> {
     return this.page.reload()

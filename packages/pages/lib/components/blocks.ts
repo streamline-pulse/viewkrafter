@@ -64,7 +64,7 @@ export class Blocks extends PagePart {
         </t>
         <vk-kanban t-elif="block.kind === 'kanban'" spec="block.spec" openable="!!block.to" t-on-vkOpen.stop="(ev) => opened(block, ev.detail)"/>
         <vk-dashboard t-elif="block.kind === 'dashboard'" spec="block.spec" openable="!!block.to" t-on-vkOpen.stop="(ev) => opened(block, ev.detail)"/>
-        <vk-form t-elif="block.kind === 'form'" spec="block.spec" record="recordFor(block)" error="state.errors[nameOf(block, block_index)]" cancelable="!!block.to" t-on-vkSubmit.stop="(ev) => submitted(block, ev.detail)" t-on-vkCancel.stop="() => env.navigate(address(block.to))"/>
+        <t t-elif="block.kind === 'form'"><t t-foreach="[taken(block)]" t-as="time" t-key="time"><vk-form spec="block.spec" record="recordFor(block)" error="state.errors[nameOf(block, block_index)]" cancelable="!!block.to" t-on-vkSubmit.stop="(ev) => submitted(block, ev.detail)" t-on-vkCancel.stop="() => env.navigate(address(block.to))"/></t></t>
         <vk-placed t-else="" tag="tagFor(block)" give="given(block)" t-on-tell="(ev) => trigger(ev.detail.name, ev.detail.detail)"/>
       </div>
     </div>
@@ -74,6 +74,7 @@ vk-blocks { display: block; min-width: 0; }
 .vk-blocks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .vk-blocks--across { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
 .vk-block { min-width: 0; }
+.vk-block:focus { outline: none; }
 .vk-block__title { margin: 0 0 10px; font-size: 1rem; font-weight: 650; line-height: 1.35; color: var(--vk-color-text); }
 .vk-block__text { margin: 0; max-width: 70ch; font-size: var(--vk-font-size); line-height: 1.6; white-space: pre-line; color: var(--vk-color-text); }
 .vk-block__link { font-size: var(--vk-font-size); font-weight: 600; color: var(--vk-color-text); text-decoration-color: var(--vk-color-accent); text-underline-offset: 3px; }
@@ -81,7 +82,7 @@ vk-blocks { display: block; min-width: 0; }
 .vk-block__tabs { margin-bottom: 14px; }
 `
 
-  state = this.useState({ tabs: {} as Record<string, string>, errors: {} as Record<string, string | undefined>, records: {} as Record<string, Row | null> })
+  state = this.useState({ tabs: {} as Record<string, string>, errors: {} as Record<string, string | undefined>, records: {} as Record<string, Row | null>, taken: {} as Record<string, number> })
 
   /** Its blocks may be views, whatever else of the pages is in place. */
   override setup(): void {
@@ -188,6 +189,20 @@ vk-blocks { display: block; min-width: 0; }
     }
     return known ?? undefined
   }
+  /** How many were created here. Each has a form of its own: no answer, and no fault told, is left of the one before. */
+  taken(block: OwnBlock): number {
+    return this.state.taken[this.nameOf(block, this.drawn().indexOf(block))] ?? 0
+  }
+  private startAgain(block: OwnBlock): void {
+    const index = this.drawn().indexOf(block)
+    const place = this.firstElementChild?.children[index] as HTMLElement | undefined
+    // The button that had the focus goes with its form: the next Tab is on the first field.
+    if (place?.contains(document.activeElement)) {
+      place.tabIndex = -1
+      place.focus({ preventScroll: true })
+    }
+    this.state.taken[this.nameOf(block, index)] = this.taken(block) + 1
+  }
   private wrong(block: OwnBlock, words?: string): void {
     this.state.errors[this.nameOf(block, this.drawn().indexOf(block))] = words
   }
@@ -207,6 +222,7 @@ vk-blocks { display: block; min-width: 0; }
       else throw new Error('nothing saves: give act, or a data source that creates')
       this.env.notify(this.localized(block.done) || this.said('saved'))
       this.trigger('done', result)
+      if (!changes) this.startAgain(block)
       if (block.to) this.go(String(block.to), { ...values, ...(typeof result === 'object' ? result : { id: result ?? id }) })
     } catch (e) {
       this.wrong(block, this.failure(e))

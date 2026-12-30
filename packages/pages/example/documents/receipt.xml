@@ -1,0 +1,26 @@
+<!-- The receipt of an order. The server draws the same, and makes the PDF of it. -->
+<document page="A5" margin="14mm" t-name="shop.receipt" t-filename="words.receipt + ' ' + order.number">
+  <html>
+    <head>
+      <title><t t-esc="words.receipt"/> <t t-esc="order.number"/></title>
+      <style>
+        body { font: 11pt/1.5 Georgia, serif; color: #1d2420; margin: 0; }
+        h1 { font-size: 17pt; margin: 0 0 6mm; }
+        dl { display: grid; grid-template-columns: auto 1fr; gap: 1mm 8mm; margin: 0 0 8mm; }
+        dt { color: #55605a; }
+        dd { margin: 0; text-align: right; }
+        .total { font-size: 14pt; }
+      </style>
+    </head>
+    <body>
+      <h1><t t-esc="words.receipt"/> <t t-esc="order.number"/></h1>
+      <dl>
+        <dt><t t-esc="words.client"/></dt><dd t-esc="order.client"/>
+        <dt><t t-esc="words.date"/></dt><dd t-esc="date(order.date, 'long')"/>
+        <t t-if="order.gift"><dt><t t-esc="words.gift"/></dt><dd>✓</dd></t>
+        <dt><t t-esc="words.amount"/></dt><dd class="total" t-esc="currency(order.amount, order.currency)"/>
+      </dl>
+      <t t-out="qr('https://example.com/orders/' + order.number)"/>
+    </body>
+  </html>
+</document>

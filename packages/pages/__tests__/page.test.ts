@@ -3,7 +3,7 @@ import { addTemplates, Component, define } from '@streamline-pulse/viewkrafter-t
 import { onSetAside, setRights } from '@streamline-pulse/viewkrafter-templates/store'
 import { changedPage, type PageSpec } from '@streamline-pulse/viewkrafter-core'
 import { addBlockKinds, addPage, changePage, checkPage, resetPages } from '../lib/index.ts'
-import { all, begin, click, find, gone, later, listed, said, show, until, words } from './helpers.ts'
+import { all, begin, click, find, gone, later, listed, said, show, type, until, words } from './helpers.ts'
 
 let shop: ReturnType<typeof begin>
 beforeEach(() => {
@@ -139,5 +139,45 @@ describe('a page written in JSON', () => {
     await until(at, 'h1')
     expect(words(find(at, 'h1'))).toBe('Order CMD-0003')
     expect(words(find(at, '[data-block=who]'))).toBe('Known')
+  })
+})
+
+describe('what one block saves, the others show', () => {
+  const figures = { kind: 'dashboard', key: 'figures', spec: { model: 'shop.order', grid: { cols: 12 }, cells: [{ kind: 'count', label: 'Orders', x: 0, y: 0, w: 4, h: 2 }] } }
+  const list = { kind: 'list', key: 'orders', spec: { model: 'shop.order', columns: [{ field: 'number' }, { field: 'client' }] }, create: { fields: [{ name: 'client' }, { name: 'amount' }] } }
+  const asks = (data: ReturnType<typeof begin>['data'], how: (asked: (typeof data.asked)[number]) => boolean) => data.asked.filter(how).length
+  const counts = (asked: { select?: string[]; group_by?: string[] }) => Boolean(asked.select?.length)
+
+  test('a creation in the list counts in the figures, and each reads again once', async () => {
+    const { data } = begin()
+    const page = await show(`<vk-page page="state.page"/>`, { page: { v: 1, blocks: [figures, list] } })
+    await listed(page)
+    await later(80)
+    expect(words(find(page, 'vk-dashboard'))).toContain('57')
+    const [before, rows] = [asks(data, counts), asks(data, (a) => !counts(a))]
+    await click(find(page, '[data-create-open] button'))
+    await type(find<HTMLInputElement>(page, '[data-field=client] input'), 'Atelier Sud')
+    await type(find<HTMLInputElement>(page, '[data-field=amount] input'), '900')
+    await click(find(page, '[data-create-submit] button'))
+    await later(80)
+    expect(words(find(page, 'vk-dashboard'))).toContain('58')
+    // The figure and the total of the list, then its records.
+    expect([asks(data, counts) - before, asks(data, (a) => !counts(a)) - rows]).toEqual([2, 1])
+  })
+
+  test('an element of the application reads again by its own `reload`; one gone is left alone', async () => {
+    begin()
+    let read = 0
+    customElements.define('own-receipt', class extends HTMLElement { reload() { read++ } })
+    addBlockKinds({ receipt: { tag: 'own-receipt' } })
+    const page = await show(`<vk-page page="state.page"/>`, { page: { v: 1, blocks: [{ kind: 'receipt', key: 'receipt' }, { kind: 'kanban', key: 'board', spec: { model: 'shop.order', group_by: 'status', card: { title: 'number' } } }] } })
+    const board = (await until(page, 'vk-kanban [draggable]')).closest('vk-kanban')!
+    await board.source!.update!('shop.order', 3, { status: 'paid' })
+    await later(30)
+    expect(read).toBe(1)
+    page.remove()
+    await board.source!.update!('shop.order', 3, { status: 'sent' })
+    await later(30)
+    expect(read).toBe(1)
   })
 })

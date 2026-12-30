@@ -52,5 +52,5 @@ async function tour(): Promise<string[]> {
 }
 
 // Once the page listens to what goes wrong, and has its language and its theme.
-const started = import('../example/app.ts').then(ready)
+const started = import('../example/index.ts').then(({ started }) => started).then(ready)
 Object.assign(window, { ready: started, page: { ready, faults, wide, fixed, tour, settled } })

@@ -1,9 +1,13 @@
 import type { PageBlock, PageSpec } from '@streamline-pulse/viewkrafter-core'
 import { Alert, Empty } from '@streamline-pulse/viewkrafter-kit'
-import { PagePart } from '../base.ts'
+import { prefixed } from '@streamline-pulse/viewkrafter-templates'
+import { onSaved, PagePart } from '../base.ts'
 import { checkPage, pageOf, pageWith } from '../registry.ts'
 import { Actions } from './actions.ts'
 import { PageHead } from './head.ts'
+
+/** What reads its records again when asked: the views, the pages, an element of the application. */
+type Reads = Element & { reload?: () => unknown }
 
 /** The blocks that fill the page by themselves, and scroll inside. */
 const WHOLE = ['list', 'record', 'steps', 'settings']
@@ -49,6 +53,46 @@ vk-page { display: block; height: 100%; min-height: 0; min-width: 0; container-t
 
   private told = new WeakSet<object>()
   private right = new WeakSet<object>()
+
+  private stop = () => {}
+  private saved: Set<Element | undefined> | undefined
+
+  /** What one block saves, the others may show: each reads again, once, but who saved it, which does so itself. */
+  override mounted(): void {
+    const hear = (by?: Element) => {
+      if (!this.saved) setTimeout(() => this.readAgain())
+      ;(this.saved ??= new Set()).add(by)
+    }
+    const stop = onSaved(hear)
+    // What the application saves itself, by `act`: `done` is heard first where it comes from, then again on its way up.
+    let heard = false
+    const done = (event: Event) => {
+      if (heard || event.target === this) return
+      heard = true
+      queueMicrotask(() => (heard = false))
+      hear(event.target as Element)
+    }
+    this.addEventListener('done', done, true)
+    this.stop = () => {
+      stop()
+      this.removeEventListener('done', done, true)
+    }
+  }
+  override willUnmount(): void {
+    this.stop()
+  }
+  private readAgain(): void {
+    const by = new Set(Array.from(this.saved ?? [], (from) => this.reader(from)))
+    this.saved = undefined
+    if (!this.isConnected) return
+    for (const element of Array.from<Reads>(this.querySelectorAll('.vk-block *'))) if (typeof element.reload === 'function' && !by.has(element)) void element.reload()
+  }
+  /** The part of the page that reads again by itself what `from` saved. A form among blocks has none. */
+  private reader(from: Element | undefined): Element | undefined {
+    if (!from || from.matches(prefixed('blocks'))) return undefined
+    for (let at: Reads | null = from; at && at !== this; at = at.parentElement) if (typeof at.reload === 'function') return at
+    return undefined
+  }
 
   /** The page with the changes of the other parts, once checked; nothing when it does not hold. */
   page(): PageSpec | undefined {

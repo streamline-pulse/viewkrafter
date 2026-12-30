@@ -138,3 +138,17 @@ body {
     flex: 1 0 100%;
   }
 }
+
+/* The counter: a page alone in the window. */
+.alone {
+  height: 100dvh;
+  box-sizing: border-box;
+  padding: 20px;
+}
+
+.sheet {
+  overflow: hidden;
+  border: 1px solid var(--vk-color-border);
+  border-radius: var(--vk-radius);
+  background: #fff;
+}

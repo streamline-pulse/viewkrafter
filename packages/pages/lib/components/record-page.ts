@@ -232,6 +232,10 @@ vk-record-page { display: block; height: 100%; min-height: 0; min-width: 0; cont
     const { value, loading, error } = this.reading
     return { value: value ?? (this.state.refusal ? undefined : (this.props.row as Row | undefined)), loading, error }
   }
+  /** For the page it is in: another block saved something. */
+  reload(): Promise<void> {
+    return this.again()
+  }
   async again(): Promise<void> {
     await this.reading.reload()
     if (this.history.value || this.tab() === 'history') await this.history.reload()

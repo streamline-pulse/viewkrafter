@@ -200,7 +200,60 @@ fn the_example_of_the_pages_has_nothing_wrong() {
     }
     let said = run(&example, &["check"]);
     assert_eq!((said.code, said.err.as_str()), (0, ""), "{}", said.out);
-    assert!(said.out.contains("5 pages, 2 changes"), "{}", said.out);
+    assert!(
+        said.out.contains("4 templates, 6 pages, 2 changes"),
+        "{}",
+        said.out
+    );
+}
+
+#[test]
+fn screens_pages_and_documents_of_one_folder_are_told_apart() {
+    let folder = Folder::new(
+        "all-three",
+        &[
+            (
+                "shop/screens.xml",
+                r#"<templates><t t-name="shop.Home"><p t-esc="a b"/></t></templates>"#,
+            ),
+            (
+                "shop/home.page.json",
+                r#"{ "name": "shop.home", "blocks": [{ "kind": "txt", "key": "z" }] }"#,
+            ),
+            (
+                "shop/receipt.xml",
+                r#"<document><t t-call="shop.frame"><p t-out="amount(total)"/></t></document>"#,
+            ),
+            (
+                "shop/news.page.json",
+                r#"{ "name": "shop.news", "blocks": [{ "kind": "zone", "key": "z" }] }"#,
+            ),
+            ("shop/frame.xml", r#"<t><html><body t-out="0"/></html></t>"#),
+            (
+                "gifts/receipt.xml",
+                r#"<t t-inherit="shop.receipt"><xpath expr="//absent" position="after"><p/></xpath></t>"#,
+            ),
+            (
+                "gifts/news.changes.json",
+                r#"{ "page": "shop.news", "changes": [{ "remove": "block", "key": "zz" }] }"#,
+            ),
+        ],
+    );
+    let said = run(&folder.0, &["check"]);
+    let with = |file: &str| said.out.lines().filter(|l| l.starts_with(file)).count();
+    for file in [
+        "shop/screens.xml",
+        "shop/home.page.json",
+        "shop/receipt.xml",
+        "gifts/receipt.xml",
+        "gifts/news.changes.json",
+    ] {
+        assert_eq!(with(file), 1, "{file} in {}", said.out);
+    }
+    for file in ["shop/frame.xml", "shop/news.page.json"] {
+        assert_eq!(with(file), 0, "{file} in {}", said.out);
+    }
+    assert_eq!(said.code, 1);
 }
 
 #[test]
@@ -309,7 +362,7 @@ fn what_cannot_be_checked_is_no_success() {
         (&["verify"], "unknown command verify"),
         (&["check", "--all"], "unknown option --all"),
         (&["check", "--config"], "--config needs a file"),
-        (&["check"], "no template here"),
+        (&["check"], "nothing to check here"),
         (
             &["check", "--config", "unknown.json"],
             "unknown field `owner`",
@@ -319,7 +372,10 @@ fn what_cannot_be_checked_is_no_success() {
             "Vk cannot start the name of an element",
         ),
         (&["check", "--config", "nowhere.json"], "shop: "),
-        (&["check", "--config", "component.json"], "no template here"),
+        (
+            &["check", "--config", "component.json"],
+            "nothing to check here",
+        ),
     ];
     for (args, why) in fails {
         let said = run(&folder.0, args);

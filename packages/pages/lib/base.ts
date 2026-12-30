@@ -21,13 +21,31 @@ export type PagesHostOptions = KitHostOptions & Pick<PagesHost, 'data' | 'can'>
 /** `createKitHost`, with the records and the rights of the application. */
 export const createPagesHost = (options: PagesHostOptions = {}): SimpleHost & PagesHost => createKitHost(options) as SimpleHost & PagesHost
 
+const listeners = new Set<(by: Element | undefined) => void>()
+let writing: Element | undefined
+
+/** Hears what is saved through the records of the host, and by which component when a page did it. */
+export function onSaved(listener: (by: Element | undefined) => void): () => void {
+  listeners.add(listener)
+  return () => void listeners.delete(listener)
+}
+
+function savedBy<T>(who: Element, save: () => T): T {
+  writing = who
+  try {
+    return save()
+  } finally {
+    writing = undefined
+  }
+}
+
 const ACTS = ['read', 'create', 'update', 'delete'] as const
 const narrowed = new WeakMap<DataSource, WeakMap<object, DataSource>>()
 
-/** The records of the host; what a model allows is what its source says, and what the person has the right to. */
+/** The records of the host; what a model allows is what its source says, and what the person has the right to. What it saves is told to `onSaved`. */
 export function sourceOf(host: PagesHost): DataSource | undefined {
   const { data } = host
-  if (!data || !host.can) return data
+  if (!data) return data
   let known = narrowed.get(data)
   if (!known) narrowed.set(data, (known = new WeakMap()))
   let own = known.get(host)
@@ -36,9 +54,18 @@ export function sourceOf(host: PagesHost): DataSource | undefined {
     // Called on the source itself: it may be an object with fields of its own.
     for (const name of ['query', 'update', 'create', 'remove', 'history', 'subscribe'] as const) {
       const method = data[name] as ((...args: unknown[]) => unknown) | undefined
-      if (method) Object.defineProperty(own, name, { value: method.bind(data) })
+      if (!method) continue
+      const saves = name === 'create' || name === 'update' || name === 'remove'
+      const value = async (...args: unknown[]) => {
+        const by = writing
+        const answer = await method.apply(data, args)
+        for (const listener of Array.from(listeners)) listener(by)
+        return answer
+      }
+      Object.defineProperty(own, name, { value: saves ? value : method.bind(data) })
     }
-    own.meta = async (model) => {
+    if (!host.can) own.meta = data.meta.bind(data)
+    else own.meta = async (model) => {
       const meta = await data.meta(model)
       const permissions = Object.fromEntries(ACTS.map((act) => [act, meta.permissions?.[act] !== false && host.can!(`${model}:${act}`)]))
       return { ...meta, permissions }
@@ -134,7 +161,11 @@ export class PagePart extends KitComponent {
    */
   writer<M extends 'create' | 'update' | 'remove'>(how: M, own = false): (DataSource & Required<Pick<DataSource, M>>) | undefined {
     const source = own ? undefined : sourceOf(this.env)
-    return source?.[how] ? (source as DataSource & Required<Pick<DataSource, M>>) : undefined
+    const save = source?.[how] as ((...args: unknown[]) => Promise<unknown>) | undefined
+    if (!save) return undefined
+    // Called and named at once: what is saved next is another's.
+    const value = (...args: unknown[]) => savedBy(this, () => save(...args))
+    return Object.create(source!, { [how]: { value } })
   }
 
   /** The page of the application at `to`, what it names taken from the record. */
