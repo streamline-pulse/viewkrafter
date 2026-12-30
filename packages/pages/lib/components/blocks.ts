@@ -148,11 +148,9 @@ vk-blocks { display: block; min-width: 0; }
   }
   given(block: OwnBlock): Record<string, unknown> {
     const shared = { scope: this.props.scope, may: this.props.may, act: this.props.act }
-    if (block.kind === 'element' || block.kind === 'template') {
-      const bound = Object.entries((block.bind as Record<string, string> | undefined) ?? {}).map(([name, expression]) => [name, this.computed(expression)])
-      return { ...(block.kind === 'template' ? shared : {}), ...(block.props as object | undefined), ...Object.fromEntries(bound) }
-    }
-    if (!PAGES[block.kind]) return { block, ...shared }
+    const bound = () => Object.fromEntries(Object.entries((block.bind as Record<string, string> | undefined) ?? {}).map(([name, expression]) => [name, this.computed(expression)]))
+    if (block.kind === 'element' || block.kind === 'template') return { ...(block.kind === 'template' ? shared : {}), ...(block.props as object | undefined), ...bound() }
+    if (!PAGES[block.kind]) return { block, ...(block.bind ? { bound: bound() } : {}), ...shared }
     const { kind: _kind, key: _key, needs: _needs, when: _when, of, ...own } = block as OwnBlock & { of?: string }
     const asked = of === undefined ? undefined : this.computed(of)
     // The page of a record without `of` shows that of the address.

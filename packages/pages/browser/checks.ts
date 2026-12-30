@@ -227,7 +227,7 @@ export const checks: Record<string, Check> = {
   },
 
   'a dashboard, a form and a document in one page: what one saves, the others show': async (tab, open) => {
-    const receipt = () => tab.run<string>(`document.querySelector('shop-receipt iframe').srcdoc`)
+    const receipt = () => tab.run<string>(`document.querySelector('vk-document iframe').srcdoc`)
     for (const [query, look] of [['lang=en&theme=light', {}], ['lang=fr&theme=dark', phone]] as const) {
       await open(`counter?${query}`, look)
       await until(async () => (await receipt()).includes('CMD-0057'), 'the receipt of the last order')
