@@ -1,7 +1,7 @@
 import type { ViewError } from '@streamline-pulse/viewkrafter-core'
 import type { DrawOptions, Engine, TemplateFile } from '@streamline-pulse/viewkrafter-documents'
 import { toRaw } from '@streamline-pulse/viewkrafter-templates'
-import { Plus } from 'lucide'
+import { File, MoveHorizontal, Plus } from 'lucide'
 import type { Target } from '../composer.ts'
 import { Desk, DESK_CSS, DESK_ICONS, DESK_USES, deskXml } from '../desk.ts'
 import { DocumentComposer, type DocumentKnown } from '../document.ts'
@@ -56,16 +56,20 @@ export class DocumentEditor extends Desk<DocumentComposer> {
   static override piece = 'document-editor'
   static override template = 'editor.DocumentEditor'
   static override uses = [...DESK_USES, Control, DocumentSettings, Paper, Settings]
-  static override icons = { ...DOCUMENT_ICONS, ...DESK_ICONS, plus: Plus }
+  static override icons = { ...DOCUMENT_ICONS, ...DESK_ICONS, file: File, 'move-horizontal': MoveHorizontal, plus: Plus }
   static override xml = deskXml('editor.DocumentEditor', {
-    tools: '',
-    middle: `<vk-editor-paper composer="composer" turn="state.turn" given="given" options="props.options" t-on-carry="carried" t-on-choose="(ev) => choose(ev.detail)" t-on-shift="(ev) => shift(ev.detail)" t-on-duplicate="double" t-on-take="take" t-on-settle="settle" t-on-drawn="(ev) => drawn(ev.detail)"/>`,
+    tools: `<span class="vk-editor__widths" role="group" t-att-aria-label="said('zoom')">
+          <vk-button variant="'ghost'" size="'sm'" icon="'move-horizontal'" label="said('fit-width')" title="said('fit-width')" pressed="!sheet.whole" t-on-click="() => sheet.whole = false"/>
+          <vk-button variant="'ghost'" size="'sm'" icon="'file'" label="said('fit-page')" title="said('fit-page')" pressed="sheet.whole" t-on-click="() => sheet.whole = true"/>
+        </span>`,
+    middle: `<vk-editor-paper composer="composer" turn="state.turn" given="given" whole="sheet.whole" edit="edit" options="props.options" t-on-carry="carried" t-on-choose="(ev) => choose(ev.detail)" t-on-shift="(ev) => shift(ev.detail)" t-on-duplicate="double" t-on-take="take" t-on-settle="() => settle(true)" t-on-heard="(ev) => heard(ev.detail)" t-on-drawn="(ev) => drawn(ev.detail)"/>`,
     right: `<vk-editor-document-settings composer="composer" turn="state.turn" faults="state.faults" edit="edit" t-on-choose="(ev) => choose(ev.detail)" t-on-duplicate="double" t-on-take="take"/>`,
   })
   static override css = DESK_CSS
 
   protected readonly canvas = 'vk-editor-paper'
   readonly storeName = 'document'
+  sheet = this.useState({ whole: false })
   /** Another example, other templates: the sheet is drawn again. */
   given = 0
 
@@ -121,6 +125,10 @@ export class DocumentEditor extends Desk<DocumentComposer> {
   override told(error: ViewError): { path: Path; where: string; what: string } {
     const path = this.composing.row(readPath(error.path))
     return { path, where: this.composing.title(path), what: this.sentence(error) }
+  }
+  /** The parts are called as the sheet reads. */
+  heard(texts: ReadonlyMap<string, string>): void {
+    if (this.composing.heard(texts)) this.follow()
   }
   /** What the drawing lacked: said beside what the text has wrong. */
   drawn(failure: { message: string; line?: number; column?: number; missing?: string } | undefined): void {

@@ -31,7 +31,8 @@ test('every new part is drawn from the example, and undone to the first letter',
     one.select([])
     one.add(kind)
     expect([kind, one.kind(one.at)]).toEqual([kind, kind as never])
-    expect(one.faults()).toEqual([])
+    // The example has no picture: the person chooses one.
+    expect(one.faults().filter((fault) => fault.code !== 'doc.no_picture')).toEqual([])
   }
   const drawn = await one.library().draw('shop.letter', data, { locale: 'en' })
   expect(drawn.html).toContain('Ink')
@@ -86,7 +87,7 @@ test('the columns of a table change in each of its lines', () => {
   one.takeColumn(table, 2)
   one.addColumn(table, { path: 'line.count', sample: '2', list: false })
   expect(one.columns(table).map((c) => c.title)).toEqual(['Price', 'Label', 'Count'])
-  expect(one.text).toContain('<td t-esc="line.label"/><td t-esc="line.count"/></tr>')
+  expect(one.text).toContain('<td t-esc="line.label"/><td style="text-align: right" t-esc="line.count"/></tr>')
   expect(one.values(one.columns(table)[0].body!).slice(0, 3).map((v) => v.path)).toEqual(['line.label', 'line.count', 'line.price'])
 })
 
@@ -115,6 +116,34 @@ test('a column of the page takes and leaves its room', () => {
   one.take(one.inside(at)[0])
   expect(styleOf(one.piece(at)!, 'grid-template-columns')).toBe('1fr 1fr')
   expect(one.inside(at)).toHaveLength(2)
+})
+
+test('values are called as a person calls them', () => {
+  const names: Record<string, string> = { 'order.client': 'Client', 'order.number': 'Order {number}', 'lines.label': 'Article', 'words.client': 'Same', 'words.date': 'Same' }
+  const one = new DocumentComposer(receipt, { engine, name: 'shop.receipt', files: [], data, said: (name) => name, named: (path) => names[path] ?? '' })
+  const title = one.rows()[1].path
+  expect(one.words(title)!.text).toBe('{words.receipt} {Order \\{number\\}}')
+  one.say(title, '{Order \\{number\\}} · {Client}, {order.date}')
+  expect(one.words(title)!.values).toEqual(['order.number', 'order.client', "date(order.date, 'long')"])
+  // Two of the same name are told apart by their paths.
+  expect(one.called('words.client', title)).toBe('words.client')
+  one.select([])
+  one.add('table')
+  expect(one.columns(one.at)[0].title).toBe('Article')
+  expect(one.words(one.columns(one.at)[0].body!)!.text).toBe('{Article}')
+})
+
+test('a picture that is not chosen is told, and the parts are called as the sheet reads', () => {
+  const one = composing()
+  one.add('picture')
+  expect(one.faults()).toEqual([{ code: 'doc.no_picture', path: `$${one.at.map((i) => `[${i}]`).join('')}`, message: '' }])
+  const read = composing(receipt)
+  const day = read.rows()[6].path
+  expect(read.heard(new Map([[day.join('.'), 'December 30, 2026']]))).toBe(true)
+  expect(read.title(day)).toBe('December 30, 2026')
+  read.select(read.rows()[1].path)
+  read.take()
+  expect(read.rows()[5].title).toBe('December 30, 2026')
 })
 
 test('texts put end to end are words, and back', () => {

@@ -119,7 +119,8 @@ vk-editor-control { display: block; min-width: 0; }
 .vk-editor-rows__open[data-wrong] { color: var(--vk-color-danger-ink); }
 .vk-editor-rows__open:focus-visible { outline: 2px solid var(--vk-color-ring); outline-offset: -2px; border-radius: var(--vk-radius); }
 .vk-editor-rows__free { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; border-radius: var(--vk-radius); background: var(--vk-color-faint); }
-.vk-editor-rows__free > :is(vk-select, input) { flex: 1 1 6.5rem; min-width: 0; }
+.vk-editor-rows__free > :is(vk-select, input) { flex: 1 1 7.5rem; min-width: 0; }
+.vk-editor-rows__free > vk-select:first-child { flex-basis: calc(100% - 2.6rem); }
 .vk-editor-rows__free > vk-texts { flex: 1 1 100%; order: 1; }
 `
 

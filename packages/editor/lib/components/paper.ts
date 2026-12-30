@@ -2,7 +2,7 @@ import { Icon } from '@streamline-pulse/viewkrafter-kit'
 import { fit, show, type Drawn, type DrawOptions } from '@streamline-pulse/viewkrafter-documents'
 import { ArrowDown, ArrowUp, Copy, GripVertical, Trash2 } from 'lucide'
 import { Marks, marksXml, type Box, type CanvasTarget } from '../desk.ts'
-import type { DocumentComposer } from '../document.ts'
+import { NO_PICTURE, type DocumentComposer } from '../document.ts'
 import { samePath, within, type Path } from '../json-text.ts'
 
 /** Near the edge of a part that holds others, one goes beside it, and not in it. */
@@ -17,9 +17,10 @@ export class Paper extends Marks {
   static override xml = `
   <t t-name="editor.Paper">
     <div class="vk-editor-paper" t-ref="scroll">
-      <div class="vk-editor-paper__view" t-ref="view" tabindex="0" role="group" t-att-aria-label="said('kind.document')" t-on-pointerdown="press" t-on-pointermove="moved" t-on-pointerleave="left" t-on-dblclick="() => trigger('settle')">
+      <div class="vk-editor-paper__view" t-ref="view" tabindex="0" role="group" t-att-aria-label="said('kind.document')" t-on-pointerdown="press" t-on-pointermove="moved" t-on-pointerleave="left" t-on-dblclick="write" t-on-keydown="entered">
         <div class="vk-editor-paper__sheet"><iframe t-ref="frame" tabindex="-1" t-att-title="said('kind.document')"/></div>
 ${marksXml}
+        <textarea t-if="writing.on" class="vk-editor-paper__type" t-ref="type" rows="1" t-att-style="typeLook()" t-att-aria-label="said('write-here')" t-att-value="typeText()" t-on-input="(ev) => typed(ev.target.value)" t-on-keydown="typeKey" t-on-blur="() => ends()" t-on-pointerdown.stop="() => null" t-on-dblclick.stop="() => null"/>
       </div>
     </div>
   </t>`
@@ -29,15 +30,21 @@ vk-editor-paper { display: block; height: 100%; min-height: 0; }
 .vk-editor-paper__view { position: relative; margin: 0 auto; outline: none; touch-action: pan-y; }
 .vk-editor-paper__sheet { overflow: hidden; background: #fff; border-radius: 2px; box-shadow: 0 0 0 1px var(--vk-color-border), var(--vk-shadow); }
 .vk-editor-paper__sheet iframe { pointer-events: none; }
+.vk-editor-paper__type { position: absolute; z-index: 4; box-sizing: border-box; margin: 0; padding: 3px; border: 0; outline: 2px solid var(--vk-color-ring); border-radius: 3px; background: #fff; resize: none; overflow: hidden; field-sizing: content; }
 .vk-editor-paper__view:focus-visible > .vk-editor-paper__sheet { outline: 2px solid var(--vk-color-ring); outline-offset: 3px; }
 `
 
+  /** The words being written on the sheet itself. */
+  writing = this.useState({ on: false })
+  private local: { text: string; read?: string } | undefined
+  private heardFor: Drawn | undefined
   private drawnFor = ''
   private turn = 0
   private drawn: Drawn | undefined
   private overPath: Path | undefined
   private sizes: ResizeObserver | undefined
   private seenAt = ''
+  private whole = false
 
   private get paper(): DocumentComposer {
     return this.props.composer as DocumentComposer
@@ -62,6 +69,11 @@ vk-editor-paper { display: block; height: 100%; min-height: 0; }
   }
   override patched(): void {
     void this.draw()
+    const whole = this.props.whole === true
+    if (whole !== this.whole) {
+      this.whole = whole
+      this.settle()
+    }
     this.measure()
   }
 
@@ -74,6 +86,9 @@ vk-editor-paper { display: block; height: 100%; min-height: 0; }
     const turn = ++this.turn
     const { engine, files } = paper.known
     const options: DrawOptions = { locale: this.env.locale, ...(this.props.options as DrawOptions | undefined) }
+    // A picture that is not there yet has a place all the same.
+    const { picture } = options
+    options.picture = async (asked) => (await picture?.(asked)) ?? NO_PICTURE
     const [owner, ...rest] = paper.id().split('.')
     let failure: { message: string } | undefined
     const drawing = async (xml: string, more: DrawOptions = {}): Promise<Drawn> => {
@@ -105,15 +120,30 @@ vk-editor-paper { display: block; height: 100%; min-height: 0; }
     const { drawn, frame } = this
     if (!drawn) return
     const view = this.refs.view as HTMLElement
-    view.style.maxWidth = `${(drawn.page.width * 96) / 25.4}px`
-    fit(frame, drawn.page)
+    const [wide, high] = [(drawn.page.width * 96) / 25.4, (drawn.page.height * 96) / 25.4]
+    const scroll = this.refs.scroll as HTMLElement
+    const scale = this.whole ? Math.min(1, (scroll.clientHeight - 60) / high, (scroll.clientWidth - 48) / wide) : 'fit'
+    view.style.maxWidth = `${wide * (scale === 'fit' ? 1 : scale)}px`
+    fit(frame, drawn.page, { scale })
     const inner = frame.contentDocument
     if (!inner?.body) return
     const tall = Math.max(frame.offsetHeight, inner.documentElement.scrollHeight)
     frame.style.height = `${tall}px`
     frame.style.marginBottom = `${tall * (this.scale() - 1)}px`
     for (const picture of Array.from(inner.images)) if (!picture.complete) picture.addEventListener('load', () => this.settle(), { once: true })
+    this.hear(inner)
     this.measure()
+  }
+  /** What the sheet reads gives the parts their names. */
+  private hear(inner: Document): void {
+    if (this.heardFor === this.drawn || inner.URL !== 'about:srcdoc') return
+    this.heardFor = this.drawn
+    const texts = new Map<string, string>()
+    for (const one of Array.from(inner.querySelectorAll<HTMLElement>('[data-vk-at]'))) {
+      const text = one.textContent.replace(/\s+/g, ' ').trim()
+      if (text && !texts.has(one.dataset.vkAt!)) texts.set(one.dataset.vkAt!, text)
+    }
+    this.trigger('heard', texts)
   }
   private scale(): number {
     return this.frame.offsetWidth ? this.frame.getBoundingClientRect().width / this.frame.offsetWidth : 1
@@ -143,6 +173,60 @@ vk-editor-paper { display: block; height: 100%; min-height: 0; }
   left(): void {
     this.overPath = undefined
     this.put('over', null)
+  }
+
+  // ---- What is written on the sheet itself ----
+
+  /** Opens the words of what is chosen where they stand; what has none is changed in its settings. */
+  write(): void {
+    const { paper } = this
+    if (!paper.at.length || !paper.words(paper.at) || paper.kind(paper.at) === 'code') return void this.trigger('settle')
+    paper.pause()
+    this.local = undefined
+    this.writing.on = true
+    setTimeout(() => {
+      const area = this.refs.type as HTMLTextAreaElement | undefined
+      area?.focus({ preventScroll: true })
+      // The words a new part comes with are there to be replaced.
+      if (area && [this.said('start.text'), this.said('start.title')].includes(area.value)) area.select()
+      else area?.setSelectionRange(area.value.length, area.value.length)
+    })
+  }
+  entered(event: KeyboardEvent): void {
+    if (event.key !== 'Enter' || event.target !== this.refs.view) return
+    event.preventDefault()
+    this.write()
+  }
+  typeText(): string {
+    const text = this.paper.words(this.paper.at)?.text ?? ''
+    if (!this.local) return text
+    this.local.read ??= text
+    return this.local.read === text ? this.local.text : text
+  }
+  typed(text: string): void {
+    this.local = { text }
+    this.edit((composer) => (composer as unknown as DocumentComposer).say(composer.at, text))
+  }
+  typeKey(event: KeyboardEvent): void {
+    if (event.isComposing || (event.key !== 'Escape' && (event.key !== 'Enter' || event.shiftKey))) return
+    event.preventDefault()
+    event.stopPropagation()
+    this.ends()
+    ;(this.refs.view as HTMLElement).focus({ preventScroll: true })
+  }
+  ends(): void {
+    this.local = undefined
+    this.paper.pause()
+    this.writing.on = false
+  }
+  /** Where the words stand, and as they look there. */
+  typeLook(): string {
+    const box = this.state.chosen
+    const at = this.frame.contentDocument?.querySelector(`[data-vk-at="${this.paper.at.join('.')}"]`)
+    if (!box || !at) return 'left:0;top:0'
+    const look = getComputedStyle(at)
+    const by = this.scale()
+    return `left:${box.x}px;top:${box.y}px;width:${Math.max(box.w, 140)}px;min-height:${box.h}px;font:${look.fontStyle} ${look.fontWeight} ${parseFloat(look.fontSize) * by}px/${look.lineHeight === 'normal' ? 'normal' : `${parseFloat(look.lineHeight) * by}px`} ${look.fontFamily.replace(/"/g, "'")};text-align:${look.textAlign};color:${look.color}`
   }
 
   // ---- Where each part is ----
@@ -187,7 +271,7 @@ vk-editor-paper { display: block; height: 100%; min-height: 0; }
   }
 
   tools(): boolean {
-    return this.paper.at.length > 0 && !this.state.line
+    return this.paper.at.length > 0 && !this.state.line && !this.writing.on
   }
   chosenName(): string {
     return this.said(`doc.${this.paper.kind(this.paper.at)}`)

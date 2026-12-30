@@ -69,7 +69,7 @@ export class PageEditor extends Desk<Composer> {
         <vk-button variant="'outline'" size="'sm'" icon="state.trying ? 'square-pen' : 'play'" text="said(state.trying ? 'edit' : 'try')" title="said('try-hint')" disabled="composer.broken" t-on-click="() => state.trying = !state.trying"/>`,
     middle: `<div class="vk-editor__middle">
           <p t-if="composer.scene().length &amp;&amp; !state.trying" class="vk-editor__note"><span t-esc="said('record-of')"/><vk-button variant="'link'" size="'sm'" text="said('see-page')" t-on-click="() => choose(composer.scene().slice(0, -1))"/></p>
-          <vk-editor-canvas composer="composer" turn="state.turn" kinds="props.kinds" trying="state.trying" width="state.width" edit="edit" t-on-carry="carried" t-on-choose="(ev) => choose(ev.detail)" t-on-shift="(ev) => shift(ev.detail)" t-on-duplicate="double" t-on-take="take"/>
+          <vk-editor-canvas composer="composer" turn="state.turn" kinds="props.kinds" trying="state.trying" width="state.width" edit="edit" t-on-carry="carried" t-on-choose="(ev) => choose(ev.detail)" t-on-shift="(ev) => shift(ev.detail)" t-on-duplicate="double" t-on-take="take" t-on-settle="() => settle(true)"/>
         </div>`,
     right: `<vk-editor-settings composer="composer" turn="state.turn" kinds="props.kinds" pages="props.pages" rights="props.rights" faults="state.faults" edit="edit" t-on-choose="(ev) => choose(ev.detail)" t-on-duplicate="double" t-on-take="take" t-on-dashboard="(ev) => figures.at = ev.detail"/>`,
     after: `<vk-dialog open="!!figures.at" title="said('edit-dashboard')" description="said('edit-dashboard-hint')" width="'76rem'" t-on-close="() => figures.at = null">
@@ -131,7 +131,7 @@ export class PageEditor extends Desk<Composer> {
   }
   heading(): string {
     const { label, name } = (this.composing.spec ?? {}) as Record<string, unknown>
-    return this.localized(label) || String(name ?? '')
+    return this.localized(label) || String(name ?? '') || this.said('page')
   }
   brokenText(): string {
     return this.said('cannot-read')
@@ -176,7 +176,7 @@ export class PageEditor extends Desk<Composer> {
   // ---- The figures, arranged in their own window ----
 
   protected override covered(): boolean {
-    return this.figures.at !== null
+    return this.figures.at !== null || super.covered()
   }
   arrangement(): DashboardSpec {
     return valueAt(this.composing.spec, this.figures.at!) as DashboardSpec

@@ -2,7 +2,7 @@ import { Button, Field, Select, type Option } from '@streamline-pulse/viewkrafte
 import { Bold, Italic } from 'lucide'
 import { EditorPart } from '../base.ts'
 import { readValue, writeValue, type Format, type Known, type Value } from '../value.ts'
-import { valuesIn, type Words as Said } from '../words.ts'
+import { labelOf, valuesIn, type Words as Said } from '../words.ts'
 
 const FORMATS: Format[] = ['plain', 'date-short', 'date-long', 'date-month', 'moment', 'number', 'amount', 'capitals']
 
@@ -28,7 +28,7 @@ export class Words extends EditorPart {
       <div t-foreach="values()" t-as="one" t-key="one_index" class="vk-editor-words__value" role="group" t-att-aria-label="said('value-of') + ' ' + (one_index + 1)">
         <t t-if="one">
           <vk-select options="choices(one.path)" value="one.path" label="said('value-of')" t-on-change="(ev) => put(one_index, { path: ev.detail })"/>
-          <vk-select options="formats()" value="one.how" label="said('property.format')" t-on-change="(ev) => put(one_index, { how: ev.detail })"/>
+          <vk-select options="formats(one)" value="one.how" label="said('property.format')" t-on-change="(ev) => put(one_index, { how: ev.detail })"/>
           <input t-if="one.how === 'amount'" class="vk-input" t-att-aria-label="said('currency')" t-att-title="said('currency')" t-att-value="currency(one)" t-on-change="(ev) => put(one_index, { with: coin(ev.target.value) })"/>
         </t>
         <input t-else="" class="vk-input vk-editor-code" spellcheck="false" t-att-aria-label="said('value-of') + ' · ' + said('condition-written')" t-att-value="given().values[one_index]" t-on-change="(ev) => write(one_index, ev.target.value)"/>
@@ -42,7 +42,8 @@ vk-editor-words { display: block; min-width: 0; }
 .vk-editor-words__bar { display: flex; align-items: center; gap: 2px; }
 .vk-editor-words__insert { flex: 1; }
 .vk-editor-words__value { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; border-radius: var(--vk-radius); background: var(--vk-color-faint); }
-.vk-editor-words__value > vk-select { flex: 1 1 8rem; min-width: 0; }
+.vk-editor-words__value > vk-select { flex: 1 1 100%; min-width: 0; }
+.vk-editor-words__value > vk-select + vk-select { flex-basis: 8rem; }
 .vk-editor-words__value > input { flex: 1 1 5rem; min-width: 0; }
 .vk-editor-code { font-family: var(--vk-mono, ui-monospace, monospace); font-size: 0.8125rem; }
 `
@@ -69,6 +70,7 @@ vk-editor-words { display: block; min-width: 0; }
   private known(): Known[] {
     return this.props.known as Known[]
   }
+  private named = (path: string): string => (this.props.named as (path: string) => string)(path)
   private begin(path: string): string {
     return (this.props.begin as (path: string) => string)(path)
   }
@@ -76,26 +78,30 @@ vk-editor-words { display: block; min-width: 0; }
     return this.given().values.map(readValue)
   }
   choices(own?: string): Option[] {
-    const all = this.known().filter((one) => !one.list).map(({ path, sample }) => ({ value: path, label: (this.props.named as (path: string) => string)(path), ...(sample ? { description: sample.slice(0, 60) } : {}) }))
+    const all = this.known().filter((one) => !one.list).map(({ path, sample }) => ({ value: path, label: this.named(path), ...(sample ? { description: sample.slice(0, 60) } : {}) }))
     return own === undefined || all.some((one) => one.value === own) ? all : [{ value: own, label: own }, ...all]
   }
-  formats(): Option[] {
-    return FORMATS.map((how) => ({ value: how, label: this.said(`format.${how}`) }))
+  /** The ways that suit what the example has there. */
+  formats({ path, how }: Value): Option[] {
+    const sample = this.known().find((one) => one.path === path)?.sample ?? ''
+    const fits: Format[] = /^\d{4}-\d\d-\d\dT/.test(sample) ? ['moment', 'date-short', 'date-long', 'date-month'] : /^\d{4}-\d\d-\d\d$/.test(sample) ? ['date-short', 'date-long', 'date-month'] : /^-?\d+(\.\d+)?$/.test(sample) ? ['plain', 'number', 'amount'] : sample ? ['plain', 'capitals'] : FORMATS
+    return FORMATS.filter((one) => one === how || fits.includes(one)).map((how) => ({ value: how, label: this.said(`format.${how}`) }))
   }
 
   private tell(text: string, values: string[]): void {
     this.trigger('worded', { text, values })
   }
   typed(text: string): void {
-    this.tell(text, valuesIn(text, this.given().values, (path) => this.begin(path)))
+    this.tell(text, valuesIn(text, this.given().values, (label) => this.begin(label), this.named))
   }
   insert(path: string | null): void {
     if (!path) return
     this.local = undefined
     const area = this.refs.text as HTMLTextAreaElement
     const [from, to] = [area.selectionStart, area.selectionEnd]
-    this.typed(`${area.value.slice(0, from)}{${path}}${area.value.slice(to)}`)
-    this.caret(from + path.length + 2)
+    const name = labelOf(path, this.named)
+    this.typed(`${area.value.slice(0, from)}{${name}}${area.value.slice(to)}`)
+    this.caret(from + name.length + 2)
   }
   around(mark: string): void {
     const area = this.refs.text as HTMLTextAreaElement
@@ -123,7 +129,7 @@ vk-editor-words { display: block; min-width: 0; }
   write(index: number, expression: string): void {
     this.local = undefined
     const { text, values } = this.given()
-    const label = readValue(expression)?.path ?? expression.replace(/[\\{}]/g, '\\$&')
+    const label = labelOf(expression, this.named)
     let n = 0
     const next = text.replace(/\\.|\{(?:\\.|[^{}\\])*\}/gs, (one) => (one.startsWith('{') && n++ === index ? `{${label}}` : one))
     this.tell(next, values.with(index, expression))

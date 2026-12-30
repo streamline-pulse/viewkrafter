@@ -1,8 +1,8 @@
 /** What the editors of a page and of a document share: the bar, the panes, the keyboard, what is carried, the way back. */
 
 import type { ViewError } from '@streamline-pulse/viewkrafter-core'
-import { Alert, Button, Icon } from '@streamline-pulse/viewkrafter-kit'
-import { ChevronDown, ChevronRight, CircleAlert, CircleCheck, PanelLeft, PanelRight, Redo2, Save, Undo2 } from 'lucide'
+import { Alert, Button, Dialog, Icon } from '@streamline-pulse/viewkrafter-kit'
+import { ChevronDown, ChevronRight, CircleAlert, CircleCheck, Keyboard, PanelLeft, PanelRight, Redo2, Save, Undo2 } from 'lucide'
 import { EditorPart } from './base.ts'
 import { carry } from './carry.ts'
 import type { Composing, Target } from './composer.ts'
@@ -28,8 +28,8 @@ export interface Drawer {
   mark(target: CanvasTarget | null): void
 }
 
-export const DESK_USES = [Alert, Button, Frame, Icon, Palette, Tree]
-export const DESK_ICONS = { 'chevron-down': ChevronDown, 'chevron-right': ChevronRight, 'circle-alert': CircleAlert, 'circle-check': CircleCheck, 'panel-left': PanelLeft, 'panel-right': PanelRight, 'redo-2': Redo2, save: Save, 'undo-2': Undo2 }
+export const DESK_USES = [Alert, Button, Dialog, Frame, Icon, Palette, Tree]
+export const DESK_ICONS = { 'chevron-down': ChevronDown, 'chevron-right': ChevronRight, 'circle-alert': CircleAlert, 'circle-check': CircleCheck, keyboard: Keyboard, 'panel-left': PanelLeft, 'panel-right': PanelRight, 'redo-2': Redo2, save: Save, 'undo-2': Undo2 }
 
 /** The screen of an editor: `tools` in its bar, `middle` between the panes, `right` in the right one, `after` over it all. */
 export const deskXml = (name: string, { tools, middle, right, after = '' }: { tools: string; middle: string; right: string; after?: string }): string => `
@@ -40,6 +40,7 @@ export const deskXml = (name: string, { tools, middle, right, after = '' }: { to
         <vk-button variant="'ghost'" size="'sm'" icon="'redo-2'" label="said('redo')" title="said('redo') + ' (Ctrl Y)'" disabled="!composer.redoable" t-on-click="() => forth()"/>
         <span class="vk-editor__name" t-esc="heading()"/>
         <vk-button class="vk-editor__faults" variant="'ghost'" size="'sm'" icon="state.faults.length ? 'circle-alert' : 'circle-check'" text="state.faults.length ? said('problems', { n: state.faults.length }) : said('nothing-wrong')" disabled="!state.faults.length" pressed="state.problems" t-on-click="() => state.problems = !state.problems"/>
+        <vk-button variant="'ghost'" size="'sm'" icon="'keyboard'" label="said('shortcuts')" title="said('shortcuts')" t-on-click="() => state.help = true"/>
         ${tools}
         <t t-slot="actions"/>
         <vk-button t-if="props.savable" size="'sm'" icon="'save'" text="said('save')" t-on-click="save"/>
@@ -54,7 +55,7 @@ export const deskXml = (name: string, { tools, middle, right, after = '' }: { to
           </div>
           <div class="vk-editor__part" data-open="" data-part="tree">
             <h2><span t-esc="said('contents')"/></h2>
-            <div class="vk-editor__scroll"><vk-editor-tree composer="composer" turn="state.turn" kinds="props.kinds" edit="edit" t-on-carry="carried" t-on-choose="(ev) => choose(ev.detail, true)" t-on-settle="settle"/></div>
+            <div class="vk-editor__scroll"><vk-editor-tree composer="composer" turn="state.turn" kinds="props.kinds" edit="edit" t-on-carry="carried" t-on-choose="(ev) => choose(ev.detail, true)" t-on-settle="() => settle()"/></div>
           </div>
         </t>
         ${middle}
@@ -71,6 +72,9 @@ export const deskXml = (name: string, { tools, middle, right, after = '' }: { to
         </t>
       </vk-editor-frame>
       <p class="vk-sr" role="status" t-esc="state.told"/>
+      <vk-dialog open="state.help" title="said('shortcuts')" width="'30rem'" t-on-close="() => state.help = false">
+        <dl class="vk-editor__keys"><t t-foreach="shortcuts()" t-as="one" t-key="one.says"><dt><kbd t-foreach="one.keys" t-as="key" t-key="key" t-esc="key"/></dt><dd t-esc="one.says"/></t></dl>
+      </vk-dialog>
       ${after}
     </div>
   </t>`
@@ -97,6 +101,10 @@ vk-page-editor, vk-document-editor { display: block; height: 100%; min-height: 0
 .vk-editor__problems button:hover { background: var(--vk-color-hover); }
 .vk-editor__problems button:focus-visible { outline: 2px solid var(--vk-color-ring); outline-offset: -2px; }
 .vk-editor__problems strong { font-weight: 600; }
+.vk-editor__keys { display: grid; grid-template-columns: auto 1fr; gap: 10px 20px; margin: 0; font-size: var(--vk-font-size); }
+.vk-editor__keys dt { display: flex; gap: 4px; }
+.vk-editor__keys dd { margin: 0; }
+.vk-editor__keys kbd { min-width: 1.5rem; padding: 1px 6px; border: 1px solid var(--vk-color-border-strong); border-radius: 4px; background: var(--vk-color-faint); font: inherit; font-size: var(--vk-font-size-sm); font-weight: 600; text-align: center; }
 .vk-editor[data-carrying], .vk-editor[data-carrying] * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
 .vk-editor-carried { position: fixed; top: 0; left: 0; z-index: calc(var(--vk-layer) + 1); pointer-events: none; max-width: 16rem; padding: 6px 10px; border-radius: var(--vk-radius); background: var(--vk-color-primary); color: var(--vk-color-on-primary); font-size: var(--vk-font-size-sm); font-weight: 600; box-shadow: var(--vk-shadow); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vk-editor-carried[data-nowhere] { opacity: 0.6; }
@@ -158,7 +166,7 @@ export abstract class Desk<C extends Composing = Composing> extends EditorPart {
   protected abstract readonly canvas: string
   abstract readonly storeName: string
 
-  state = this.useState({ turn: 0, faults: [] as ViewError[], problems: false, trying: false, width: 'wide' as 'wide' | 'phone', palette: true, told: '' })
+  state = this.useState({ turn: 0, faults: [] as ViewError[], problems: false, trying: false, width: 'wide' as 'wide' | 'phone', palette: true, help: false, told: '' })
   protected composing!: C
   /** The last text told, or given: another from outside is a change, its own coming back is not. */
   private known = ''
@@ -276,10 +284,14 @@ export abstract class Desk<C extends Composing = Composing> extends EditorPart {
     this.choose(this.told(fault).path)
     this.settle()
   }
-  /** The keyboard goes to the settings of what is chosen. */
-  settle(): void {
+  /** The keyboard goes to the settings of what is chosen: to the first thing to write, when that is asked. */
+  settle(first = false): void {
     this.found<Frame>('vk-editor-frame')?.toggle('right', false)
-    setTimeout(() => this.found<HTMLElement>('.vk-editor-settings h2')?.focus())
+    setTimeout(() => {
+      const field = first ? this.found<HTMLInputElement>('.vk-editor-settings__group :is(input[type=text], input:not([type]), textarea)') : undefined
+      field?.select()
+      ;(field ?? this.found<HTMLElement>('.vk-editor-settings h2'))?.focus()
+    })
   }
   side(side: 'left' | 'right'): void {
     this.found<Frame>('vk-editor-frame')?.toggle(side, true)
@@ -316,7 +328,17 @@ export abstract class Desk<C extends Composing = Composing> extends EditorPart {
 
   /** Another window has the keyboard. */
   protected covered(): boolean {
-    return false
+    return this.state.help
+  }
+  /** What the keys do, as this machine writes them. */
+  shortcuts(): { keys: string[]; says: string }[] {
+    const mac = /Mac|iPhone|iPad/.test(navigator.userAgent)
+    const [ctrl, alt] = mac ? ['⌘', '⌥'] : ['Ctrl', 'Alt']
+    const all: [string[], string][] = [
+      [[ctrl, 'Z'], 'undo'], [[ctrl, 'Y'], 'redo'], [[ctrl, 'S'], 'save'], [[ctrl, 'D'], 'duplicate'], [[this.said('key-delete')], 'remove'],
+      [['↑', '↓'], 'key-walk'], [[alt, '↑', '↓'], 'key-move'], [[alt, '→', '←'], 'key-into'], [[this.said('key-enter')], 'key-settle'], [[this.said('key-escape')], 'key-cancel'],
+    ]
+    return all.filter(([, name]) => name !== 'save' || this.props.savable).map(([keys, name]) => ({ keys, says: this.said(name) }))
   }
   key(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.isComposing || this.covered()) return

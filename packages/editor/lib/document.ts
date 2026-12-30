@@ -27,6 +27,9 @@ export interface DocumentKnown {
   named?(path: string): string
 }
 
+const NUMERIC = /^-?\d+(\.\d+)?$/
+/** Drawn where a picture will be. */
+export const NO_PICTURE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 60"><rect x=".5" y=".5" width="89" height="59" rx="3" fill="#eef1f0" stroke="#8a949b" stroke-dasharray="3 2"/><path d="M26 44l13-15 9 10 6-6 10 11z" fill="#a5afab"/><circle cx="56" cy="21" r="4" fill="#a5afab"/></svg>')}`
 const TITLES = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6']
 const TEXTS = [...TITLES, 'p', 'li', 'td', 'th', 'dt', 'dd', 'caption', 'figcaption', 'blockquote', 'pre', 'address']
 const INLINE = ['b', 'strong', 'i', 'em', 'u', 's', 'small', 'sub', 'sup', 'span', 'a', 'br', 'code', 'mark', 'abbr', 'time']
@@ -186,7 +189,7 @@ export class DocumentComposer implements Composing {
     const kind = kindOf(piece)
     const name = this.known.said(`doc.${kind}`)
     if (isText(piece) || kind === 'value') {
-      const words = this.reads(piece, path).replace(/\s+/g, ' ').trim()
+      const words = (this.#drawn.get(this.#words(path)) || this.reads(piece, path)).replace(/\s+/g, ' ').trim()
       return words ? (words.length > 46 ? `${words.slice(0, 44)}…` : words) : name
     }
     const more = kind === 'table' ? this.repeated(path)?.list : (attribute(piece, 't-foreach') ?? attribute(piece, 't-if') ?? attribute(piece, 't-call'))
@@ -250,6 +253,11 @@ export class DocumentComposer implements Composing {
     } catch (e) {
       found = [{ code: 'doc.bad_template', path: '$', message: e instanceof Error ? e.message : '' }]
     }
+    const look = (piece: Element, path: Path): void => {
+      if (attribute(piece, 't-att-src') === "image('')") found.push({ code: 'doc.no_picture', path: written(path), message: '' })
+      for (const [one, i] of elements(piece)) look(one, [...path, i])
+    }
+    look(this.root, [])
     return this.failure && !found.length ? [this.failure] : found
   }
   /** What the drawing said it lacks. */
@@ -273,6 +281,25 @@ export class DocumentComposer implements Composing {
 
   // ---- What it is made from ----
 
+  #drawn = new Map<string, string>()
+  /** The same words in the same place read the same. */
+  #words(path: Path): string {
+    const { start, end } = this.#span(path)
+    return `${this.loops(path).map((one) => one.list).join(' ')} ${this.text.slice(start, end)}`
+  }
+  /** What the sheet reads, part by part: a date as it is written there. Whether that changes a title. */
+  heard(texts: ReadonlyMap<string, string>): boolean {
+    let changed = false
+    for (const [name, text] of texts) {
+      const path = name.split('.').map(Number)
+      if (!this.piece(path)) continue
+      const words = this.#words(path)
+      if (this.#drawn.get(words) === text) continue
+      this.#drawn.set(words, text)
+      changed = true
+    }
+    return changed
+  }
   #made: { text: string; data: unknown } | undefined
   /** The example: that of the application, else one made of the names the document reads. */
   get data(): unknown {
@@ -303,6 +330,16 @@ export class DocumentComposer implements Composing {
   named(path: string, at: Path): string {
     const loop = this.loops(at).find((one) => path.startsWith(`${one.as}.`))
     return this.known.named?.(path) || (loop && this.known.named?.(`${loop.list}.${path.slice(loop.as.length + 1)}`)) || ''
+  }
+  /** Its name when no other value has the same, else its path. */
+  called(path: string, at: Path): string {
+    const name = this.named(path, at)
+    return name && this.values(at).filter((one) => this.named(one.path, at) === name).length < 2 ? name : path
+  }
+  /** What prints a value a person named, or typed. */
+  begin(label: string, at: Path): string {
+    const known = this.values(at)
+    return this.prints(known.find((one) => one.path === label || this.called(one.path, at) === label) ?? { path: label, sample: '', list: false }, known)
   }
   /** The same for a heading: without a name, the last word of its path. */
   private heads(path: string, at: Path): string {
@@ -391,9 +428,10 @@ export class DocumentComposer implements Composing {
       case 'title':
         return `<h2>${words('start.title')}</h2>`
       case 'table': {
-        const cells = fields.length ? fields : []
-        const head = cells.length ? cells.map((one) => `<th>${this.known.named?.(`${list!.path}${one.path.slice(as.length)}`) ? escapeText(this.known.named(`${list!.path}${one.path.slice(as.length)}`)) : name(one.path)}</th>`) : [1, 2].map((n) => `<th>${words('start.title')} ${n}</th>`)
-        const body = cells.length ? cells.map((one) => `<td t-esc="${print(one)}"/>`) : ['<td>…</td>', '<td>…</td>']
+        const cells = fields
+        const side = (one: KnownValue) => (NUMERIC.test(one.sample) ? ' style="text-align: right"' : '')
+        const head = cells.length ? cells.map((one) => `<th${side(one)}>${this.known.named?.(`${list!.path}${one.path.slice(as.length)}`) ? escapeText(this.known.named(`${list!.path}${one.path.slice(as.length)}`)) : name(one.path)}</th>`) : [1, 2].map((n) => `<th>${words('start.title')} ${n}</th>`)
+        const body = cells.length ? cells.map((one) => `<td${side(one)} t-esc="${print(one)}"/>`) : ['<td>…</td>', '<td>…</td>']
         return `<table style="width: 100%; border-collapse: collapse; text-align: left">\n  <thead>\n    <tr>${head.join('')}</tr>\n  </thead>\n  <tbody>\n    <tr${cells.length ? ` t-foreach="${list!.path}" t-as="${as}"` : ''}>${body.join('')}</tr>\n  </tbody>\n</table>`
       }
       case 'details':
@@ -537,12 +575,11 @@ export class DocumentComposer implements Composing {
     const piece = this.piece(path)
     if (!piece) return null
     const value = printed(piece)
-    return value === undefined ? readWords(piece.children) : { text: `{${labelOf(value)}}`, values: [value] }
+    return value === undefined ? readWords(piece.children, (one) => this.called(one, path)) : { text: `{${labelOf(value, (one) => this.called(one, path))}}`, values: [value] }
   }
   /** Changes them; a value typed between braces is printed as the example suggests. */
   say(path: Path, text: string, given?: readonly string[]): void {
-    const known = this.values(path)
-    const values = given ?? valuesIn(text, this.words(path)?.values ?? [], (name) => this.prints(known.find((one) => one.path === name) ?? { path: name, sample: '', list: false }, known))
+    const values = given ?? valuesIn(text, this.words(path)?.values ?? [], (label) => this.begin(label, path), (one) => this.called(one, path))
     const piece = this.piece(path)!
     const name = piece.attributes.find((one) => one.name === 't-esc' || one.name === 't-out')?.name
     if (name && values.length === 1 && /^\s*\{(?:\\.|[^{}\\])*\}\s*$/.test(text)) this.give(path, { [name]: values[0] }, `${key(path)} words`)
@@ -639,8 +676,9 @@ export class DocumentComposer implements Composing {
       const last = line.at(-1)!
       const { tag } = this.piece(last)!
       const holder = last.slice(0, -1)
+      const side = value && NUMERIC.test(value.sample) ? ' style="text-align: right"' : ''
       const title = value ? this.heads(value.path, body ?? last) : escapeText(this.known.said('start.title'))
-      const xml = tag === 'th' ? `<th>${title}</th>` : value && body && samePath(holder, body) ? `<td t-esc="${this.prints(value, this.values(last))}"/>` : '<td>…</td>'
+      const xml = tag === 'th' ? `<th${side}>${title}</th>` : value && body && samePath(holder, body) ? `<td${side} t-esc="${this.prints(value, this.values(last))}"/>` : '<td>…</td>'
       const { end } = this.#span(last)
       text = text.slice(0, end) + xml + text.slice(end)
     }
@@ -676,6 +714,7 @@ export class DocumentComposer implements Composing {
     const look = (piece: Element, path: number[], own = true, next?: Element): void => {
       if (HIDDEN.includes(piece.tag)) return
       if (path.length && piece.tag !== 't') marks.push({ do: 'set_attribute', at: path, name: 'data-vk-at', value: path.join('.') })
+      if (attribute(piece, 't-att-src') === "image('')") marks.push({ do: 'set_attribute', at: path, name: 't-att-src', value: null }, { do: 'set_attribute', at: path, name: 'src', value: NO_PICTURE })
       const inner = elements(piece)
       const chained = [piece, next].some((one) => one && ['t-elif', 't-else'].some((name) => attribute(one, name) !== undefined))
       // What a value draws has no place of its own: it is given one that takes no room.

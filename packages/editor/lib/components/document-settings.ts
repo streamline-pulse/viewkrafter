@@ -65,7 +65,7 @@ export class DocumentSettings extends EditorPart {
         </div>
         <vk-field t-if="repeats()" label="said('one-for-each')"><vk-select options="lists()" value="own('t-foreach', repeats()) || null" clearable="kind !== 'repeat'" t-on-change="(ev) => repeat(ev.detail)"/></vk-field>
         <vk-button t-if="kind === 'columns'" variant="'outline'" size="'sm'" icon="'plus'" text="said('add-column')" t-on-click="() => edit((composer) => composer.widen(composer.at))"/>
-        <vk-field t-if="kind === 'code' || kind === 'picture'" label="said(kind === 'code' ? 'code-of' : 'picture-of')"><vk-select options="plain(drawnOf())" value="drawnOf()" t-on-change="(ev) => draws(ev.detail)"/></vk-field>
+        <vk-field t-if="kind === 'code' || kind === 'picture'" label="said(kind === 'code' ? 'code-of' : 'picture-of')"><vk-select options="plain(drawnOf())" value="drawnOf() || null" t-on-change="(ev) => draws(ev.detail)"/></vk-field>
         <t t-if="kind === 'picture'">
           <vk-field label="said('height')"><input class="vk-input" t-att-value="dressed('height')" placeholder="20mm" t-on-change="(ev) => dress('height', ev.target.value)"/></vk-field>
           <vk-field label="said('described')" hint="said('described-hint')"><input class="vk-input" t-att-value="own('alt')" t-on-change="(ev) => give('alt', ev.target.value, true)"/></vk-field>
@@ -155,11 +155,8 @@ vk-editor-document-settings { display: block; }
   known(): Known[] {
     return this.composing.values(this.composing.at)
   }
-  named = (path: string): string => this.composing.named(path, this.composing.at) || path
-  begin = (path: string): string => {
-    const known = this.known()
-    return this.composing.prints(known.find((one) => one.path === path) ?? { path, sample: '', list: false }, known)
-  }
+  named = (path: string): string => this.composing.called(path, this.composing.at)
+  begin = (label: string): string => this.composing.begin(label, this.composing.at)
   plain(own?: string): Option[] {
     const all = this.known().filter((one) => !one.list).map(({ path, sample }) => ({ value: path, label: this.named(path), ...(sample ? { description: sample.slice(0, 60) } : {}) }))
     return !own || all.some((one) => one.value === own) ? all : [{ value: own, label: own }, ...all]
@@ -205,7 +202,7 @@ vk-editor-document-settings { display: block; }
     this.do((composer) => composer.give([], { page: size, orientation: way === 'landscape' ? way : null }))
   }
   sum(name: string): Said | null {
-    return readSum(this.own(name))
+    return readSum(this.own(name), this.named)
   }
   add(name: string, { text, values }: Said): void {
     this.do((composer) => composer.give([], { [name]: writeSum(text.replace(/\n/g, ' '), values) || null }))
@@ -243,7 +240,7 @@ vk-editor-document-settings { display: block; }
 
   drawnOf(): string {
     const source = this.kind() === 'code' ? this.own('t-out') || this.own('t-esc') : this.own('t-att-src')
-    return (/^\s*(?:qr|image)\((.*)\)\s*$/.exec(source)?.[1] ?? source).trim()
+    return (/^\s*(?:qr|image)\((.*)\)\s*$/.exec(source)?.[1] ?? source).trim().replace(/^''$/, '')
   }
   draws(path: string): void {
     if (this.kind() === 'code') this.give(this.own('t-out') ? 't-out' : 't-esc', `qr(${path})`)

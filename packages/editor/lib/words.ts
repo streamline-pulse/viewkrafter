@@ -21,11 +21,17 @@ const printed = (piece: Element): string | undefined => {
   const [one, ...others] = piece.attributes
   return piece.tag === 't' && one && !others.length && !piece.children.length && (one.name === 't-esc' || one.name === 't-out') ? one.value : undefined
 }
+/** What a person calls a value, by its path. */
+export type Name = (path: string) => string
+const same: Name = (path) => path
 /** What stands between the braces: the name of the value when that is all it says. */
-export const labelOf = (expression: string): string => (readValue(expression)?.path ?? expression).replace(/[\\{}]/g, '\\$&')
+export function labelOf(expression: string, name: Name = same): string {
+  const known = readValue(expression)
+  return (known ? name(known.path) : expression).replace(/[\\{}]/g, '\\$&')
+}
 
 /** What a list of pieces says, or null when it holds something else than words. */
-export function readWords(pieces: readonly Piece[]): Words | null {
+export function readWords(pieces: readonly Piece[], name?: Name): Words | null {
   const values: string[] = []
   const say = (all: readonly Piece[]): string | null => {
     let text = ''
@@ -38,7 +44,7 @@ export function readWords(pieces: readonly Piece[]): Words | null {
         const value = printed(piece)
         if (value !== undefined) {
           values.push(value)
-          next = `{${labelOf(value)}}`
+          next = `{${labelOf(value, name)}}`
         } else if (!piece.attributes.length && [...BOLD, ...LEANS].includes(piece.tag)) {
           const inner = say(piece.children)
           const mark = BOLD.includes(piece.tag) ? '**' : '*'
@@ -55,11 +61,11 @@ export function readWords(pieces: readonly Piece[]): Words | null {
 }
 
 /** Each `{…}` with what it prints: that of before with the same name, else a new one. */
-export function valuesIn(text: string, before: readonly string[], begin: (path: string) => string): string[] {
+export function valuesIn(text: string, before: readonly string[], begin: (label: string) => string, name?: Name): string[] {
   const left = [...before]
   return Array.from(text.matchAll(/\\.|\{((?:\\.|[^{}\\])*)\}/gs)).flatMap(([, label]) => {
     if (label === undefined) return []
-    const at = left.findIndex((one) => labelOf(one) === label)
+    const at = left.findIndex((one) => labelOf(one, name) === label)
     return [at >= 0 ? left.splice(at, 1)[0] : begin(label.replace(/\\(.)/g, '$1').trim())]
   })
 }
@@ -95,7 +101,7 @@ export function writeWords(text: string, values: readonly string[]): string {
 const PART = /\s*(?:'((?:[^'\\]|\\.)*)'|"([^"\\]*)"|([^'"+]+(?:'[^']*'[^'"+]*)*))\s*(\+|$)/y
 
 /** The name of the file, the foot of the page: texts and values put end to end, `'Receipt ' + number`. */
-export function readSum(source: string): Words | null {
+export function readSum(source: string, name?: Name): Words | null {
   const values: string[] = []
   let text = ''
   PART.lastIndex = 0
@@ -105,7 +111,7 @@ export function readSum(source: string): Words | null {
     if (value !== undefined) {
       if (!readValue(value)) return null
       values.push(value.trim())
-      text += `{${labelOf(value.trim())}}`
+      text += `{${labelOf(value.trim(), name)}}`
     } else text += literal((one ?? two).replace(/\\(.)/g, '$1'))
     if (!more) break
   }

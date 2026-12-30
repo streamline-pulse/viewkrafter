@@ -182,6 +182,7 @@ vk-editor-canvas { display: block; flex: 1 1 auto; min-height: 0; }
     event.stopPropagation()
     if (event.cancelable) event.preventDefault()
     if (event.type === 'pointerdown') this.press(event as PointerEvent)
+    if (event.type === 'dblclick') this.trigger('settle')
   }
   private press(event: PointerEvent): void {
     ;(this.refs.view as HTMLElement).focus({ preventScroll: true })
